@@ -1,14 +1,20 @@
 "use client";
 
-import { motion } from "motion/react";
-import { Maximize2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import {
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
+import { Armchair, Check, NotebookPen, X } from "lucide-react";
+import { useRef } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { fmtDateHuman, fmtRange } from "@/lib/jarvis/chat/time";
 import type { Bubble } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
-import { Floating3D } from "./floating-3d";
 
-/* Asse orario delle mini-linee del tempo: 07:00–20:00. */
+/* Asse orario delle linee del tempo nelle viste: 07:00–20:00. */
 export const AXIS_START = 7 * 60;
 export const AXIS_END = 20 * 60;
 export const axisPct = (min: number) =>
@@ -31,157 +37,139 @@ export function bubbleHeading(b: Bubble): { kind: string; title: string; meta: s
   };
 }
 
-function MiniTimeline({
-  others,
-  start,
-  end,
-  cancelled,
-}: {
-  others: { start: number; end: number }[];
-  start: number;
-  end: number;
-  cancelled?: boolean;
-}) {
-  return (
-    <div aria-hidden>
-      <div className="relative h-2.5 overflow-hidden rounded-full bg-[var(--jv-slate)]/70">
-        {others.map((o, i) => (
-          <span
-            key={i}
-            className="absolute inset-y-0 rounded-full bg-[var(--jv-steel)]/55"
-            style={{ left: `${axisPct(o.start)}%`, width: `${axisPct(o.end) - axisPct(o.start)}%` }}
-          />
-        ))}
-        <motion.span
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-          className={cn(
-            "absolute inset-y-0 origin-left rounded-full",
-            cancelled
-              ? "border border-dashed border-[var(--jv-steel)] bg-transparent"
-              : "bg-[var(--jv-cobalt)]",
-          )}
-          style={{ left: `${axisPct(start)}%`, width: `${axisPct(end) - axisPct(start)}%` }}
-        />
-      </div>
-      <div className="jv-num relative mt-1 h-3 text-[9.5px] text-[var(--jv-text-faint)]">
-        {[7, 10, 13, 16, 19].map((h) => (
-          <span key={h} className="absolute -translate-x-1/2" style={{ left: `${axisPct(h * 60)}%` }}>
-            {String(h).padStart(2, "0")}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
+export function bubbleIsDead(b: Bubble): boolean {
+  return b.kind === "booking" ? !!b.preview.cancelled : !!b.preview.removed;
 }
 
-export interface BubbleCardProps {
+export interface BubbleOrbProps {
   bubble: Bubble;
   onOpen: (bubble: Bubble, origin: DOMRect) => void;
-  /** Versione compatta per la striscia delle risposte nell'overlay. */
-  compact?: boolean;
-  /** Sfasa il galleggiamento rispetto alle altre bolle. */
+  /** Sfasa il movimento rispetto alle altre sfere. */
   seed?: number;
+  size?: "md" | "sm";
 }
 
-/* Fase stabile ricavata dall'id, così ogni bolla ondeggia in modo diverso dalle altre. */
+/* Fase stabile ricavata dall'id, così ogni sfera si muove in modo diverso dalle altre. */
 function idPhase(id: string): number {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
   return h / 100;
 }
 
-/* Profondità delle parti in rilievo, in px: titolo e stato stanno sopra la faccia. */
-const RAISED = { transform: "translateZ(14px)" } as const;
-const RAISED_LOW = { transform: "translateZ(7px)" } as const;
+/* Vetro liquido: luce in alto a sinistra, riflesso di colore in basso, bordo interno chiaro. */
+const GLASS: React.CSSProperties = {
+  background: [
+    "radial-gradient(circle at 30% 22%, color-mix(in oklab, white 88%, transparent) 0%, transparent 34%)",
+    "radial-gradient(circle at 72% 84%, color-mix(in oklab, var(--jv-cobalt-bright) 55%, transparent) 0%, transparent 62%)",
+    "color-mix(in oklab, var(--jv-cobalt) 20%, transparent)",
+  ].join(", "),
+  backdropFilter: "blur(14px) saturate(180%)",
+  WebkitBackdropFilter: "blur(14px) saturate(180%)",
+  boxShadow: [
+    "inset 0 1.5px 1px color-mix(in oklab, white 85%, transparent)",
+    "inset 0 -8px 14px color-mix(in oklab, var(--jv-cobalt) 28%, transparent)",
+    "inset 0 0 0 1px color-mix(in oklab, white 45%, transparent)",
+    "0 12px 24px -10px color-mix(in oklab, var(--jv-cobalt) 60%, transparent)",
+  ].join(", "),
+};
 
 /*
-  Bolla: riassunto grafico dell'azione eseguita, resa come un oggetto
-  solido che galleggia (vedi floating-3d.tsx). Non si apre da sola, si
-  ingrandisce con un click per leggere e toccare i dati nella vista intera.
+  Bolla: una piccola sfera di vetro liquido con l'icona dell'azione. Il bordo
+  si deforma piano come una goccia e la sfera galleggia; con il mouse sopra
+  si gonfia un poco. Non si apre da sola: un click la espande in una finestra
+  (vedi chat-windows.tsx). Titolo e orario sono nel tooltip.
+  Con prefers-reduced-motion resta ferma.
 */
-export function BubbleCard({ bubble, onOpen, compact, seed = 0 }: BubbleCardProps) {
+export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbProps) {
+  const reduce = useReducedMotion();
+  const hostRef = useRef<HTMLSpanElement>(null);
+  const inView = useInView(hostRef, { margin: "120px" });
+  const phase = seed + idPhase(bubble.id);
+
+  const y = useMotionValue(0);
+  const radius = useMotionValue("50%");
+  const glint = useMotionValue(0);
+
+  useAnimationFrame((t) => {
+    if (reduce || !inView) return;
+    const s = t / 1000;
+    y.set(Math.sin(s * 1.05 + phase * 2.1) * -3.5 - 3.5);
+    /* Quattro valori che oscillano tra 44% e 56%: la sfera respira come una goccia. */
+    const a = 50 + Math.sin(s * 0.9 + phase) * 6;
+    const b = 50 + Math.sin(s * 0.7 + phase * 1.7) * 6;
+    const c = 50 + Math.sin(s * 0.8 + phase * 2.3) * 6;
+    const d = 50 + Math.sin(s * 1.1 + phase * 0.6) * 6;
+    radius.set(`${a}% ${100 - a}% ${b}% ${100 - b}% / ${c}% ${d}% ${100 - d}% ${100 - c}%`);
+    glint.set(((s * 18 + phase * 40) % 360) - 180);
+  });
+
   const h = bubbleHeading(bubble);
-  const dead = bubble.kind === "booking" ? bubble.preview.cancelled : bubble.preview.removed;
-  const status =
-    bubble.kind === "booking" ? (dead ? "Annullata" : "Confermata") : dead ? "Eliminata" : "Aggiunta";
+  const dead = bubbleIsDead(bubble);
+  const Icon = bubble.kind === "booking" ? Armchair : NotebookPen;
+  const box = size === "md" ? "h-[64px] w-[64px]" : "h-[46px] w-[46px]";
+  const iconBox = size === "md" ? "h-6 w-6" : "h-[18px] w-[18px]";
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 340, damping: 28 }}
-      className={cn(compact ? "w-[250px] shrink-0" : "w-full sm:w-[310px]")}
+    <motion.span
+      ref={hostRef}
+      initial={{ opacity: 0, scale: 0.3 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ type: "spring", stiffness: 300, damping: 18 }}
+      className="inline-block"
     >
-      <Floating3D seed={seed + idPhase(bubble.id)} amplitude={compact ? 0.6 : 1}>
-        <button
-          type="button"
-          onClick={(e) => onOpen(bubble, e.currentTarget.getBoundingClientRect())}
-          aria-label={`Apri ${h.kind.toLowerCase()}: ${h.title}, ${h.meta}`}
-          style={{ transformStyle: "preserve-3d" }}
-          className={cn(
-            "jv-panel group block w-full rounded-2xl p-3.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
-            dead && "opacity-75",
-          )}
-        >
-          <div className="flex items-center gap-2" style={RAISED_LOW}>
-            <span className="jv-label">{h.kind}</span>
-            <Badge variant={dead ? "neutral" : "cobalt"} className="ml-auto">
-              {status}
-            </Badge>
-          </div>
-
-          <p
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <motion.button
+            type="button"
+            data-orb-id={bubble.id}
+            onClick={(e) => onOpen(bubble, e.currentTarget.getBoundingClientRect())}
+            aria-label={`Apri ${h.kind.toLowerCase()}: ${h.title}, ${h.meta}`}
+            whileHover={reduce ? undefined : { scale: 1.12 }}
+            whileTap={reduce ? undefined : { scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 320, damping: 16 }}
+            style={{ y }}
             className={cn(
-              "mt-2.5 text-[14px] font-semibold text-[var(--jv-ink)]",
-              dead && "line-through decoration-[var(--jv-steel)]",
+              "relative block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--jv-bg)]",
+              box,
+              dead && "opacity-60 saturate-0",
             )}
-            style={RAISED}
           >
-            {h.title}
-          </p>
-          <p className="jv-num mt-0.5 text-[12px] text-[var(--jv-text-dim)]" style={RAISED_LOW}>
-            {h.meta}
-          </p>
-
-          <div className={cn("mt-3", compact && "hidden")}>
-            {bubble.kind === "booking" ? (
-              <MiniTimeline
-                others={bubble.preview.others}
-                start={bubble.preview.start}
-                end={bubble.preview.end}
-                cancelled={bubble.preview.cancelled}
+            <motion.span
+              aria-hidden
+              className="absolute inset-0 overflow-hidden"
+              style={{ ...GLASS, borderRadius: radius }}
+            >
+              {/* Riflesso che gira lentamente sulla superficie */}
+              <motion.span
+                className="absolute -inset-1/4"
+                style={{
+                  rotate: glint,
+                  background:
+                    "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, white 55%, transparent) 28deg, transparent 70deg, transparent 360deg)",
+                  filter: "blur(6px)",
+                  opacity: 0.55,
+                }}
               />
-            ) : (
-              <blockquote className="border-l-2 border-[var(--jv-cobalt)] pl-2.5">
-                <p
-                  className={cn(
-                    "line-clamp-3 text-[12.5px] leading-[1.45] text-[var(--jv-graphite)]",
-                    bubble.preview.removed && "line-through",
-                  )}
-                >
-                  {bubble.preview.noteText}
-                </p>
-                {bubble.preview.attendees.length > 0 && (
-                  <p className="jv-label mt-1">Con {bubble.preview.attendees.join(", ")}</p>
-                )}
-              </blockquote>
-            )}
-          </div>
-
-          <span
-            className={cn(
-              "flex items-center gap-1.5 text-[12px] font-medium text-[var(--jv-cobalt)]",
-              compact ? "mt-2" : "mt-3",
-            )}
-            style={RAISED_LOW}
-          >
-            <Maximize2 className="h-3.5 w-3.5 transition-transform group-hover:scale-110" aria-hidden />
-            {compact ? "Apri" : "Apri la vista completa"}
-          </span>
-        </button>
-      </Floating3D>
-    </motion.div>
+            </motion.span>
+            <Icon
+              className={cn("relative mx-auto text-[var(--jv-cobalt)]", iconBox)}
+              strokeWidth={1.75}
+              aria-hidden
+            />
+            <span
+              aria-hidden
+              className="absolute -right-0.5 -bottom-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border border-[var(--jv-chrome)] bg-[var(--jv-surface)] text-[var(--jv-cobalt)]"
+            >
+              {dead ? <X className="h-2.5 w-2.5" strokeWidth={2.5} /> : <Check className="h-2.5 w-2.5" strokeWidth={2.5} />}
+            </span>
+          </motion.button>
+        </TooltipTrigger>
+        <TooltipContent side="top" className="max-w-[260px]">
+          <span className="block text-[11px] opacity-80">{h.kind}</span>
+          <span className={cn("block font-medium", dead && "line-through")}>{h.title}</span>
+          <span className="jv-num block text-[11px] opacity-80">{h.meta}</span>
+        </TooltipContent>
+      </Tooltip>
+    </motion.span>
   );
 }

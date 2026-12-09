@@ -1,34 +1,32 @@
 "use client";
 
-import { AnimatePresence, MotionConfig } from "motion/react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { MotionConfig, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "@/components/jarvis/topbar";
 import { AREAS, AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
-import { BubbleOverlay } from "./bubble-overlay";
+import { BubbleOrb } from "./bubble-card";
+import { ChatWindows, type WindowEntry } from "./chat-windows";
 import { ChatPalette } from "./chat-palette";
 import { Composer } from "./composer";
 import { SUGGESTIONS } from "./suggestions";
 import { Thread } from "./thread";
 import { useChat } from "./use-chat";
 
-interface OverlayState {
-  bubble: Bubble;
-  origin: DOMRect | null;
-  /** Quanti messaggi c'erano all'apertura: la striscia mostra solo i nuovi. */
-  fromCount: number;
-}
-
 /*
   Schermata dell'amministratore: una chat unica con tutta la cronologia.
   La barra laterale sceglie l'area (il contesto del prossimo messaggio), le
-  azioni eseguite compaiono come bolle che si ingrandiscono a richiesta.
+  azioni eseguite compaiono come sfere che si aprono in finestre, anche più
+  di una insieme, mentre la barra per scrivere resta sempre disponibile.
 */
 export function ChatApp() {
   const { messages, hydrated, pending, send, patchBubble, resetDemo } = useChat();
   const [area, setArea] = useState<Area>("soldi");
   const [draft, setDraft] = useState("");
-  const [overlay, setOverlay] = useState<OverlayState | null>(null);
+  const [windows, setWindows] = useState<WindowEntry[]>([]);
+  /* Messaggi presenti quando si è aperta la prima finestra: la risposta nuova si legge sopra la barra. */
+  const [baseCount, setBaseCount] = useState(0);
+  const slotRef = useRef(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   /* Ctrl+K o Cmd+K apre la ricerca. */
@@ -55,24 +53,46 @@ export function ChatApp() {
   );
 
   const openBubble = useCallback(
-    (bubble: Bubble, origin: DOMRect | null) => setOverlay({ bubble, origin, fromCount: messages.length }),
-    [messages.length],
+    (bubble: Bubble, origin: DOMRect | null) => {
+      if (windows.length === 0) setBaseCount(messages.length);
+      setWindows((ws) => {
+        const existing = ws.find((w) => w.bubble.id === bubble.id);
+        /* Già aperta: la porto davanti invece di duplicarla. */
+        if (existing) return [...ws.filter((w) => w !== existing), existing];
+        return [...ws, { bubble, origin, slot: slotRef.current++ }];
+      });
+    },
+    [messages.length, windows.length],
   );
-  const close = useCallback(() => setOverlay(null), []);
+  const focusWindow = useCallback(
+    (id: string) =>
+      setWindows((ws) => {
+        const w = ws.find((x) => x.bubble.id === id);
+        return w ? [...ws.filter((x) => x !== w), w] : ws;
+      }),
+    [],
+  );
+  const closedWindow = useCallback(
+    (id: string) => setWindows((ws) => ws.filter((w) => w.bubble.id !== id)),
+    [],
+  );
 
   const sendMain = (text: string, files: LocalAttachment[]) => {
     void send(text, area, files);
   };
 
-  const sendFromOverlay = (text: string, files: LocalAttachment[]) => {
-    if (overlay) void send(text, overlay.bubble.area, files);
-  };
+  /* Le finestre mostrano la bolla aggiornata (annullata, nota eliminata) senza richiudersi. */
+  const resolveBubble = useCallback(
+    (b: Bubble) => allBubbles.find((x) => x.id === b.id) ?? b,
+    [allBubbles],
+  );
 
-  /* L'overlay mostra la bolla aggiornata (annullata, nota eliminata) senza richiuderla. */
-  const liveBubble = useMemo(() => {
-    if (!overlay) return null;
-    return allBubbles.find((b) => b.id === overlay.bubble.id) ?? overlay.bubble;
-  }, [allBubbles, overlay]);
+  /* Con delle finestre aperte la cronologia è coperta: l'ultima risposta si legge qui. */
+  const reply = useMemo(() => {
+    if (windows.length === 0) return null;
+    const last = messages.slice(baseCount).reverse().find((m) => m.role === "assistant");
+    return last && last.role === "assistant" ? last : null;
+  }, [messages, windows.length, baseCount]);
 
   const suggestions = SUGGESTIONS[area];
 
@@ -80,8 +100,7 @@ export function ChatApp() {
     <MotionConfig reducedMotion="user">
       <div className="flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]">
         <div className="jv-stripe" style={{ ["--u" as string]: "0.3px" }} aria-hidden />
-        {/* Con la vista aperta lo sfondo non riceve focus né click (inert). */}
-        <div className="flex min-h-0 flex-1" inert={overlay ? true : undefined}>
+        <div className="flex min-h-0 flex-1">
           <AreaSidebar area={area} onSelect={setArea} counts={counts} onReset={() => void resetDemo()} />
 
           <div className="flex min-w-0 flex-1 flex-col">
@@ -93,12 +112,40 @@ export function ChatApp() {
 
             <main className="flex min-h-0 flex-1 flex-col" aria-label="Chat con Jarvis">
               <h1 className="sr-only">Chat con Jarvis, area {AREA_LABEL[area]}</h1>
-              <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite" aria-relevant="additions">
-                <Thread messages={messages} pending={pending} hydrated={hydrated} onOpenBubble={openBubble} />
+              <div className="relative min-h-0 flex-1">
+                <div className="h-full overflow-y-auto" aria-live="polite" aria-relevant="additions">
+                  <Thread messages={messages} pending={pending} hydrated={hydrated} onOpenBubble={openBubble} />
+                </div>
+                <ChatWindows
+                  windows={windows}
+                  resolve={resolveBubble}
+                  onClosed={closedWindow}
+                  onFocus={focusWindow}
+                  onPatch={patchBubble}
+                />
               </div>
 
               <div className="shrink-0 px-4 pt-1 pb-4 md:px-6">
                 <div className="mx-auto max-w-[760px] space-y-2.5">
+                  {reply && (
+                    <motion.div
+                      key={reply.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="flex items-center gap-3 rounded-xl bg-[var(--jv-inset)] px-3 py-2"
+                    >
+                      <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-[1.45] text-[var(--jv-ink)]">
+                        {reply.text}
+                      </p>
+                      {reply.bubbles.length > 0 && (
+                        <div className="flex shrink-0 gap-2">
+                          {reply.bubbles.map((b, i) => (
+                            <BubbleOrb key={b.id} bubble={b} size="sm" seed={i + 3} onOpen={openBubble} />
+                          ))}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
                   {suggestions && draft.length === 0 && (
                     <div className="flex flex-wrap gap-2" aria-label="Richieste di esempio">
                       {suggestions.map((s) => (
@@ -139,21 +186,6 @@ export function ChatApp() {
           onOpenBubble={(b) => openBubble(b, null)}
         />
 
-        <AnimatePresence>
-          {overlay && liveBubble && (
-            <BubbleOverlay
-              key="overlay"
-              bubble={liveBubble}
-              origin={overlay.origin}
-              recent={messages.slice(overlay.fromCount)}
-              pending={pending}
-              onClose={close}
-              onSend={sendFromOverlay}
-              onOpenOther={(b) => setOverlay((o) => (o ? { ...o, bubble: b, origin: null } : o))}
-              onPatch={patchBubble}
-            />
-          )}
-        </AnimatePresence>
       </div>
     </MotionConfig>
   );

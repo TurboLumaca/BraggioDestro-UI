@@ -13,7 +13,7 @@ import {
   type UserMessage,
 } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
-import { BubbleCard } from "./bubble-card";
+import { BubbleOrb } from "./bubble-card";
 import { fmtSize } from "./composer";
 
 const hhmm = (iso: string) => {
@@ -122,9 +122,9 @@ function AssistantRow({
         )}
         <p className="whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-ink)]">{m.text}</p>
         {m.bubbles.length > 0 && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-5 pt-2 pb-1">
             {m.bubbles.map((b, i) => (
-              <BubbleCard key={b.id} bubble={b} seed={i + m.id.length} onOpen={onOpenBubble} />
+              <BubbleOrb key={b.id} bubble={b} seed={i + m.id.length} onOpen={onOpenBubble} />
             ))}
           </div>
         )}
