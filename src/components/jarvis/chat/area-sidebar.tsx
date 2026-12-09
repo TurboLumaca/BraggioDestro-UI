@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeMenu } from "./theme-menu";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -206,6 +207,7 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
               {label("Vista a mappa")}
             </Link>
           </Tip>
+          <ThemeMenu expanded={expanded} />
           <ResetDemo onReset={onReset} expanded={expanded} label={label("Ripristina dati demo")} />
           <div className="flex h-12 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center">

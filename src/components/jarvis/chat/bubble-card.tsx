@@ -14,6 +14,7 @@ import { fmtDateHuman, fmtRange } from "@/lib/jarvis/chat/time";
 import type { Bubble } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
 import { OrbTicks } from "./orb-ticks";
+import { useTheme } from "./theme";
 
 /* Asse orario delle linee del tempo nelle viste: 07:00–20:00. */
 export const AXIS_START = 7 * 60;
@@ -70,6 +71,23 @@ const LENS: React.CSSProperties = {
   ].join(", "),
 };
 
+/* Vetro liquido del tema Mustang chiaro: luce in alto a sinistra, riflesso di colore in basso. */
+const GLASS: React.CSSProperties = {
+  background: [
+    "radial-gradient(circle at 30% 22%, color-mix(in oklab, white 88%, transparent) 0%, transparent 34%)",
+    "radial-gradient(circle at 72% 84%, color-mix(in oklab, var(--jv-cobalt-bright) 55%, transparent) 0%, transparent 62%)",
+    "color-mix(in oklab, var(--jv-cobalt) 20%, transparent)",
+  ].join(", "),
+  backdropFilter: "blur(14px) saturate(180%)",
+  WebkitBackdropFilter: "blur(14px) saturate(180%)",
+  boxShadow: [
+    "inset 0 1.5px 1px color-mix(in oklab, white 85%, transparent)",
+    "inset 0 -8px 14px color-mix(in oklab, var(--jv-cobalt) 28%, transparent)",
+    "inset 0 0 0 1px color-mix(in oklab, white 45%, transparent)",
+    "0 12px 24px -10px color-mix(in oklab, var(--jv-cobalt) 60%, transparent)",
+  ].join(", "),
+};
+
 /* Anello di alluminio: cornice sottile che non si deforma. */
 const RIM: React.CSSProperties = {
   background: "var(--luce-rim, linear-gradient(145deg, var(--jv-chrome), var(--jv-steel)))",
@@ -85,6 +103,8 @@ const RIM: React.CSSProperties = {
 */
 export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbProps) {
   const reduce = useReducedMotion();
+  /* Mustang chiaro: sfera di vetro senza cornice. Gli altri temi: lente con anello e tacche. */
+  const glass = useTheme().theme === "mustang";
   const hostRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(hostRef, { margin: "120px" });
   const phase = seed + idPhase(bubble.id);
@@ -119,9 +139,9 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 18 }}
       className="relative inline-grid place-items-center"
-      style={{ width: px + 14, height: px + 14 }}
+      style={{ width: glass ? px + 6 : px + 14, height: glass ? px + 6 : px + 14 }}
     >
-      <OrbTicks size={px + 14} className={cn("pointer-events-none absolute inset-0", dead && "opacity-40")} />
+      {!glass && <OrbTicks size={px + 14} className={cn("pointer-events-none absolute inset-0", dead && "opacity-40")} />}
       <Tooltip>
         <TooltipTrigger asChild>
           <motion.button
@@ -132,16 +152,17 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
             whileHover={reduce ? undefined : { scale: 1.1 }}
             whileTap={reduce ? undefined : { scale: 0.94 }}
             transition={{ type: "spring", stiffness: 320, damping: 16 }}
-            style={{ y, width: px, height: px, ...RIM }}
+            style={{ y, width: px, height: px, ...(glass ? null : RIM) }}
             className={cn(
-              "relative block rounded-full p-[2.5px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--jv-bg)]",
+              "relative block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--jv-bg)]",
+              !glass && "p-[2.5px]",
               dead && "opacity-60 saturate-0",
             )}
           >
             <motion.span
               aria-hidden
-              className="relative block h-full w-full overflow-hidden"
-              style={{ ...LENS, borderRadius: radius }}
+              className={cn("relative block h-full w-full overflow-hidden", glass && "absolute inset-0")}
+              style={{ ...(glass ? GLASS : LENS), borderRadius: radius }}
             >
               {/* Riflesso che gira piano sulla superficie */}
               <motion.span
@@ -156,7 +177,7 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
               />
             </motion.span>
             <Icon
-              className={cn("absolute inset-0 m-auto text-[var(--jv-signal)]", iconBox)}
+              className={cn("absolute inset-0 m-auto", glass ? "text-[var(--jv-cobalt)]" : "text-[var(--jv-signal)]", iconBox)}
               strokeWidth={1.75}
               aria-hidden
             />

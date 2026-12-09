@@ -2,7 +2,8 @@
 
 import { motion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
-import { AlertTriangle, Check, File as FileIcon, X } from "lucide-react";
+import { AlertTriangle, Check, File as FileIcon, LayoutPanelLeft, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { fmtDateHuman, isoDate, pad2 } from "@/lib/jarvis/chat/time";
 import {
   AREA_LABEL,
@@ -100,9 +101,11 @@ function StepRow({ s }: { s: ToolStep }) {
 function AssistantRow({
   m,
   onOpenBubble,
+  onOpenAll,
 }: {
   m: AssistantMessage;
   onOpenBubble: (b: Bubble, origin: DOMRect) => void;
+  onOpenAll: (bubbles: Bubble[]) => void;
 }) {
   return (
     <motion.div
@@ -126,6 +129,18 @@ function AssistantRow({
             {m.bubbles.map((b, i) => (
               <BubbleOrb key={b.id} bubble={b} seed={i + m.id.length} onOpen={onOpenBubble} />
             ))}
+            {m.bubbles.length > 1 && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="self-center"
+                onClick={() => onOpenAll(m.bubbles)}
+              >
+                <LayoutPanelLeft aria-hidden />
+                Apri tutte ({m.bubbles.length})
+              </Button>
+            )}
           </div>
         )}
         <span className="jv-num block text-[10.5px] text-[var(--jv-text-faint)]">{hhmm(m.at)}</span>
@@ -179,13 +194,14 @@ export interface ThreadProps {
   pending: boolean;
   hydrated: boolean;
   onOpenBubble: (b: Bubble, origin: DOMRect) => void;
+  onOpenAll: (bubbles: Bubble[]) => void;
 }
 
 /*
   Filo unico: tutte le conversazioni una dopo l'altra, con separatori di
   giorno e di area quando Luca cambia argomento dalla barra laterale.
 */
-export function Thread({ messages, pending, hydrated, onOpenBubble }: ThreadProps) {
+export function Thread({ messages, pending, hydrated, onOpenBubble, onOpenAll }: ThreadProps) {
   const endRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
@@ -225,7 +241,7 @@ export function Thread({ messages, pending, hydrated, onOpenBubble }: ThreadProp
             {m.role === "user" ? (
               <UserRow m={m} />
             ) : (
-              <AssistantRow m={m} onOpenBubble={onOpenBubble} />
+              <AssistantRow m={m} onOpenBubble={onOpenBubble} onOpenAll={onOpenAll} />
             )}
           </Fragment>
         );

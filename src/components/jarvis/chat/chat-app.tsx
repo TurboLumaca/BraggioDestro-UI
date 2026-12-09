@@ -1,6 +1,8 @@
 "use client";
 
+import { LayoutPanelLeft } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
+import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "@/components/jarvis/topbar";
 import { AREAS, AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
@@ -11,7 +13,9 @@ import { ChatPalette } from "./chat-palette";
 import { Composer } from "./composer";
 import { SUGGESTIONS } from "./suggestions";
 import { Thread } from "./thread";
+import { THEME_CLASS, useTheme } from "./theme";
 import { useChat } from "./use-chat";
+import { cn } from "@/lib/utils";
 
 /*
   Schermata dell'amministratore: una chat unica con tutta la cronologia.
@@ -28,13 +32,7 @@ export function ChatApp() {
   const [baseCount, setBaseCount] = useState(0);
   const slotRef = useRef(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
-
-  /* Il tema Luce vale anche per i pannelli che Radix porta fuori dall'albero (ricerca, tooltip). */
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("luce");
-    return () => root.classList.remove("luce");
-  }, []);
+  const { theme } = useTheme();
 
   /* Ctrl+K o Cmd+K apre la ricerca. */
   useEffect(() => {
@@ -67,6 +65,28 @@ export function ChatApp() {
         /* Già aperta: la porto davanti invece di duplicarla. */
         if (existing) return [...ws.filter((w) => w !== existing), existing];
         return [...ws, { bubble, origin, slot: slotRef.current++ }];
+      });
+    },
+    [messages.length, windows.length],
+  );
+  /* «Apri tutte»: le bolle di una stessa risposta si aprono una accanto all'altra. */
+  const openMany = useCallback(
+    (bubbles: Bubble[]) => {
+      if (windows.length === 0) setBaseCount(messages.length);
+      setWindows((ws) => {
+        const fresh = bubbles.filter((b) => !ws.some((w) => w.bubble.id === b.id));
+        const opened = fresh.map((bubble, index) => ({
+          bubble,
+          origin: document
+            .querySelector<HTMLElement>(`[data-orb-id="${CSS.escape(bubble.id)}"]`)
+            ?.getBoundingClientRect() ?? null,
+          slot: slotRef.current++,
+          tile: { index, count: fresh.length },
+        }));
+        /* Quelle già aperte tornano davanti insieme alle nuove. */
+        const keep = ws.filter((w) => !bubbles.some((b) => b.id === w.bubble.id));
+        const already = ws.filter((w) => bubbles.some((b) => b.id === w.bubble.id));
+        return [...keep, ...already, ...opened];
       });
     },
     [messages.length, windows.length],
@@ -105,7 +125,7 @@ export function ChatApp() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="luce flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]">
+      <div className={cn(THEME_CLASS[theme], "flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]")}>
         {/* Accensione: il filetto si traccia da sinistra, poi entrano le voci della barra laterale. */}
         <motion.div
           className="origin-left"
@@ -129,7 +149,7 @@ export function ChatApp() {
               <h1 className="sr-only">Chat con Jarvis, area {AREA_LABEL[area]}</h1>
               <div className="relative min-h-0 flex-1">
                 <div className="h-full overflow-y-auto" aria-live="polite" aria-relevant="additions">
-                  <Thread messages={messages} pending={pending} hydrated={hydrated} onOpenBubble={openBubble} />
+                  <Thread messages={messages} pending={pending} hydrated={hydrated} onOpenBubble={openBubble} onOpenAll={openMany} />
                 </div>
                 <ChatWindows
                   windows={windows}
@@ -152,6 +172,12 @@ export function ChatApp() {
                       <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-[1.45] text-[var(--jv-ink)]">
                         {reply.text}
                       </p>
+                      {reply.bubbles.length > 1 && (
+                        <Button type="button" size="sm" variant="outline" onClick={() => openMany(reply.bubbles)}>
+                          <LayoutPanelLeft aria-hidden />
+                          Apri tutte
+                        </Button>
+                      )}
                       {reply.bubbles.length > 0 && (
                         <div className="flex shrink-0 gap-2">
                           {reply.bubbles.map((b, i) => (

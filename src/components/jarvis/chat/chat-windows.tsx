@@ -17,6 +17,8 @@ export interface WindowEntry {
   origin: DOMRect | null;
   /** Posizione nella cascata delle finestre appena aperte. */
   slot: number;
+  /** Aperta insieme ad altre con «Apri tutte»: occupa la sua colonna, una accanto all'altra. */
+  tile?: { index: number; count: number };
 }
 
 export interface ChatWindowsProps {
@@ -90,8 +92,23 @@ export function ChatWindows({ windows, resolve, onClosed, onFocus, onPatch }: Ch
   );
 }
 
-function initialRect(bounds: Bounds, slot: number): Rect {
+/* Sotto questa larghezza tre colonne sarebbero troppo strette: si passa alla cascata. */
+const TILE_MIN_COL = 300;
+
+function initialRect(bounds: Bounds, slot: number, tile?: WindowEntry["tile"]): Rect {
   if (bounds.w < COMPACT_W) return { x: 8, y: 8, w: bounds.w - 16, h: bounds.h - 16 };
+  if (tile && tile.count > 1) {
+    const gap = 10;
+    const w = Math.floor((bounds.w - 16 - gap * (tile.count - 1)) / tile.count);
+    if (w >= TILE_MIN_COL) {
+      return {
+        x: 8 + tile.index * (w + gap),
+        y: 10,
+        w,
+        h: Math.min(bounds.h - 20, 720),
+      };
+    }
+  }
   const w = Math.min(bounds.w - 32, 900);
   const h = Math.min(Math.round(bounds.h * 0.72), 640);
   const step = (slot % 5) * 28;
@@ -128,7 +145,7 @@ function ChatWindow({
 }: ChatWindowProps) {
   const reduce = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [rect, setRect] = useState<Rect>(() => initialRect(bounds, entry.slot));
+  const [rect, setRect] = useState<Rect>(() => initialRect(bounds, entry.slot, entry.tile));
   const [closeTo, setCloseTo] = useState<{ x: number; y: number } | null | undefined>(undefined);
   const compact = bounds.w < COMPACT_W;
 

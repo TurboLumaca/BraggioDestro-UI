@@ -30,12 +30,15 @@ const FALLBACK: Record<Area, string> = {
     "Su Progetti per ora non posso fare nulla. Posso prenotare postazioni e aggiungere note alle riunioni: scegli Collaboratori o Riunioni e scrivimi la richiesta.",
 };
 
-export function runAgent(input: {
-  text: string;
-  area: Area;
-  attachments: AttachmentMeta[];
-}): ChatResponse {
-  const parsed = parseRequest(input.text, PEOPLE);
+interface ClauseResult {
+  steps: ToolStep[];
+  bubbles: Bubble[];
+  lines: string[];
+}
+
+/* Una sola richiesta semplice: una prenotazione, una nota, oppure entrambe. */
+function runClause(text: string): ClauseResult {
+  const parsed = parseRequest(text, PEOPLE);
   const steps: ToolStep[] = [];
   const bubbles: Bubble[] = [];
   const lines: string[] = [];
@@ -141,6 +144,80 @@ export function runAgent(input: {
         },
       });
     }
+  }
+
+  return { steps, bubbles, lines };
+}
+
+/*
+  ── Richieste con più compiti ───────────────────────────────────────────
+  Una frase può contenere più azioni («prenota …; poi aggiungi una nota …»)
+  oppure un'azione composta che il gestionale chiama «routine»: Jarvis la
+  scompone in compiti, li esegue uno dopo l'altro e ogni compito produce
+  una sua bolla, così si possono aprire più finestre insieme.
+*/
+const DATE_WORD = /\b(dopodomani|domani|ieri)\b/i;
+
+/** Azioni composte: da una frase sola a più compiti. */
+function expandRoutine(text: string): string[] | null {
+  const when = DATE_WORD.exec(text)?.[1] ?? "";
+  const at = when ? ` ${when}` : "";
+  if (/\b(prepar\w*|organizz\w*|sistem\w*|pianific\w*)\b[^.]*\b(giornata|giorno)\b/i.test(text)) {
+    return [
+      `prenota una postazione in sala rossa${at} dalle 9 alle 11:30`,
+      `prenota la stanzetta grigia${at} dalle 14 alle 16`,
+      `aggiungi una nota alla riunione${at} con Antonio Colucci: preparare l'ordine del giorno e rivedere il budget`,
+    ];
+  }
+  if (/\b(prepar\w*|organizz\w*)\b[^.]*\b(riunion\w*|incontr\w*)\b[^.]*Antonio/i.test(text)) {
+    return [
+      `prenota una postazione in sala rossa${at} dalle 9 alle 10`,
+      `aggiungi una nota alla riunione${at} con Antonio Colucci: portare i numeri dell'occupazione postazioni`,
+      `aggiungi una nota alla riunione${at} con Elena Bartoloni: allineare i dati del monitor prima di sentire Antonio`,
+    ];
+  }
+  return null;
+}
+
+/** Spezza la frase dove comincia un nuovo compito. */
+function splitClauses(text: string): string[] {
+  const parts = text
+    .split(/\s*;\s*|\s*,?\s+\b(?:e\s+)?poi\b\s*|\s+e\s+(?=(?:prenota\w*|riserva\w*|aggiungi\w*|metti\w*|annota\w*)\b)/i)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  if (parts.length < 2) return [text];
+  /* Il giorno detto in un compito vale anche per gli altri che non ne hanno uno. */
+  const when = DATE_WORD.exec(text)?.[1];
+  return parts.map((p) => (when && !DATE_WORD.test(p) ? `${p} ${when}` : p));
+}
+
+export function runAgent(input: {
+  text: string;
+  area: Area;
+  attachments: AttachmentMeta[];
+}): ChatResponse {
+  const routine = expandRoutine(input.text);
+  const clauses = routine ?? splitClauses(input.text);
+
+  const steps: ToolStep[] = [];
+  const bubbles: Bubble[] = [];
+  const lines: string[] = [];
+
+  if (clauses.length === 1) {
+    const r = runClause(clauses[0]);
+    steps.push(...r.steps);
+    bubbles.push(...r.bubbles);
+    lines.push(...r.lines);
+  } else {
+    lines.push(`Ho diviso la richiesta in ${clauses.length} compiti.`);
+    clauses.forEach((c, i) => {
+      const r = runClause(c);
+      steps.push(...r.steps);
+      bubbles.push(...r.bubbles);
+      if (r.lines.length === 0) lines.push(`${i + 1}. Non ho capito questo compito: «${c}».`);
+      else lines.push(...r.lines.map((l) => `${i + 1}. ${l}`));
+    });
+    if (bubbles.length > 1) lines.push(`Le ${bubbles.length} bolle si aprono tutte insieme con «Apri tutte».`);
   }
 
   if (lines.length === 0) lines.push(FALLBACK[input.area]);

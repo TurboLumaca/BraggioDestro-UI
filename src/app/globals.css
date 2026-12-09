@@ -519,3 +519,87 @@ html.luce body {
 .luce .jv-btn-primary:hover {
   background: color-mix(in oklab, var(--luce-write) 88%, white);
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Tema Mustang scuro
+   Il Mustang chiaro rovesciato: fondo blu notte, superfici di un blu più
+   chiaro, testo bianco azzurrato e azzurro come accento. L'ambra resta
+   solo per allerte e stati in attesa. Si attiva con .mustang-dark sulla
+   chat e su <html>, per i pannelli che Radix porta fuori dall'albero.
+   ══════════════════════════════════════════════════════════════════════ */
+.mustang-dark {
+  color-scheme: dark;
+
+  --jv-bg: #060f24;
+  --jv-surface: #0b1a3a;
+  --jv-slate: #12254f;
+  --jv-steel: #7f95c2;
+  --jv-chrome: #24407a;
+  --jv-ink: #e8f0ff;
+  --jv-graphite: #c5d3f0;
+  --jv-text-dim: #9fb2d8;
+  --jv-text-faint: #8197c3;
+
+  --jv-cobalt: #5b9bff;
+  --jv-cobalt-bright: #8bb8ff;
+  --jv-midnight: #0a2a66;
+  --jv-signal: var(--jv-cobalt-bright);
+  --jv-on-accent: #04122b;
+
+  --jv-amber: #f59e0b;
+  --jv-amber-ink: #fbbf24;
+  --jv-amber-light: color-mix(in oklab, #f59e0b 28%, var(--jv-bg));
+  --jv-panel: var(--jv-surface);
+  --jv-panel-2: #0e2147;
+  --jv-inset: #08142e;
+  --jv-border: #1a3366;
+  --jv-border-strong: #35589e;
+  --jv-ice-soft: color-mix(in oklab, var(--jv-cobalt) 12%, transparent);
+  --jv-orange-soft: color-mix(in oklab, var(--jv-amber) 18%, transparent);
+
+  --background: var(--jv-bg);
+  --foreground: var(--jv-ink);
+  --card: var(--jv-surface);
+  --card-foreground: var(--jv-ink);
+  --popover: #0d1f45;
+  --popover-foreground: var(--jv-ink);
+  --primary: var(--jv-cobalt);
+  --primary-foreground: #04122b;
+  --secondary: var(--jv-slate);
+  --accent: #12254f;
+  --accent-foreground: var(--jv-ink);
+  --input: var(--jv-border-strong);
+  --ring: var(--jv-cobalt-bright);
+  --sidebar: #081634;
+  --sidebar-primary-foreground: #04122b;
+  --sidebar-accent: #12254f;
+  --sidebar-accent-foreground: var(--jv-ink);
+
+  --chart-marker-badge-foreground: #04122b;
+}
+
+html.mustang-dark,
+html.mustang-dark body {
+  background: #040b1c;
+}
+.mustang-dark ::selection {
+  background: color-mix(in oklab, var(--jv-cobalt) 35%, transparent);
+  color: var(--jv-ink);
+}
+.mustang-dark .jv-panel {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--jv-cobalt) 7%, transparent), transparent 46%),
+    var(--card);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 8%, transparent), 0 14px 30px -22px rgb(0 0 0 / 0.8);
+}
+.mustang-dark .jv-stripe {
+  opacity: 0.9;
+}
+.mustang-dark .jv-btn-primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 130%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.mustang-dark .jv-btn-primary:hover {
+  background: linear-gradient(135deg, #5b9bff 0%, #3b82f6 55%, #2563eb 130%);
+}

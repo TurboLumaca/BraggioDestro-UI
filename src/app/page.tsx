@@ -1,4 +1,5 @@
 import { ChatApp } from "@/components/jarvis/chat/chat-app";
+import { ThemeProvider } from "@/components/jarvis/chat/theme";
 
 /*
   ── JARVIS · Chat dell'amministratore (branch mainBot) ──────────────────
@@ -9,5 +10,9 @@ import { ChatApp } from "@/components/jarvis/chat/chat-app";
   orbitale vive in /mappa.
 */
 export default function Home() {
-  return <ChatApp />;
+  return (
+    <ThemeProvider>
+      <ChatApp />
+    </ThemeProvider>
+  );
 }
