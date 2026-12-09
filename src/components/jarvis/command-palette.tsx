@@ -37,7 +37,7 @@ const GROUPS: Array<{ name: string; icon: LucideIcon }> = [
    maiuscole e accenti. Il valore restituito ordina anche le corrispondenze:
    inizio di parola prima, poi il resto. */
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-function matchEntries(value: string, search: string, keywords?: string[]) {
+export function matchEntries(value: string, search: string, keywords?: string[]) {
   const hay = fold(`${value} ${(keywords ?? []).join(" ")}`);
   const words = fold(search).split(/\s+/).filter(Boolean);
   if (words.length === 0) return 1;

@@ -18,7 +18,7 @@ export interface TeamMember {
 }
 
 export const TEAM: TeamMember[] = [
-  { id: "luca", name: "Luca Bianchi", role: "Amministratore", color: "#0B3B8C" },
+  { id: "luca", name: "Luca Braggion", role: "Amministratore", color: "#0B3B8C" },
   { id: "antonio", name: "Antonio Colucci", role: "Collaboratore", color: "#1D5CD6" },
   { id: "elena", name: "Elena Bartoloni", role: "Collaboratrice", color: "#0F766E" },
   { id: "maria", name: "Maria Ricci", role: "Tutor, Fisica applicata", color: "#B45309" },
