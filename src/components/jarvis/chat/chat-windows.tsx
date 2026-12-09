@@ -257,8 +257,8 @@ function ChatWindow({
       className={cn(
         "pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-[var(--jv-bg)] outline-none transition-shadow",
         active
-          ? "border-[var(--jv-border-strong)] shadow-[0_36px_80px_-28px_rgb(5_30_74/0.55)]"
-          : "border-[var(--jv-border)] shadow-[0_16px_36px_-24px_rgb(5_30_74/0.35)]",
+          ? "border-[var(--jv-border-strong)] shadow-[0_36px_80px_-28px_rgb(0_0_0/0.9)]"
+          : "border-[var(--jv-border)] shadow-[0_16px_36px_-24px_rgb(0_0_0/0.7)]",
       )}
     >
       <header
@@ -275,8 +275,8 @@ function ChatWindow({
           solo il simbolo.
         */}
         <span aria-hidden className="relative flex h-2 w-2 shrink-0">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--jv-cobalt)] opacity-40 motion-safe:animate-ping" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--jv-cobalt)]" />
+          <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--luce-ok,var(--jv-cobalt))] opacity-40 motion-safe:animate-ping" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--luce-ok,var(--jv-cobalt))]" />
         </span>
         <span className="sr-only">Aggiornata</span>
         <div className="min-w-0 flex-1">
@@ -294,7 +294,12 @@ function ChatWindow({
         </Button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, delay: 0.18 }}
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-6"
+      >
         <div className="mx-auto max-w-[1000px]">
           {bubble.kind === "booking" ? (
             <BookingView bubble={bubble} onChanged={(patch) => onPatch(bubble.id, patch)} />
@@ -302,7 +307,7 @@ function ChatWindow({
             <NoteView bubble={bubble} onChanged={(patch) => onPatch(bubble.id, patch)} />
           )}
         </div>
-      </div>
+      </motion.div>
 
       {!compact && (
         <span

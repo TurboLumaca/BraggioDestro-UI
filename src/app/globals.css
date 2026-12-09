@@ -113,6 +113,9 @@
   --jv-amber: #f59e0b;
   --jv-amber-ink: #b45309;
   --jv-amber-light: #fde68a;
+  /* Colore di ciò che è attivo o appena scritto, e testo sopra di esso. */
+  --jv-signal: var(--jv-cobalt);
+  --jv-on-accent: #ffffff;
 
   /* Alias legacy */
   --jv-ice: var(--jv-cobalt);
@@ -375,4 +378,144 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Tema Luce (branch mainBot-luce)
+   Linguaggio dell'interfaccia Ferrari Luce: fondo nero, bianco caldo,
+   grigio per il secondario, alluminio per ciò che si tocca. Il colore è
+   solo stato: giallo = scrittura, verde = condizione favorevole,
+   arancione = azione irreversibile, rosso = allarme, blu = mai usato.
+   I valori sono stime dal documento, non codici ufficiali; il giallo è
+   volutamente diverso da quello del marchio. Si attiva con .luce sulla
+   chat (e su <html>, per i pannelli che Radix porta fuori dall'albero).
+   ══════════════════════════════════════════════════════════════════════ */
+.luce {
+  color-scheme: dark;
+
+  --jv-bg: #0c0d10;
+  --jv-surface: #121417;
+  --jv-slate: #1c1f24;
+  --jv-steel: #7d838c;
+  --jv-chrome: #3b4047;
+  --jv-ink: #ece8e1;
+  --jv-graphite: #c9c5be;
+  --jv-text-dim: #a2a6ad;
+  --jv-text-faint: #868b93;
+
+  /* L'accento di lettura è neutro: bianco caldo, non un colore. */
+  --jv-cobalt: #e7e3db;
+  --jv-cobalt-bright: #f3f0ea;
+  --jv-midnight: #2b2f35;
+
+  /* Segnali */
+  --luce-write: #e9b824;
+  --luce-ok: #46c26a;
+  --luce-alert: #f26b21;
+  --luce-alert-ink: #ff8a4d;
+  --luce-danger: #e0403a;
+  --luce-metal: #8f959d;
+  --luce-metal-hi: #c6cacf;
+  --jv-signal: var(--luce-write);
+  --jv-on-accent: #0a0b0d;
+  --luce-rim: linear-gradient(145deg, #d3d6da 0%, #7b8189 38%, #4a4f56 62%, #aeb3b9 100%);
+
+  --jv-amber: var(--luce-alert);
+  --jv-amber-ink: var(--luce-alert-ink);
+  --jv-amber-light: color-mix(in oklab, var(--luce-alert) 30%, var(--jv-bg));
+  --jv-panel: var(--jv-surface);
+  --jv-panel-2: #171a1e;
+  --jv-inset: #0e1013;
+  --jv-border: #272b31;
+  --jv-border-strong: #4a5058;
+  --jv-ice-soft: color-mix(in oklab, var(--jv-cobalt) 7%, transparent);
+  --jv-orange-soft: color-mix(in oklab, var(--luce-alert) 16%, transparent);
+
+  --background: var(--jv-bg);
+  --foreground: var(--jv-ink);
+  --card: var(--jv-surface);
+  --popover: #15181c;
+  --primary: var(--jv-cobalt);
+  --primary-foreground: #0a0b0d;
+  --secondary: var(--jv-slate);
+  --accent: #1c1f24;
+  --accent-foreground: var(--jv-ink);
+  --input: var(--jv-border-strong);
+  --ring: var(--luce-metal-hi);
+  --sidebar: #0d0f11;
+  --sidebar-primary-foreground: #0a0b0d;
+  --sidebar-accent: #1c1f24;
+}
+
+html.luce,
+html.luce body {
+  background: #0a0b0d;
+}
+html.luce body {
+  /* Una sola voce: Inter con cifre tabulari. Niente mono, niente display. */
+  font-variant-numeric: tabular-nums;
+}
+.luce .jv-num {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+}
+.luce .font-display {
+  font-family: var(--font-sans);
+}
+.luce ::selection {
+  background: color-mix(in oklab, var(--luce-write) 30%, transparent);
+  color: var(--jv-ink);
+}
+.luce * {
+  scrollbar-color: var(--jv-border-strong) transparent;
+}
+.luce ::-webkit-scrollbar-thumb {
+  background: var(--jv-border-strong);
+}
+
+/* Etichette di comando e di modalità: maiuscolo spaziato, solo qui. */
+.luce .luce-cap {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--jv-text-dim);
+}
+
+/* Oggetto chiuso: corpo scuro con cornice sottile di alluminio. */
+.luce .jv-panel {
+  background: var(--jv-surface);
+  border: 1px solid var(--jv-border);
+  box-shadow: none;
+}
+.luce .luce-object {
+  position: relative;
+  background: var(--jv-surface);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0 0 1px var(--jv-border-strong),
+    inset 0 1px 0 color-mix(in oklab, white 9%, transparent);
+}
+
+/* La striscia diventa un doppio filetto di alluminio. */
+.luce .jv-stripe {
+  height: calc(var(--u) * 11);
+  background: linear-gradient(
+    180deg,
+    var(--luce-metal-hi) 0 calc(var(--u) * 1),
+    transparent calc(var(--u) * 1) calc(var(--u) * 4),
+    var(--luce-metal) calc(var(--u) * 4) calc(var(--u) * 5),
+    transparent calc(var(--u) * 5)
+  );
+  opacity: 0.55;
+}
+
+/* Azione primaria = scrittura: giallo pieno, testo scuro. */
+.luce .jv-btn-primary {
+  color: #0a0b0d;
+  background: var(--luce-write);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 35%, transparent);
+}
+.luce .jv-btn-primary:hover {
+  background: color-mix(in oklab, var(--luce-write) 88%, white);
 }

@@ -108,7 +108,7 @@ export function NoteView({
                   className={cn(
                     "absolute inset-x-0 overflow-hidden rounded-lg px-2.5 py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
                     sel
-                      ? "bg-[var(--jv-cobalt)] text-white"
+                      ? "bg-[var(--jv-signal)] text-[var(--jv-on-accent)]"
                       : "bg-[var(--jv-slate)] text-[var(--jv-ink)] hover:bg-[var(--jv-chrome)]",
                   )}
                   style={{
@@ -121,7 +121,7 @@ export function NoteView({
                     <span
                       className={cn(
                         "jv-num shrink-0 text-[10.5px] leading-4",
-                        sel ? "text-white/80" : "text-[var(--jv-text-faint)]",
+                        sel ? "text-[var(--jv-on-accent)]/80" : "text-[var(--jv-text-faint)]",
                       )}
                     >
                       {fmtRange(mt.start, mt.end)}
@@ -184,11 +184,11 @@ export function NoteView({
                         aria-hidden
                         className={cn(
                           "absolute inset-y-2 left-0 w-[3px] rounded-full",
-                          fresh ? "bg-[var(--jv-cobalt)]" : "bg-[var(--jv-chrome)]",
+                          fresh ? "bg-[var(--jv-signal)]" : "bg-[var(--jv-chrome)]",
                         )}
                       />
                       {fresh && (
-                        <Badge variant="cobalt" className="mb-1 bg-[var(--jv-surface)]">
+                        <Badge variant="write" className="mb-1">
                           Aggiunta dalla chat
                         </Badge>
                       )}

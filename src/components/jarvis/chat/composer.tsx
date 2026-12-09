@@ -126,7 +126,7 @@ export function Composer({
         dragging
           ? "border-[var(--jv-cobalt-bright)] bg-[var(--jv-ice-soft)]"
           : "border-[var(--jv-border)] focus-within:border-[var(--jv-cobalt)]/55",
-        "shadow-[0_1px_2px_rgb(15_23_42/0.05),0_14px_30px_-24px_rgb(11_59_140/0.4)]",
+        "shadow-[0_14px_30px_-24px_rgb(0_0_0/0.8)]",
         className,
       )}
       onDragOver={(e) => {
@@ -240,7 +240,7 @@ export function Composer({
           onClick={submit}
           disabled={!canSend}
           aria-label="Invia messaggio"
-          className="ml-auto size-8 rounded-full disabled:opacity-35"
+          className="jv-btn-primary ml-auto size-8 rounded-full disabled:opacity-35"
         >
           <ArrowUp className="size-4" aria-hidden />
         </Button>

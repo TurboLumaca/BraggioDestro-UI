@@ -67,7 +67,7 @@ function UserRow({ m }: { m: UserMessage }) {
           ))}
         </ul>
       )}
-      <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-[var(--jv-slate)]/70 px-4 py-2.5 text-[14.5px] leading-6 text-[var(--jv-ink)]">
+      <p className="max-w-[85%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[14.5px] leading-6 font-medium text-[var(--jv-ink)]">
         {m.text}
       </p>
       <span className="jv-num text-[10.5px] text-[var(--jv-text-faint)]">{hhmm(m.at)}</span>
@@ -83,7 +83,7 @@ function StepRow({ s }: { s: ToolStep }) {
         className={cn(
           "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
           s.status === "ok"
-            ? "bg-[var(--jv-cobalt)] text-white"
+            ? "bg-[var(--luce-ok,var(--jv-signal))] text-[var(--jv-on-accent)]"
             : "bg-[var(--jv-amber-light)] text-[var(--jv-amber-ink)]",
         )}
       >
@@ -120,7 +120,7 @@ function AssistantRow({
             ))}
           </ul>
         )}
-        <p className="whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-ink)]">{m.text}</p>
+        <p className="whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-graphite)]">{m.text}</p>
         {m.bubbles.length > 0 && (
           <div className="flex flex-wrap gap-5 pt-2 pb-1">
             {m.bubbles.map((b, i) => (
@@ -142,9 +142,9 @@ export function JarvisMark({ className }: { className?: string }) {
       aria-hidden
       className={cn("mt-0.5 h-7 w-7 shrink-0 rounded-full border border-[var(--jv-border)] bg-[var(--jv-surface)] p-1", className)}
     >
-      <circle cx="16" cy="16" r="13" fill="none" stroke="var(--jv-midnight)" strokeWidth="2" />
+      <circle cx="16" cy="16" r="13" fill="none" stroke="var(--luce-metal, var(--jv-midnight))" strokeWidth="2" />
       <circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--jv-cobalt-bright)" strokeWidth="2" />
-      <circle cx="16" cy="16" r="3.5" fill="var(--jv-cobalt)" />
+      <circle cx="16" cy="16" r="3.5" fill="var(--jv-signal)" />
     </svg>
   );
 }
@@ -154,16 +154,20 @@ export function PendingRow() {
     <div className="flex items-center gap-3" role="status" aria-live="polite">
       <JarvisMark className="mt-0" />
       <div className="flex items-center gap-2 text-[13px] text-[var(--jv-text-dim)]">
-        <span className="flex gap-1" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <motion.span
-              key={i}
-              className="h-1.5 w-1.5 rounded-full bg-[var(--jv-cobalt)]"
-              animate={{ opacity: [0.25, 1, 0.25], y: [0, -2, 0] }}
-              transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
-            />
-          ))}
-        </span>
+        {/* Lancetta che gira su un anello: l'attesa si legge come un quadrante. */}
+        <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" aria-hidden>
+          <circle cx="10" cy="10" r="8" fill="none" stroke="var(--jv-border-strong)" strokeWidth="1.5" />
+          <motion.path
+            d="M10 2 A8 8 0 0 1 18 10"
+            fill="none"
+            stroke="var(--jv-signal)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            style={{ originX: "10px", originY: "10px" }}
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1.1, repeat: Infinity, ease: "linear" }}
+          />
+        </svg>
         Controllo il gestionale
       </div>
     </div>

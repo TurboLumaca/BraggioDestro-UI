@@ -136,13 +136,16 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
         </div>
 
         <nav className="flex-1 space-y-1 px-3 py-4" aria-label="Aree">
-          {AREAS.map((a) => {
+          {AREAS.map((a, i) => {
             const Icon = ICONS[a.id];
             const active = a.id === area;
             return (
               <Tip key={a.id} label={a.label} show={!expanded}>
-                <button
+                <motion.button
                   type="button"
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.3, delay: 0.15 + i * 0.08 }}
                   onClick={() => onSelect(a.id)}
                   aria-current={active ? "true" : undefined}
                   aria-label={a.label}
@@ -185,7 +188,7 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
                       {counts[a.id]}
                     </span>
                   )}
-                </button>
+                </motion.button>
               </Tip>
             );
           })}
@@ -207,7 +210,7 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
           <div className="flex h-12 items-center gap-3">
             <span className="flex size-10 shrink-0 items-center justify-center">
               <Avatar className="size-8">
-                <AvatarFallback className="bg-[var(--jv-cobalt)] text-[11px] font-semibold text-white">LB</AvatarFallback>
+                <AvatarFallback className="bg-[var(--jv-cobalt)] text-[11px] font-semibold text-[var(--jv-on-accent)]">LB</AvatarFallback>
               </Avatar>
             </span>
             <span
@@ -285,7 +288,7 @@ export function AreaTabs({ area, onSelect }: Pick<AreaSidebarProps, "area" | "on
             <TabsTrigger
               key={a.id}
               value={a.id}
-              className="h-auto flex-none rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-3 py-1.5 text-[13px] text-[var(--jv-text-dim)] data-[state=active]:border-[var(--jv-cobalt)] data-[state=active]:bg-[var(--jv-cobalt)] data-[state=active]:text-white data-[state=active]:shadow-none"
+              className="h-auto flex-none rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-3 py-1.5 text-[13px] text-[var(--jv-text-dim)] data-[state=active]:border-[var(--jv-cobalt)] data-[state=active]:bg-[var(--jv-cobalt)] data-[state=active]:text-[var(--jv-on-accent)] data-[state=active]:shadow-none"
             >
               <Icon className="size-3.5" aria-hidden />
               {a.label}

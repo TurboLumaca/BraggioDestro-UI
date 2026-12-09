@@ -29,6 +29,13 @@ export function ChatApp() {
   const slotRef = useRef(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
+  /* Il tema Luce vale anche per i pannelli che Radix porta fuori dall'albero (ricerca, tooltip). */
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("luce");
+    return () => root.classList.remove("luce");
+  }, []);
+
   /* Ctrl+K o Cmd+K apre la ricerca. */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -98,8 +105,16 @@ export function ChatApp() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]">
-        <div className="jv-stripe" style={{ ["--u" as string]: "0.3px" }} aria-hidden />
+      <div className="luce flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]">
+        {/* Accensione: il filetto si traccia da sinistra, poi entrano le voci della barra laterale. */}
+        <motion.div
+          className="origin-left"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="jv-stripe" style={{ ["--u" as string]: "0.3px" }} aria-hidden />
+        </motion.div>
         <div className="flex min-h-0 flex-1">
           <AreaSidebar area={area} onSelect={setArea} counts={counts} onReset={() => void resetDemo()} />
 

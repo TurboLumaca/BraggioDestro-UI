@@ -87,7 +87,7 @@ export function BookingView({
                   {mine && !cancelled && (
                     <motion.span
                       aria-hidden
-                      className="absolute -inset-2 rounded-2xl border-2 border-[var(--jv-cobalt-bright)]"
+                      className="absolute -inset-2 rounded-2xl border-2 border-[var(--jv-signal)]"
                       animate={{ opacity: [0.7, 0, 0.7], scale: [1, 1.12, 1] }}
                       transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
                     />
@@ -98,7 +98,7 @@ export function BookingView({
                     transition={{ type: "spring", stiffness: 360, damping: 26, delay: 0.05 }}
                     className={cn(
                       "relative flex h-12 w-[68px] flex-col items-center justify-center rounded-xl text-center",
-                      mine && !cancelled && "bg-[var(--jv-cobalt)] text-white",
+                      mine && !cancelled && "bg-[var(--jv-signal)] text-[var(--jv-on-accent)]",
                       mine && cancelled && "border border-dashed border-[var(--jv-steel)] bg-[var(--jv-surface)] text-[var(--jv-text-faint)]",
                       !mine && taken && "bg-[var(--jv-steel)]/30 text-[var(--jv-text-dim)]",
                       !mine && !taken && "bg-[var(--jv-surface)] text-[var(--jv-ink)]",
@@ -185,7 +185,7 @@ export function BookingView({
                   <span
                     className={cn(
                       "jv-num w-9 shrink-0 text-right text-[12px]",
-                      mine ? "font-semibold text-[var(--jv-cobalt)]" : "text-[var(--jv-text-dim)]",
+                      mine ? "font-semibold text-[var(--jv-signal)]" : "text-[var(--jv-text-dim)]",
                     )}
                   >
                     {d.label}
@@ -219,7 +219,7 @@ export function BookingView({
             })}
           </div>
           <div className="jv-label mt-4 flex flex-wrap gap-x-4 gap-y-1">
-            <Legend className="bg-[var(--jv-cobalt)]">Prenotata ora</Legend>
+            <Legend className="bg-[var(--jv-signal)]">Prenotata ora</Legend>
             <Legend className="bg-[var(--jv-steel)]/60">Altre prenotazioni</Legend>
             <Legend className="bg-[var(--jv-inset)] ring-1 ring-[var(--jv-chrome)]">Libero</Legend>
           </div>
@@ -233,7 +233,7 @@ function Field({ label, value, num, strong }: { label: string; value: string; nu
   return (
     <div>
       <dt className="jv-label">{label}</dt>
-      <dd className={cn("mt-0.5 text-[var(--jv-ink)]", num && "jv-num", strong && "font-semibold text-[var(--jv-cobalt)]")}>
+      <dd className={cn("mt-0.5 text-[var(--jv-ink)]", num && "jv-num", strong && "font-semibold text-[var(--luce-ok,var(--jv-cobalt))]")}>
         {value}
       </dd>
     </div>
@@ -270,7 +270,7 @@ function Bar({
       title={`${label}, ${fmtRange(start, end)}`}
       className={cn(
         "absolute inset-y-1 flex origin-left items-center overflow-hidden rounded-md px-2 text-[11px] font-medium",
-        tone === "mine" && "bg-[var(--jv-cobalt)] text-white shadow-[0_0_0_2px_var(--jv-surface),0_0_0_3px_var(--jv-cobalt-bright)]",
+        tone === "mine" && "bg-[var(--jv-signal)] text-[var(--jv-on-accent)] shadow-[0_0_0_2px_var(--jv-surface),0_0_0_3px_var(--jv-signal)]",
         tone === "other" && "bg-[var(--jv-steel)]/55 text-[var(--jv-graphite)]",
         tone === "cancelled" && "border border-dashed border-[var(--jv-steel)] bg-transparent text-[var(--jv-text-faint)] line-through",
       )}

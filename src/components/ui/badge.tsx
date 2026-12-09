@@ -21,6 +21,10 @@ const badgeVariants = cva(
           "rounded-full border-transparent bg-[color-mix(in_oklab,var(--jv-cobalt)_9%,transparent)] text-[var(--jv-cobalt)]",
         amber:
           "rounded-full border-transparent bg-[var(--jv-orange-soft)] text-[var(--jv-amber-ink)]",
+        ok:
+          "rounded-full border-transparent bg-[color-mix(in_oklab,var(--luce-ok,#15803d)_16%,transparent)] text-[var(--luce-ok,#15803d)]",
+        write:
+          "rounded-full border-transparent bg-[color-mix(in_oklab,var(--luce-write,#b45309)_16%,transparent)] text-[var(--luce-write,#b45309)]",
         neutral:
           "rounded-full border-transparent bg-[var(--jv-slate)] text-[var(--jv-text-dim)]",
       },

@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { fmtDateHuman, fmtRange } from "@/lib/jarvis/chat/time";
 import type { Bubble } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
+import { OrbTicks } from "./orb-ticks";
 
 /* Asse orario delle linee del tempo nelle viste: 07:00–20:00. */
 export const AXIS_START = 7 * 60;
@@ -56,27 +57,29 @@ function idPhase(id: string): number {
   return h / 100;
 }
 
-/* Vetro liquido: luce in alto a sinistra, riflesso di colore in basso, bordo interno chiaro. */
-const GLASS: React.CSSProperties = {
+/* Lente di vetro: corpo scuro, luce in alto a sinistra, un filo di colore in basso. */
+const LENS: React.CSSProperties = {
   background: [
-    "radial-gradient(circle at 30% 22%, color-mix(in oklab, white 88%, transparent) 0%, transparent 34%)",
-    "radial-gradient(circle at 72% 84%, color-mix(in oklab, var(--jv-cobalt-bright) 55%, transparent) 0%, transparent 62%)",
-    "color-mix(in oklab, var(--jv-cobalt) 20%, transparent)",
+    "radial-gradient(circle at 30% 20%, color-mix(in oklab, white 26%, transparent) 0%, transparent 32%)",
+    "radial-gradient(circle at 70% 88%, color-mix(in oklab, var(--jv-signal) 30%, transparent) 0%, transparent 58%)",
+    "radial-gradient(circle at 50% 55%, var(--jv-panel-2), var(--jv-inset))",
   ].join(", "),
-  backdropFilter: "blur(14px) saturate(180%)",
-  WebkitBackdropFilter: "blur(14px) saturate(180%)",
   boxShadow: [
-    "inset 0 1.5px 1px color-mix(in oklab, white 85%, transparent)",
-    "inset 0 -8px 14px color-mix(in oklab, var(--jv-cobalt) 28%, transparent)",
-    "inset 0 0 0 1px color-mix(in oklab, white 45%, transparent)",
-    "0 12px 24px -10px color-mix(in oklab, var(--jv-cobalt) 60%, transparent)",
+    "inset 0 1.5px 1px color-mix(in oklab, white 30%, transparent)",
+    "inset 0 -8px 14px color-mix(in oklab, black 45%, transparent)",
   ].join(", "),
 };
 
+/* Anello di alluminio: cornice sottile che non si deforma. */
+const RIM: React.CSSProperties = {
+  background: "var(--luce-rim, linear-gradient(145deg, var(--jv-chrome), var(--jv-steel)))",
+  boxShadow: "0 12px 22px -12px rgb(0 0 0 / 0.85)",
+};
+
 /*
-  Bolla: una piccola sfera di vetro liquido con l'icona dell'azione. Il bordo
-  si deforma piano come una goccia e la sfera galleggia; con il mouse sopra
-  si gonfia un poco. Non si apre da sola: un click la espande in una finestra
+  Bolla: una lente di vetro in una cornice di alluminio, con l'icona
+  dell'azione e una corona di tacche come sul bordo di un quadrante. La lente
+  respira piano, la sfera galleggia; con il mouse sopra si gonfia un poco. Non si apre da sola: un click la espande in una finestra
   (vedi chat-windows.tsx). Titolo e orario sono nel tooltip.
   Con prefers-reduced-motion resta ferma.
 */
@@ -93,12 +96,12 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
   useAnimationFrame((t) => {
     if (reduce || !inView) return;
     const s = t / 1000;
-    y.set(Math.sin(s * 1.05 + phase * 2.1) * -3.5 - 3.5);
-    /* Quattro valori che oscillano tra 44% e 56%: la sfera respira come una goccia. */
-    const a = 50 + Math.sin(s * 0.9 + phase) * 6;
-    const b = 50 + Math.sin(s * 0.7 + phase * 1.7) * 6;
-    const c = 50 + Math.sin(s * 0.8 + phase * 2.3) * 6;
-    const d = 50 + Math.sin(s * 1.1 + phase * 0.6) * 6;
+    y.set(Math.sin(s * 1.05 + phase * 2.1) * -3 - 3);
+    /* La lente respira appena dentro la cornice: quattro valori tra 47% e 53%. */
+    const a = 50 + Math.sin(s * 0.9 + phase) * 3;
+    const b = 50 + Math.sin(s * 0.7 + phase * 1.7) * 3;
+    const c = 50 + Math.sin(s * 0.8 + phase * 2.3) * 3;
+    const d = 50 + Math.sin(s * 1.1 + phase * 0.6) * 3;
     radius.set(`${a}% ${100 - a}% ${b}% ${100 - b}% / ${c}% ${d}% ${100 - d}% ${100 - c}%`);
     glint.set(((s * 18 + phase * 40) % 360) - 180);
   });
@@ -106,7 +109,7 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
   const h = bubbleHeading(bubble);
   const dead = bubbleIsDead(bubble);
   const Icon = bubble.kind === "booking" ? Armchair : NotebookPen;
-  const box = size === "md" ? "h-[64px] w-[64px]" : "h-[46px] w-[46px]";
+  const px = size === "md" ? 64 : 46;
   const iconBox = size === "md" ? "h-6 w-6" : "h-[18px] w-[18px]";
 
   return (
@@ -115,8 +118,10 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
       initial={{ opacity: 0, scale: 0.3 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: "spring", stiffness: 300, damping: 18 }}
-      className="inline-block"
+      className="relative inline-grid place-items-center"
+      style={{ width: px + 14, height: px + 14 }}
     >
+      <OrbTicks size={px + 14} className={cn("pointer-events-none absolute inset-0", dead && "opacity-40")} />
       <Tooltip>
         <TooltipTrigger asChild>
           <motion.button
@@ -124,41 +129,41 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
             data-orb-id={bubble.id}
             onClick={(e) => onOpen(bubble, e.currentTarget.getBoundingClientRect())}
             aria-label={`Apri ${h.kind.toLowerCase()}: ${h.title}, ${h.meta}`}
-            whileHover={reduce ? undefined : { scale: 1.12 }}
+            whileHover={reduce ? undefined : { scale: 1.1 }}
             whileTap={reduce ? undefined : { scale: 0.94 }}
             transition={{ type: "spring", stiffness: 320, damping: 16 }}
-            style={{ y }}
+            style={{ y, width: px, height: px, ...RIM }}
             className={cn(
-              "relative block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--jv-bg)]",
-              box,
+              "relative block rounded-full p-[2.5px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--jv-bg)]",
               dead && "opacity-60 saturate-0",
             )}
           >
             <motion.span
               aria-hidden
-              className="absolute inset-0 overflow-hidden"
-              style={{ ...GLASS, borderRadius: radius }}
+              className="relative block h-full w-full overflow-hidden"
+              style={{ ...LENS, borderRadius: radius }}
             >
-              {/* Riflesso che gira lentamente sulla superficie */}
+              {/* Riflesso che gira piano sulla superficie */}
               <motion.span
                 className="absolute -inset-1/4"
                 style={{
                   rotate: glint,
                   background:
-                    "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, white 55%, transparent) 28deg, transparent 70deg, transparent 360deg)",
+                    "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, white 40%, transparent) 26deg, transparent 64deg, transparent 360deg)",
                   filter: "blur(6px)",
-                  opacity: 0.55,
+                  opacity: 0.5,
                 }}
               />
             </motion.span>
             <Icon
-              className={cn("relative mx-auto text-[var(--jv-cobalt)]", iconBox)}
+              className={cn("absolute inset-0 m-auto text-[var(--jv-signal)]", iconBox)}
               strokeWidth={1.75}
               aria-hidden
             />
             <span
               aria-hidden
-              className="absolute -right-0.5 -bottom-0.5 grid h-[18px] w-[18px] place-items-center rounded-full border border-[var(--jv-chrome)] bg-[var(--jv-surface)] text-[var(--jv-cobalt)]"
+              className="absolute -right-1 -bottom-1 grid h-[18px] w-[18px] place-items-center rounded-full border border-[var(--jv-border-strong)] bg-[var(--jv-surface)]"
+              style={{ color: dead ? "var(--jv-text-faint)" : "var(--luce-ok, var(--jv-cobalt))" }}
             >
               {dead ? <X className="h-2.5 w-2.5" strokeWidth={2.5} /> : <Check className="h-2.5 w-2.5" strokeWidth={2.5} />}
             </span>
