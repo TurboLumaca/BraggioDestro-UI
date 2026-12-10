@@ -9,7 +9,7 @@ import { TopBar } from "@/components/jarvis/topbar";
 import { Sidebar, MobileSidebar } from "@/components/jarvis/sidebar";
 import { OrbitalNav } from "@/components/jarvis/orbital-nav";
 import { SectionWindowBody, windowMeta } from "@/components/jarvis/section-window";
-import { WindowLayer, useElementSize, useWindowManager } from "@/components/jarvis/window-manager";
+import { WindowLayer, useElementSize, useWindowManager } from "@/components/jarvis/windows";
 import { CommandPalette } from "@/components/jarvis/command-palette";
 import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
 

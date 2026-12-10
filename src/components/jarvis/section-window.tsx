@@ -3,7 +3,7 @@
 import { memo, useState } from "react";
 import { SECTION_META, SectionContent } from "@/components/jarvis/section-panels";
 import { TagFilterBar } from "@/components/jarvis/section-toolbar";
-import type { WindowMeta } from "@/components/jarvis/window-manager";
+import type { WindowMeta } from "@/components/jarvis/windows";
 import { ALL_TAG_IDS, type TagId } from "@/lib/jarvis/data";
 
 /*

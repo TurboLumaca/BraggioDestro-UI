@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { OrbitTravelers, useDrawOnSectors } from "./anime-primitives";
+import { CoreSummary } from "./core-summary";
 import { SUB_ICONS } from "./nav-icons";
 import { NAV_TREE, NAV_PARENT_OF } from "@/lib/jarvis/data";
 import { fmtDate, fmtWeekday, greeting } from "@/lib/jarvis/format";
@@ -610,20 +611,24 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.26, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               >
-                <span
-                  className={cn(
-                    "jv-label rounded-full border px-3 py-1 backdrop-blur-sm transition-colors duration-300",
-                    dimmed
-                      ? "border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_60%,transparent)] opacity-60"
-                      : "border-[var(--jv-cobalt)]/40 bg-[color-mix(in_oklab,var(--jv-surface)_72%,transparent)] text-[var(--jv-ink)]",
-                  )}
-                >
-                  {dimmed
-                    ? "Nucleo · Esc per tornare alle 4 aree"
-                    : focusedMain
-                      ? `${NAV_TREE.find((s) => s.id === focusedMain)?.label ?? ""} · riclicca per tornare alle 4 aree`
-                      : "Nucleo · posizione attuale"}
-                </span>
+                {!dimmed && !focusedMain ? (
+                  <CoreSummary onNavigate={onNavigate} />
+                ) : (
+                  <span
+                    className={cn(
+                      "jv-label rounded-full border px-3 py-1 backdrop-blur-sm transition-colors duration-300",
+                      dimmed
+                        ? "border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_60%,transparent)] opacity-60"
+                        : "border-[var(--jv-cobalt)]/40 bg-[color-mix(in_oklab,var(--jv-surface)_72%,transparent)] text-[var(--jv-ink)]",
+                    )}
+                  >
+                    {dimmed
+                      ? "Esc per tornare alle 4 aree"
+                      : focusedMain
+                        ? `${NAV_TREE.find((s) => s.id === focusedMain)?.label ?? ""}, riclicca per tornare alle 4 aree`
+                        : "Nucleo · posizione attuale"}
+                  </span>
+                )}
               </motion.div>
             </motion.div>
           </motion.div>
