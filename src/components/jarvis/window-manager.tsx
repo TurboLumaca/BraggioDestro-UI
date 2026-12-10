@@ -636,7 +636,7 @@ const WindowFrame = memo(function WindowFrame({
       exit={{ opacity: 0, scale: 0.96, y: 10 }}
       transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "pointer-events-auto absolute flex flex-col overflow-hidden border bg-[var(--jv-surface)]",
+        "neu-window pointer-events-auto absolute flex flex-col overflow-hidden border bg-[var(--jv-surface)]",
         compact || win.maximized ? "rounded-none" : "rounded-xl",
         focused
           ? "border-[var(--jv-cobalt)]/45 shadow-[0_28px_70px_rgba(15,23,42,0.28)]"
@@ -802,7 +802,7 @@ function Dock({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 16 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="pointer-events-auto absolute bottom-2.5 left-1/2 z-[100000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
+      className="neu-raised pointer-events-auto absolute bottom-2.5 left-1/2 z-[100000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
       role="toolbar"
       aria-label="Finestre aperte"
     >

@@ -26,7 +26,6 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { JarvisCore } from "./jarvis-core";
 import { OrbitTravelers, useDrawOnSectors } from "./anime-primitives";
 import { NAV_TREE, NAV_PARENT_OF } from "@/lib/jarvis/data";
 import { fmtDate, fmtWeekday, greeting } from "@/lib/jarvis/format";
@@ -60,8 +59,8 @@ const CX = 600;
 const CY = 380;
 const ASPECT = VBW / VBH;
 
-const OUTER = { rx: 560, ry: 344, band: 46, accent: "#0B3B8C", hot: "#1D5CD6", active: "#051E4A", baseOpacity: 0.16 };
-const INNER = { rx: 412, ry: 228, band: 34, accent: "#1D5CD6", hot: "#0B3B8C", active: "#051E4A", baseOpacity: 0.2 };
+const OUTER = { rx: 560, ry: 344, band: 46, accent: "var(--jv-cobalt)", hot: "var(--jv-cobalt-bright)", active: "var(--jv-midnight)", baseOpacity: 0.16 };
+const INNER = { rx: 412, ry: 228, band: 34, accent: "var(--jv-cobalt-bright)", hot: "var(--jv-cobalt)", active: "var(--jv-midnight)", baseOpacity: 0.2 };
 
 /* Profondità dei tre piani lungo l'asse Z (tunnel verso il nucleo) */
 const Z_OUTER = -28;
@@ -216,6 +215,8 @@ function SectorChip({
         onClick={() => onNavigate(sector.id)}
         onMouseEnter={() => onHover(sector.id)}
         onFocus={() => onHover(sector.id)}
+        onMouseLeave={() => onHover(null)}
+        onBlur={() => onHover(null)}
         /* La svuotatura dell'hover è gestita a livello di scena
            (onPointerLeave dell'ellisse): il chip non "perde" l'hover
            durante la parallasse, evitando lampeggi dell'anello interno. */
@@ -223,7 +224,7 @@ function SectorChip({
         aria-current={active ? "true" : undefined}
         className={cn(
           "flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[10.5px] font-medium outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)] sm:px-3 sm:py-1.5 sm:text-[11.5px]",
-          "shadow-[0_1px_2px_rgba(15,23,42,0.08),0_8px_16px_-10px_rgba(11,59,140,0.35)]",
+          "neu-raised shadow-[0_1px_2px_rgb(15_23_42/0.08),0_8px_16px_-10px_color-mix(in_oklab,var(--jv-cobalt)_35%,transparent)]",
           tone === "main" && "font-semibold tracking-wide",
           active
             ? "jv-btn-primary border-[var(--jv-midnight)]"
@@ -312,10 +313,10 @@ function RingLayer({
       >
         <svg ref={svgRef} viewBox={`0 0 ${VBW} ${VBH}`} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
           {/* traccia di fondo dell'anello */}
-          <ellipse cx={CX} cy={CY} rx={rx} ry={ry} fill="none" stroke="#94A3B8" strokeOpacity="0.14" strokeWidth={geom.band} />
+          <ellipse cx={CX} cy={CY} rx={rx} ry={ry} fill="none" stroke="var(--jv-steel)" strokeOpacity="0.14" strokeWidth={geom.band} />
           {/* filetti cobalto sui bordi della banda: finitura di precisione */}
-          <ellipse cx={CX} cy={CY} rx={rx + geom.band / 2} ry={ry + geom.band / 2} fill="none" stroke="#0B3B8C" strokeOpacity="0.32" strokeWidth="1" />
-          <ellipse cx={CX} cy={CY} rx={rx - geom.band / 2} ry={ry - geom.band / 2} fill="none" stroke="#0B3B8C" strokeOpacity="0.32" strokeWidth="1" />
+          <ellipse cx={CX} cy={CY} rx={rx + geom.band / 2} ry={ry + geom.band / 2} fill="none" stroke="var(--jv-cobalt)" strokeOpacity="0.32" strokeWidth="1" />
+          <ellipse cx={CX} cy={CY} rx={rx - geom.band / 2} ry={ry - geom.band / 2} fill="none" stroke="var(--jv-cobalt)" strokeOpacity="0.32" strokeWidth="1" />
 
           {/* decorazione: anello tratteggiato in controlrotazione */}
           <motion.g style={{ originX: `${CX}px`, originY: `${CY}px` }} animate={{ rotate: -360 }} transition={spin(88)}>
@@ -332,7 +333,7 @@ function RingLayer({
             />
           </motion.g>
           <motion.g style={{ originX: `${CX}px`, originY: `${CY}px` }} animate={{ rotate: 360 }} transition={spin(120)}>
-            <Ticks count={72} rx={rx - geom.band / 2 - 8} ry={ry - geom.band / 2 - 8} color="#94A3B8" opacity={0.75} />
+            <Ticks count={72} rx={rx - geom.band / 2 - 8} ry={ry - geom.band / 2 - 8} color="var(--jv-steel)" opacity={0.75} />
           </motion.g>
 
           {/* settori navigabili */}
@@ -351,9 +352,10 @@ function RingLayer({
                 className="jv-arc"
                 onClick={() => onNavigate(s.id)}
                 onMouseEnter={() => onHover(s.id)}
+                onMouseLeave={() => onHover(null)}
                 style={{
                   strokeOpacity: isActive ? 0.92 : isHot ? 0.5 : geom.baseOpacity,
-                  filter: isHot ? `drop-shadow(0 4px 10px ${geom.hot}40)` : undefined,
+                  filter: isHot ? `drop-shadow(0 4px 10px color-mix(in oklab, ${geom.hot} 25%, transparent))` : undefined,
                 }}
                 aria-hidden
               />
@@ -365,7 +367,7 @@ function RingLayer({
             d={ellipseArc(rx, ry, 0, 360)}
             count={2}
             duration={spec.tone === "main" ? 32000 : 22000}
-            color="#1D5CD6"
+            color="var(--jv-cobalt-bright)"
           />
         </svg>
 
@@ -396,12 +398,12 @@ export interface OrbitalNavProps {
   /* Sottocategorie con una finestra aperta: restano evidenziate sull'anello. */
   openIds?: readonly string[];
   onNavigate: (id: string) => void;
-  listening: boolean;
-  onToggleListening: () => void;
   today: Date | null;
+  /* Chiamata quando la ruota va in primo piano (puntatore su un settore) o torna sullo sfondo. */
+  onFront?: (front: boolean) => void;
 }
 
-export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, listening, onToggleListening, today }: OrbitalNavProps) {
+export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, onFront }: OrbitalNavProps) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -422,6 +424,12 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, listenin
     }
     hoverTimer.current = setTimeout(() => setHovered(null), 400);
   };
+  /* Come la ruota delle armi di GTA V: finché il puntatore è su un settore la
+     ruota passa davanti alle finestre aperte. Il ritardo di handleHover evita
+     che torni indietro quando il puntatore attraversa lo spazio tra due settori. */
+  useEffect(() => {
+    onFront?.(hovered !== null);
+  }, [hovered, onFront]);
   useEffect(() => () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
   }, []);
@@ -532,7 +540,7 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, listenin
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden
-        style={{ background: "radial-gradient(ellipse 62% 58% at 50% 46%, transparent 40%, rgba(248,250,252,0.7) 100%)" }}
+        style={{ background: "radial-gradient(ellipse 62% 58% at 50% 46%, transparent 40%, color-mix(in oklab, var(--jv-bg) 70%, transparent) 100%)" }}
       />
 
       {/* scena 3D */}
@@ -625,10 +633,9 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, listenin
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.26, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               >
-                <JarvisCore listening={listening} onToggle={onToggleListening} compact />
                 <span
                   className={cn(
-                    "jv-label mt-3 rounded-full border px-3 py-1 backdrop-blur-sm transition-colors duration-300",
+                    "jv-label rounded-full border px-3 py-1 backdrop-blur-sm transition-colors duration-300",
                     dimmed
                       ? "border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_60%,transparent)] opacity-60"
                       : "border-[var(--jv-cobalt)]/40 bg-[color-mix(in_oklab,var(--jv-surface)_72%,transparent)] text-[var(--jv-ink)]",

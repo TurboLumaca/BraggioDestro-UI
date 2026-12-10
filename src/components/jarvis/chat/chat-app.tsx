@@ -14,6 +14,7 @@ import { ChatPalette } from "./chat-palette";
 import { Composer } from "./composer";
 import { SUGGESTIONS } from "./suggestions";
 import { Thread } from "./thread";
+import { takePendingPrompt } from "@/lib/jarvis/controllers/pending-prompt";
 import { THEME_CLASS, useTheme } from "./theme";
 import { useChat } from "./use-chat";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,17 @@ export function ChatApp() {
   const slotRef = useRef(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const { theme } = useTheme();
+
+  /* Domanda lasciata dalla barra della mappa: parte appena la cronologia è pronta. */
+  const pickedUp = useRef(false);
+  useEffect(() => {
+    if (!hydrated || pickedUp.current) return;
+    pickedUp.current = true;
+    const p = takePendingPrompt();
+    if (!p) return;
+    setArea(p.area);
+    void send(p.text, p.area, []);
+  }, [hydrated, send]);
 
   /* Ctrl+K o Cmd+K apre la ricerca. */
   useEffect(() => {

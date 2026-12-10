@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MotionConfig } from "motion/react";
+import { MapPromptBar } from "@/components/jarvis/map-prompt-bar";
+import { THEME_CLASS, ThemeProvider, useTheme } from "@/components/jarvis/chat/theme";
+import { cn } from "@/lib/utils";
 import { TopBar } from "@/components/jarvis/topbar";
 import { Sidebar, MobileSidebar } from "@/components/jarvis/sidebar";
 import { OrbitalNav } from "@/components/jarvis/orbital-nav";
 import { SectionWindowBody, windowMeta } from "@/components/jarvis/section-window";
 import { WindowLayer, useElementSize, useWindowManager } from "@/components/jarvis/window-manager";
-import { AssistantDrawer } from "@/components/jarvis/assistant-drawer";
 import { CommandPalette } from "@/components/jarvis/command-palette";
 import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
 
@@ -31,19 +33,10 @@ import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
   Scenario dati: mercoledì 03/12/2026, vista OWNER, dati fittizi SRS.
 */
 
-function useIsWide() {
-  const [isWide, setIsWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1536px)");
-    const update = () => setIsWide(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return isWide;
-}
-
-export default function JarvisHome() {
+function JarvisMap() {
+  const { theme } = useTheme();
+  /* La ruota passa davanti alle finestre quando il puntatore è su un settore. */
+  const [wheelFront, setWheelFront] = useState(false);
   /* Fuoco dell'ellisse: "home" (le 4 macro aree) oppure una macro area
      con il suo anello interno. Le finestre aperte sono stato a parte. */
   const [activeNav, setActiveNav] = useState("home");
@@ -52,32 +45,13 @@ export default function JarvisHome() {
   const { wins, topId, layouts, api } = useWindowManager(bounds);
   const openIds = useMemo(() => wins.map((w) => w.id), [wins]);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [assistantOpen, setAssistantOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
-  const [listening, setListening] = useState(false);
   const [today, setToday] = useState<Date | null>(null);
-  const isWide = useIsWide();
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setToday(new Date()));
     return () => cancelAnimationFrame(raf);
   }, []);
-
-  /* Su desktop 2xl l'assistente resta aperto per default (cassetto persistente). */
-  const assistantAutoRef = useRef(false);
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => {
-      if (isWide && !assistantAutoRef.current) {
-        setAssistantOpen(true);
-        assistantAutoRef.current = true;
-      }
-      if (!isWide && assistantAutoRef.current) {
-        setAssistantOpen(false);
-        assistantAutoRef.current = false;
-      }
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [isWide]);
 
   /* Scorciatoie globali: Ctrl+K palette · Esc chiude la finestra in primo
      piano, senza finestre riporta al nucleo */
@@ -132,7 +106,7 @@ export default function JarvisHome() {
     /* reducedMotion="user": con prefers-reduced-motion Motion tiene solo
        opacità e colore e salta spostamenti, scale e rotazioni ovunque. */
     <MotionConfig reducedMotion="user">
-    <div className="flex h-screen flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]">
+    <div className={cn(THEME_CLASS[theme], "flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]")}>
       <TopBar
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenMenu={() => setMobileNavOpen(true)}
@@ -144,40 +118,32 @@ export default function JarvisHome() {
 
         {/* Scena orbitale: schermata unica, esplorazione tridimensionale */}
         <main ref={mainRef} className="relative min-w-0 flex-1 overflow-hidden" aria-label="Area principale">
-          <OrbitalNav
-            active={activeNav}
-            openIds={openIds}
-            onNavigate={navigate}
-            listening={listening}
-            onToggleListening={() => {
-              setListening((v) => !v);
-              if (!assistantOpen && isWide) setAssistantOpen(true);
-            }}
-            today={today}
-          />
+          <div className="absolute inset-0" style={{ zIndex: wheelFront && wins.length > 0 ? 50 : 0 }}>
+            <OrbitalNav active={activeNav} openIds={openIds} onNavigate={navigate} today={today} onFront={setWheelFront} />
+          </div>
 
           {/* Desktop delle finestre: sopra l'ellisse, che resta il fondale. Il
-              contenitore non intercetta i click: solo finestre e dock sì. */}
-          <WindowLayer
-            wins={wins}
-            topId={topId}
-            bounds={bounds}
-            layouts={layouts}
-            api={api}
-            getMeta={windowMeta}
-            renderBody={(id) => <SectionWindowBody id={id} onNavigate={navigate} />}
-          />
+              contenitore non intercetta i click: solo finestre e dock sì.
+              Con la ruota in primo piano le finestre si scuriscono e sfocano. */}
+          <div
+            className="pointer-events-none absolute inset-0 z-20 transition-[opacity,filter] duration-200"
+            style={wheelFront && wins.length > 0 ? { opacity: 0.28, filter: "blur(2px)" } : undefined}
+          >
+            <WindowLayer
+              wins={wins}
+              topId={topId}
+              bounds={bounds}
+              layouts={layouts}
+              api={api}
+              getMeta={windowMeta}
+              renderBody={(id) => <SectionWindowBody id={id} onNavigate={navigate} />}
+            />
+          </div>
         </main>
-
-        {/* Cassetto assistente: persistente su 2xl, overlay sotto 2xl */}
-        <AssistantDrawer
-          open={assistantOpen}
-          onClose={() => setAssistantOpen(false)}
-          listening={listening}
-          onToggleListening={() => setListening((v) => !v)}
-          isWide={isWide}
-        />
       </div>
+
+      {/* Barra per le domande: sempre in fondo, la risposta si legge nella chat. */}
+      <MapPromptBar />
 
       <MobileSidebar
         open={mobileNavOpen}
@@ -188,5 +154,13 @@ export default function JarvisHome() {
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onNavigate={navigate} />
     </div>
     </MotionConfig>
+  );
+}
+
+export default function JarvisHome() {
+  return (
+    <ThemeProvider>
+      <JarvisMap />
+    </ThemeProvider>
   );
 }

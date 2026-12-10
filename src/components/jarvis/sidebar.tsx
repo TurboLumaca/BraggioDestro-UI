@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 import {
   Banknote,
@@ -10,6 +11,7 @@ import {
   Film,
   FolderKanban,
   LayoutDashboard,
+  MessageSquare,
   MonitorDot,
   Receipt,
   Repeat,
@@ -33,6 +35,7 @@ import {
 import { NAV_TREE, type NavItem } from "@/lib/jarvis/data";
 import { cn } from "@/lib/utils";
 import { staggerContainer, staggerItem } from "./motion-primitives";
+import { ThemeMenu } from "./chat/theme-menu";
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
   soldi: Wallet,
@@ -240,6 +243,20 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
         animate="show"
       >
         <motion.ul variants={staggerItem} className="space-y-0.5">
+          <li className="mb-2">
+            <Tip show={collapsed} label="Torna alla chat">
+              <Link
+                href="/"
+                className={cn(
+                  "neu-raised flex w-full items-center gap-2.5 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] text-[13.5px] font-medium text-[var(--jv-cobalt)] outline-none transition-colors hover:bg-[var(--jv-ice-soft)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
+                  collapsed ? "justify-center px-2 py-2.5" : "px-2.5 py-2",
+                )}
+              >
+                <MessageSquare className="h-[17px] w-[17px] shrink-0" aria-hidden />
+                {!collapsed && <span className="flex-1 whitespace-nowrap text-left">Torna alla chat</span>}
+              </Link>
+            </Tip>
+          </li>
           <li>
             <Tip show={collapsed} label="Nucleo">
             <button
@@ -274,6 +291,9 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
 
       {/* Utente e ruolo (Owner: accesso totale, Sezione 2.2 SRS) */}
       <div className={cn("border-t border-[var(--jv-border)] p-3", collapsed && "px-2")}>
+        <div className="mb-2">
+          <ThemeMenu expanded={!collapsed} />
+        </div>
         {collapsed ? (
           <Tip label="Luca Braggion, Titolare">
             <Avatar className="mx-auto h-9 w-9">
@@ -329,6 +349,15 @@ export function MobileSidebar({
         </SheetHeader>
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigazione principale (mobile)">
           <ul className="space-y-0.5">
+            <li className="mb-2">
+              <Link
+                href="/"
+                className="neu-raised flex w-full items-center gap-2.5 rounded-md border border-[var(--jv-border)] px-2.5 py-2 text-[13.5px] font-medium text-[var(--jv-cobalt)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+              >
+                <MessageSquare className="h-[17px] w-[17px] shrink-0" aria-hidden />
+                Torna alla chat
+              </Link>
+            </li>
             <li>
               <button
                 type="button"
