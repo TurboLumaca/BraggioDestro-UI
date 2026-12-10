@@ -42,6 +42,20 @@ interface Bounds {
   h: number;
 }
 
+type ResizeDir = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
+
+/* Maniglie su tutti i bordi e gli angoli (gli angoli stanno sopra i bordi). */
+const RESIZE_HANDLES: Array<{ dir: ResizeDir; cls: string }> = [
+  { dir: "n", cls: "left-4 right-4 -top-1 h-2.5 cursor-ns-resize" },
+  { dir: "s", cls: "left-4 right-4 -bottom-1 h-2.5 cursor-ns-resize" },
+  { dir: "w", cls: "top-4 bottom-4 -left-1 w-2.5 cursor-ew-resize" },
+  { dir: "e", cls: "top-4 bottom-4 -right-1 w-2.5 cursor-ew-resize" },
+  { dir: "nw", cls: "-left-1 -top-1 h-5 w-5 cursor-nwse-resize" },
+  { dir: "ne", cls: "-right-1 -top-1 h-5 w-5 cursor-nesw-resize" },
+  { dir: "sw", cls: "-bottom-1 -left-1 h-5 w-5 cursor-nesw-resize" },
+  { dir: "se", cls: "-bottom-1 -right-1 h-5 w-5 cursor-nwse-resize" },
+];
+
 const MIN_W = 380;
 const MIN_H = 300;
 /* Sotto questa larghezza la finestra riempie l'area e non si sposta. */
@@ -189,10 +203,11 @@ function ChatWindow({
     });
   }, [bubble.id, closeTo, layerOffset, reduce, view.h, view.w, view.x, view.y]);
 
-  const startDrag = (e: React.PointerEvent<HTMLElement>, mode: "move" | "resize") => {
+  const startDrag = (e: React.PointerEvent<HTMLElement>, mode: "move" | { resize: ResizeDir }) => {
     if (compact || e.button !== 0) return;
     if (mode === "move" && (e.target as HTMLElement).closest("button")) return;
     e.preventDefault();
+    e.stopPropagation();
     const target = e.currentTarget;
     target.setPointerCapture(e.pointerId);
     const sx = e.clientX;
@@ -207,13 +222,27 @@ function ChatWindow({
           x: Math.max(0, Math.min(bounds.w - start.w, start.x + dx)),
           y: Math.max(0, Math.min(bounds.h - 48, start.y + dy)),
         });
-      } else {
-        setRect({
-          ...start,
-          w: Math.max(MIN_W, Math.min(bounds.w - start.x, start.w + dx)),
-          h: Math.max(MIN_H, Math.min(bounds.h - start.y, start.h + dy)),
-        });
+        return;
       }
+      /* Da ogni bordo e angolo: il lato opposto resta fermo. */
+      const dir = mode.resize;
+      const right = start.x + start.w;
+      const bottom = start.y + start.h;
+      let x = start.x;
+      let y = start.y;
+      let w = start.w;
+      let h = start.h;
+      if (dir.includes("e")) w = Math.max(MIN_W, Math.min(bounds.w - start.x, start.w + dx));
+      if (dir.includes("s")) h = Math.max(MIN_H, Math.min(bounds.h - start.y, start.h + dy));
+      if (dir.includes("w")) {
+        w = Math.max(MIN_W, Math.min(right, start.w - dx));
+        x = right - w;
+      }
+      if (dir.includes("n")) {
+        h = Math.max(MIN_H, Math.min(bottom, start.h - dy));
+        y = bottom - h;
+      }
+      setRect({ x, y, w, h });
     };
     const up = () => {
       target.removeEventListener("pointermove", move);
@@ -326,16 +355,23 @@ function ChatWindow({
         </div>
       </motion.div>
 
+      {!compact &&
+        RESIZE_HANDLES.map((hd) => (
+          <span
+            key={hd.dir}
+            aria-hidden
+            onPointerDown={(e) => startDrag(e, { resize: hd.dir })}
+            className={cn("absolute z-10 touch-none", hd.cls)}
+          />
+        ))}
       {!compact && (
-        <span
+        <svg
           aria-hidden
-          onPointerDown={(e) => startDrag(e, "resize")}
-          className="absolute right-0 bottom-0 h-5 w-5 cursor-nwse-resize touch-none"
+          viewBox="0 0 20 20"
+          className="pointer-events-none absolute right-0 bottom-0 h-5 w-5 text-[var(--jv-steel)]"
         >
-          <svg viewBox="0 0 20 20" className="h-full w-full text-[var(--jv-steel)]">
-            <path d="M16 6 6 16M16 11l-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </span>
+          <path d="M16 6 6 16M16 11l-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
       )}
     </motion.div>
   );

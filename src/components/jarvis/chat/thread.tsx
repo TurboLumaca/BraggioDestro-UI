@@ -86,7 +86,7 @@ function UserRow({ m }: { m: UserMessage }) {
           ))}
         </ul>
       )}
-      <p className="neu-msg neu-msg-user max-w-[88%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[16px] leading-7 font-medium sm:text-[17px] text-[var(--jv-ink)]">
+      <p className="neu-msg neu-msg-user max-w-[88%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[15px] leading-7 font-medium sm:text-[16px] text-[var(--jv-ink)]">
         {m.text}
       </p>
       <span className="jv-num text-[10.5px] text-[var(--jv-text-faint)]">{hhmm(m.at)}</span>
@@ -140,7 +140,7 @@ function AssistantRow({
             ))}
           </ul>
         )}
-        <p className="neu-msg whitespace-pre-line text-[16px] leading-7 sm:text-[17px] text-[var(--jv-graphite)]">{m.text}</p>
+        <p className="neu-msg whitespace-pre-line text-[15px] leading-7 sm:text-[16px] text-[var(--jv-graphite)]">{m.text}</p>
         {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
           <div className="flex flex-wrap gap-6 pt-3 pb-2 sm:gap-8">
