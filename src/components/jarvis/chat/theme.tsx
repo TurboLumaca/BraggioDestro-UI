@@ -27,14 +27,14 @@ export const THEME_CLASS: Record<ThemeId, string> = {
 };
 
 const KEY = "jarvis-theme";
-const DEFAULT_THEME: ThemeId = "mustang";
+const DEFAULT_THEME: ThemeId = "neu";
 const isTheme = (v: unknown): v is ThemeId => typeof v === "string" && v in THEME_CLASS;
 
 /*
   Script che gira prima del primo disegno: mette la classe del tema salvato
   su <html>, così la pagina non lampeggia nel tema sbagliato.
 */
-export const THEME_INIT_SCRIPT = `try{var c=${JSON.stringify(THEME_CLASS)},t=localStorage.getItem(${JSON.stringify(KEY)});if(t&&c[t])document.documentElement.classList.add(c[t])}catch(e){}`;
+export const THEME_INIT_SCRIPT = `try{var c=${JSON.stringify(THEME_CLASS)},t=localStorage.getItem(${JSON.stringify(KEY)})||${JSON.stringify(DEFAULT_THEME)};if(t&&c[t])document.documentElement.classList.add(c[t])}catch(e){}`;
 
 /* Archivio esterno a React: il tema è nel browser, non nello stato di un componente. */
 const listeners = new Set<() => void>();

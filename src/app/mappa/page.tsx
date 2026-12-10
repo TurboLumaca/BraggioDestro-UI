@@ -5,12 +5,13 @@ import { MotionConfig } from "motion/react";
 import { MapPromptBar } from "@/components/jarvis/map-prompt-bar";
 import { THEME_CLASS, ThemeProvider, useTheme } from "@/components/jarvis/chat/theme";
 import { cn } from "@/lib/utils";
-import { TopBar } from "@/components/jarvis/topbar";
+import { Menu } from "lucide-react";
 import { Sidebar, MobileSidebar } from "@/components/jarvis/sidebar";
 import { OrbitalNav } from "@/components/jarvis/orbital-nav";
 import { SectionWindowBody, windowMeta } from "@/components/jarvis/section-window";
 import { WindowLayer, useElementSize, useWindowManager } from "@/components/jarvis/windows";
 import { CommandPalette } from "@/components/jarvis/command-palette";
+import { useWheelFront } from "@/components/jarvis/use-wheel-front";
 import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
 
 /*
@@ -28,6 +29,10 @@ import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
     agganciano ai bordi e se ne possono tenere aperte quante si vuole
     (vedi window-manager.tsx). Ricliccare una sottocategoria già aperta
     la porta in primo piano.
+  Con le finestre aperte la ruota resta sullo sfondo; TENENDO PREMUTO Option
+  (⌥, Alt fuori da Mac) passa davanti, le finestre si attenuano e sfocano, e
+  al rilascio tutto torna com'era (vedi use-wheel-front.ts). Sempre con
+  Option premuto, fermarsi un istante su un settore ne apre la finestra.
   I 4 perimetri (LBC, Genio, P.IVA, Privato) sono TAG: visione d'insieme
   di default, filtro opzionale nella barra di ogni finestra.
   Scenario dati: mercoledì 03/12/2026, vista OWNER, dati fittizi SRS.
@@ -35,8 +40,6 @@ import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
 
 function JarvisMap() {
   const { theme } = useTheme();
-  /* La ruota passa davanti alle finestre quando il puntatore è su un settore. */
-  const [wheelFront, setWheelFront] = useState(false);
   /* Fuoco dell'ellisse: "home" (le 4 macro aree) oppure una macro area
      con il suo anello interno. Le finestre aperte sono stato a parte. */
   const [activeNav, setActiveNav] = useState("home");
@@ -46,12 +49,30 @@ function JarvisMap() {
   const openIds = useMemo(() => wins.map((w) => w.id), [wins]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  /* Ruota in primo piano finché è premuto Option/Alt.
+     Palette e menu mobile la sospendono: non restano mai sotto una ruota "bloccata". */
+  const { front: wheelFront, isApple } = useWheelFront({
+    enabled: true,
+    suspended: paletteOpen || mobileNavOpen,
+  });
   const [today, setToday] = useState<Date | null>(null);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setToday(new Date()));
     return () => cancelAnimationFrame(raf);
   }, []);
+
+  /* Apertura per permanenza (Option premuto): apre sempre la finestra del
+     settore, anche quello di una macro area, senza chiudere l'anello. */
+  const openWindow = useCallback(
+    (id: string) => {
+      const parent = NAV_PARENT_OF[id];
+      if (!parent) return;
+      setActiveNav(parent);
+      api.open(id);
+    },
+    [api],
+  );
 
   /* Scorciatoie globali: Ctrl+K palette · Esc chiude la finestra in primo
      piano, senza finestre riporta al nucleo */
@@ -106,28 +127,33 @@ function JarvisMap() {
     /* reducedMotion="user": con prefers-reduced-motion Motion tiene solo
        opacità e colore e salta spostamenti, scale e rotazioni ovunque. */
     <MotionConfig reducedMotion="user">
-    <div className={cn(THEME_CLASS[theme], "flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]")}>
-      <TopBar
-        onOpenPalette={() => setPaletteOpen(true)}
-        onOpenMenu={() => setMobileNavOpen(true)}
-      />
+    <div className={cn(THEME_CLASS[theme], "relative flex h-dvh flex-col overflow-hidden bg-[var(--jv-bg)] text-[var(--jv-ink)]")}>
       <div className="jv-stripe" style={{ ["--u" as string]: "0.3px" }} aria-hidden />
+      {/* Senza barra in alto, su telefono il menu si apre da questo bottone. */}
+      <button
+        type="button"
+        onClick={() => setMobileNavOpen(true)}
+        aria-label="Apri il menu di navigazione"
+        className="neu-raised absolute left-3 top-3 z-30 flex size-10 items-center justify-center rounded-full border border-[var(--jv-border)] bg-[var(--jv-surface)] text-[var(--jv-ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70 md:hidden"
+      >
+        <Menu className="size-5" aria-hidden />
+      </button>
 
       <div className="flex min-h-0 flex-1">
         <Sidebar active={topId ?? activeNav} onSelect={navigate} />
 
         {/* Scena orbitale: schermata unica, esplorazione tridimensionale */}
-        <main ref={mainRef} className="relative min-w-0 flex-1 overflow-hidden" aria-label="Area principale">
-          <div className="absolute inset-0" style={{ zIndex: wheelFront && wins.length > 0 ? 50 : 0 }}>
-            <OrbitalNav active={activeNav} openIds={openIds} onNavigate={navigate} today={today} onFront={setWheelFront} />
+        <main ref={mainRef} className="relative isolate min-w-0 flex-1 overflow-hidden" aria-label="Area principale">
+          <div className="absolute inset-0" style={{ zIndex: wheelFront ? 50 : 0 }} data-wheel-front={wheelFront ? "true" : "false"}>
+            <OrbitalNav active={activeNav} openIds={openIds} onNavigate={navigate} onDwellOpen={openWindow} today={today} front={wheelFront} />
           </div>
 
           {/* Desktop delle finestre: sopra l'ellisse, che resta il fondale. Il
               contenitore non intercetta i click: solo finestre e dock sì.
-              Con la ruota in primo piano le finestre si scuriscono e sfocano. */}
+              Con Option premuto le finestre si attenuano, sfocano e perdono colore. */}
           <div
-            className="pointer-events-none absolute inset-0 z-20 transition-[opacity,filter] duration-200"
-            style={wheelFront && wins.length > 0 ? { opacity: 0.28, filter: "blur(2px)" } : undefined}
+            className="pointer-events-none absolute inset-0 z-20 transition-[opacity,filter] duration-200 motion-reduce:transition-none"
+            style={wheelFront ? { opacity: 0.24, filter: "blur(3px) saturate(0.5)" } : undefined}
           >
             <WindowLayer
               wins={wins}
@@ -139,6 +165,40 @@ function JarvisMap() {
               renderBody={(id) => <SectionWindowBody id={id} onNavigate={navigate} />}
             />
           </div>
+
+          {/* Velo tra finestre e ruota: stacca la ruota dallo sfondo (non intercetta i click). */}
+          <div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-0 z-40 bg-[color-mix(in_oklab,var(--jv-bg)_55%,transparent)] transition-opacity duration-200 motion-reduce:transition-none",
+              wheelFront ? "opacity-100" : "opacity-0",
+            )}
+          />
+
+          {/* Suggerimento discreto: solo con finestre aperte. Il testo cambia con
+              lo stato (non solo colore); lo stato è annunciato anche agli screen reader. */}
+          {wins.length > 0 && (
+            <div className="pointer-events-none absolute bottom-3 right-3 z-[60] hidden md:block">
+              <p
+                className={cn(
+                  "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium backdrop-blur-sm transition-colors duration-200 motion-reduce:transition-none",
+                  wheelFront
+                    ? "border-[var(--jv-cobalt)] bg-[var(--jv-surface)] text-[var(--jv-ink)]"
+                    : "border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_82%,transparent)] text-[var(--jv-text-dim)]",
+                )}
+              >
+                <span>{wheelFront ? "Rilascia" : "Tieni premuto"}</span>
+                <kbd className="jv-num rounded border border-[var(--jv-border)] bg-[var(--jv-slate)] px-1.5 py-px text-[10px] text-[var(--jv-ink)]" aria-hidden>
+                  {isApple ? "⌥" : "Alt"}
+                </kbd>
+                <span className="sr-only">{isApple ? "Option" : "Alt"}</span>
+                <span>{wheelFront ? "per tornare alle finestre" : "per portare la ruota in primo piano e aprire i settori"}</span>
+              </p>
+            </div>
+          )}
+          <span role="status" aria-live="polite" className="sr-only">
+            {wheelFront ? "Ruota in primo piano. Rilascia il tasto per tornare alle finestre." : ""}
+          </span>
         </main>
       </div>
 

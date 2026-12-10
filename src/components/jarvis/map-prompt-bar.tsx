@@ -17,7 +17,7 @@ export function MapPromptBar() {
   const [draft, setDraft] = useState("");
 
   return (
-    <div className="shrink-0 px-4 pt-2 pb-4 md:px-6">
+    <div className="shrink-0 px-4 pt-1 pb-1 md:px-6">
       <div className="mx-auto max-w-[760px]">
         <PromptPill>
         <Composer

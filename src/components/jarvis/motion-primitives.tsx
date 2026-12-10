@@ -37,8 +37,10 @@ const LIST_EASE = [0.22, 1, 0.36, 1] as const;
 
 export function listItemMotion(index: number, from: "x" | "y" = "x") {
   const delay = 0.12 + index * 0.07;
+  /* Niente `layout`: dentro una finestra che si sposta o si ridimensiona,
+     Motion leggerebbe lo spostamento della finestra come uno spostamento
+     della riga e la inseguirebbe con un'animazione (righe che scivolano). */
   return {
-    layout: "position" as const,
     initial: from === "x" ? { opacity: 0, x: 12 } : { opacity: 0, y: 10 },
     animate: {
       opacity: 1,

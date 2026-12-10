@@ -3,7 +3,6 @@
 import {
   AnimatePresence,
   motion,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -40,6 +39,9 @@ import { cn } from "@/lib/utils";
     · RICLICK sull'area attiva → si torna alle sole 4 macro aree;
     · click su una sottocategoria → si apre la scheda di contenuto,
       ma l'ellisse resta visibile dietro (attenuata).
+  Con finestre aperte la ruota sta sullo sfondo: la porta davanti, a
+  piena opacità e cliccabile, il tasto Option (⌥/Alt) tenuto premuto (prop `front`,
+  gestita in page.tsx con use-wheel-front.ts). L'hover non la sposta mai.
   Esplorazione tridimensionale invariata: parallasse col puntatore,
   zoom di profondità con la rotella, transizioni Motion e supporto a
   prefers-reduced-motion.
@@ -195,13 +197,13 @@ function SectorChip({
       <motion.button
         type="button"
         onClick={() => onNavigate(sector.id)}
-        onMouseEnter={() => onHover(sector.id)}
         onFocus={() => onHover(sector.id)}
-        onMouseLeave={() => onHover(null)}
         onBlur={() => onHover(null)}
-        /* La svuotatura dell'hover è gestita a livello di scena
-           (onPointerLeave dell'ellisse): il chip non "perde" l'hover
-           durante la parallasse, evitando lampeggi dell'anello interno. */
+        data-sector={sector.id}
+        /* L'hover del puntatore NON usa mouseenter/mouseleave: la parallasse e
+           le animazioni spostano il chip sotto un cursore fermo e farebbero
+           scattare enter/leave in continuazione. Lo gestisce la scena, solo
+           quando il mouse si muove davvero (onPointerMove dell'ellisse). */
         aria-label={sector.desc ? `${sector.label}. ${sector.desc}.` : sector.label}
         aria-current={active ? "true" : undefined}
         className={cn(
@@ -332,9 +334,7 @@ function RingLayer({
                 strokeLinecap="butt"
                 pointerEvents="stroke"
                 className="jv-arc"
-                onClick={() => onNavigate(s.id)}
-                onMouseEnter={() => onHover(s.id)}
-                onMouseLeave={() => onHover(null)}
+                data-sector={s.id}
                 style={{
                   strokeOpacity: isActive ? 0.92 : isHot ? 0.5 : geom.baseOpacity,
                   filter: isHot ? `drop-shadow(0 4px 10px color-mix(in oklab, ${geom.hot} 25%, transparent))` : undefined,
@@ -380,12 +380,16 @@ export interface OrbitalNavProps {
   /* Sottocategorie con una finestra aperta: restano evidenziate sull'anello. */
   openIds?: readonly string[];
   onNavigate: (id: string) => void;
+  /* Apre la finestra di un settore su cui il puntatore si ferma con Option premuto. */
+  onDwellOpen?: (id: string) => void;
   today: Date | null;
-  /* Chiamata quando la ruota va in primo piano (puntatore su un settore) o torna sullo sfondo. */
-  onFront?: (front: boolean) => void;
+  /* Ruota portata davanti alle finestre (Option/Alt tenuto premuto): la scena torna a piena opacità. */
+  front?: boolean;
 }
 
-export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, onFront }: OrbitalNavProps) {
+const DWELL_MS = 450;
+
+export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, onDwellOpen, today, front = false }: OrbitalNavProps) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -393,7 +397,9 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
 
   /* Hover smorzato: l'anello interno si chiude solo quando il puntatore
      ESCE dalla scena (400 ms di grazia), non quando lascia un chip:
-     la parallasse 3D sposta leggermente i chip e causerebbe lampeggi. */
+     la parallasse 3D sposta leggermente i chip e causerebbe lampeggi.
+     L'hover riguarda solo l'anello interno: non porta la ruota davanti
+     alle finestre (quello lo fa solo Option/Alt premuto). */
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleHover = (id: string | null) => {
     if (hoverTimer.current) {
@@ -406,12 +412,6 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
     }
     hoverTimer.current = setTimeout(() => setHovered(null), 400);
   };
-  /* Come la ruota delle armi di GTA V: finché il puntatore è su un settore la
-     ruota passa davanti alle finestre aperte. Il ritardo di handleHover evita
-     che torni indietro quando il puntatore attraversa lo spazio tra due settori. */
-  useEffect(() => {
-    onFront?.(hovered !== null);
-  }, [hovered, onFront]);
   useEffect(() => () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
   }, []);
@@ -453,8 +453,57 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
   const rotX = useSpring(useTransform(py, [-0.5, 0.5], [16, 6]), { stiffness: 55, damping: 16 });
   const rotY = useSpring(useTransform(px, [-0.5, 0.5], [-8, 8]), { stiffness: 55, damping: 16 });
 
+  const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dwellId = useRef<string | null>(null);
+  const clearDwell = () => {
+    if (dwellTimer.current) clearTimeout(dwellTimer.current);
+    dwellTimer.current = null;
+    dwellId.current = null;
+  };
+  useEffect(() => {
+    if (!front) clearDwell();
+    return () => {
+      if (dwellTimer.current) clearTimeout(dwellTimer.current);
+    };
+  }, [front]);
+
+  /* Click sui settori dell'anello: la parallasse inclina la scena appena il
+     puntatore arriva, e tra pressione e rilascio il settore può spostarsi, così
+     il browser non genera il click sul settore. Si ricorda quindi il settore
+     sotto il puntatore alla pressione e si naviga lì. I chip (bottoni) hanno
+     il proprio onClick. */
+  const downSector = useRef<string | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    downSector.current = el?.closest("button") ? null : (el?.closest<HTMLElement>("[data-sector]")?.dataset.sector ?? null);
+  };
+  const onSceneClick = (e: React.MouseEvent) => {
+    const id = downSector.current;
+    downSector.current = null;
+    if (!id || (e.target as HTMLElement).closest("button")) return;
+    onNavigate(id);
+  };
+
   const onPointerMove = (e: React.PointerEvent) => {
-    if (reduce || e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse") return;
+    /* Settore sotto il puntatore, letto solo quando il mouse si muove: a mouse
+       fermo l'anello interno non può aprirsi e chiudersi da solo. Fuori da ogni
+       settore non si cambia nulla: l'anello si chiude all'uscita dalla scena. */
+    const sectorEl = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-sector]");
+    const sectorId = sectorEl?.dataset.sector;
+    if (sectorId) handleHover(sectorId);
+    /* Option premuto (ruota davanti): fermarsi su un settore ne apre la finestra. */
+    if (front && onDwellOpen && sectorId) {
+      if (dwellId.current !== sectorId) {
+        clearDwell();
+        dwellId.current = sectorId;
+        dwellTimer.current = setTimeout(() => onDwellOpen(sectorId), DWELL_MS);
+      }
+    } else {
+      clearDwell();
+    }
+    if (reduce) return;
     const rect = wrapRef.current?.getBoundingClientRect();
     if (!rect) return;
     px.set((e.clientX - rect.left) / rect.width - 0.5);
@@ -488,14 +537,13 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
   const outerOp = useTransform(depthSpring, [0, 0.75, 1], [1, 0.4, 0.08]);
   const innerOp = useTransform(depthSpring, [0, 1], [1, 0.45]);
   const coreOp = useTransform(depthSpring, [0, 1], [1, 0.72]);
-  const outerBlurAmt = useTransform(depthSpring, [0, 1], [0, 5]);
-  const outerBlur = useMotionTemplate`blur(${outerBlurAmt}px)`;
 
 
   /* La scena si attenua SOLO quando è aperta la scheda di una
      sottocategoria: a livello di macro area l'ellisse resta l'interfaccia
      piena — i 4 anelli macro sono sempre visibili e cliccabili, e il
      toggle di ritorno (ricliccare l'area attiva) vive in page.tsx.
+     Con la ruota in primo piano (Option/Alt premuto) l'attenuazione si annulla.
      Con la scheda aperta la scena MANTIENE la geometria di home (nessuno
      scale): i chip delle macro aree restano esattamente dove sono a home,
      fuori dalla portata del pannello centrale. */
@@ -508,7 +556,10 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
       aria-label="Navigazione orbitale JARVIS: ellisse tridimensionale. Sezioni sull'anello esterno, sottocategorie su quello interno. Tab per passare ai settori, rotella per la profondità, click per entrare."
       className="absolute inset-0 overflow-hidden"
       onPointerMove={onPointerMove}
+      onPointerDown={onPointerDown}
+      onClick={onSceneClick}
       onPointerLeave={() => {
+        clearDwell();
         onPointerLeave();
         handleHover(null);
       }}
@@ -522,18 +573,18 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
       />
 
       {/* scena 3D */}
-      <div className="absolute inset-0" style={{ perspective: 1100 }}>
+      <div className="pointer-events-none absolute inset-0" style={{ perspective: 1100 }}>
         <motion.div
-          className="absolute inset-0 flex items-center justify-center"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
           style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d", willChange: "transform" }}
         >
           <motion.div
-            className="relative"
+            className="pointer-events-none relative"
             style={{ width: sceneW || 1, height: sceneH || 1, transformStyle: "preserve-3d" }}
             animate={
-              dimmed
-                ? { opacity: 0.5, filter: "blur(2px)" }
-                : { opacity: 1, filter: "blur(0px)" }
+              dimmed && !front
+                ? { opacity: 0.5 }
+                : { opacity: 1 }
             }
             transition={{ duration: reduce ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
           >
@@ -548,7 +599,6 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
                 geom: OUTER,
                 z: outerZ,
                 opacity: outerOp,
-                filter: outerBlur,
                 entranceDelay: 0.05,
                 tone: "main",
               }}
@@ -639,7 +689,7 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
 
       {/* saluto + contesto, alto-sinistra */}
       <motion.div
-        className="pointer-events-none absolute left-4 top-4 z-20 max-w-[210px] sm:max-w-none md:left-6 md:top-5"
+        className="pointer-events-none absolute left-16 top-4 z-20 max-w-[210px] sm:max-w-none md:left-6 md:top-5"
         animate={{ opacity: dimmed ? 0 : 1 }}
         transition={{ duration: 0.4 }}
       >

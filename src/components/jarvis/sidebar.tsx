@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Pin,
   PinOff,
@@ -54,9 +54,10 @@ function Tip({
   side?: "top" | "right" | "bottom" | "left";
   children: React.ReactElement;
 }) {
-  if (!show) return children;
+  /* Il Tooltip resta sempre montato: se comparisse e sparisse insieme alla
+     barra, i bottoni verrebbero ricreati a ogni apertura e chiusura. */
   return (
-    <Tooltip>
+    <Tooltip open={show ? undefined : false}>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent side={side}>{label}</TooltipContent>
     </Tooltip>
@@ -68,7 +69,16 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
      sola. Il bottone la fissa aperta; ricliccandolo torna a scorrere. */
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
-  const collapsed = !pinned && !hovered;
+  /* Il menu del tema è portato fuori dalla barra: finché è aperto la barra resta aperta. */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const collapsed = !pinned && !hovered && !menuOpen;
+  const asideRef = useRef<HTMLElement>(null);
+  /* Alla chiusura del menu il mouse può essere già fuori dalla barra senza che
+     mouseleave sia scattato (il menu è un portale): si rilegge dove si trova. */
+  const onMenuOpenChange = (open: boolean) => {
+    setMenuOpen(open);
+    if (!open) setHovered(asideRef.current?.matches(":hover") ?? false);
+  };
 
   const renderMain = (section: { id: string; label: string; subs: NavItem[] }) => {
     const Icon = SECTION_ICONS[section.id] ?? LayoutDashboard;
@@ -149,11 +159,20 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
   };
 
   return (
+    /* Segnaposto: occupa solo la larghezza compatta (o quella piena se fissata),
+       così aprire la barra al passaggio del mouse non ridimensiona la scena. */
+    <motion.div
+      className="relative hidden shrink-0 md:block"
+      initial={false}
+      animate={{ width: pinned ? 236 : 68 }}
+      transition={{ type: "spring", stiffness: 260, damping: 30 }}
+    >
     <motion.aside
+      ref={asideRef}
       initial={false}
       animate={{ width: collapsed ? 68 : 236 }}
       transition={{ type: "spring", stiffness: 260, damping: 30 }}
-      className="hidden shrink-0 flex-col overflow-hidden border-r border-[var(--jv-border)] bg-[var(--sidebar)] md:flex"
+      className="absolute inset-y-0 left-0 z-40 flex flex-col overflow-hidden border-r border-[var(--jv-border)] bg-[var(--sidebar)]"
       aria-label="Navigazione principale"
       data-collapsed={collapsed}
       onMouseEnter={() => setHovered(true)}
@@ -262,7 +281,7 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
       {/* Utente e ruolo (Owner: accesso totale, Sezione 2.2 SRS) */}
       <div className={cn("border-t border-[var(--jv-border)] p-3", collapsed && "px-2")}>
         <div className="mb-2">
-          <ThemeMenu expanded={!collapsed} />
+          <ThemeMenu expanded={!collapsed} onOpenChange={onMenuOpenChange} />
         </div>
         {collapsed ? (
           <Tip label="Luca Braggion, Titolare">
@@ -291,6 +310,7 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
         )}
       </div>
     </motion.aside>
+    </motion.div>
   );
 }
 

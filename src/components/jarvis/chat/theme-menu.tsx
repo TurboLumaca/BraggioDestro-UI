@@ -6,12 +6,14 @@ import { cn } from "@/lib/utils";
 import { THEMES, useTheme } from "./theme";
 
 /* Menu per scegliere il tema: tre pastiglie di colore e il nome. */
-export function ThemeMenu({ expanded = true }: { expanded?: boolean }) {
+export function ThemeMenu({ expanded = true, onOpenChange }: { expanded?: boolean; onOpenChange?: (open: boolean) => void }) {
   const { theme, setTheme } = useTheme();
   const current = THEMES.find((t) => t.id === theme) ?? THEMES[0];
 
+  /* modal={false}: il menu non blocca i click fuori dalla barra, e la barra non
+     perde il passaggio del mouse mentre il menu è aperto. */
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
