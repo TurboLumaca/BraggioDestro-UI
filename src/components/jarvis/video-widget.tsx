@@ -18,11 +18,12 @@ function useGrowIn(value: number, delayMs: number) {
 
 const TRACK = "h-1.5 bg-[color-mix(in_oklab,var(--jv-steel)_30%,transparent)]";
 
-const STAGE_META: Record<VideoJob["stage"], { label: string; color: string }> = {
-  trascrizione: { label: "Trascrizione locale", color: "#F59E0B" },
-  catalogazione: { label: "Catalogazione AI", color: "#1D5CD6" },
-  coda: { label: "In coda", color: "#94A3B8" },
-  pronto: { label: "Pronto", color: "#0B3B8C" },
+/* color = riempimento delle barre, ink = testo (più scuro, per il contrasto). Variabili del tema, niente esadecimali. */
+const STAGE_META: Record<VideoJob["stage"], { label: string; color: string; ink: string }> = {
+  trascrizione: { label: "Trascrizione locale", color: "var(--jv-amber)", ink: "var(--jv-amber-ink)" },
+  catalogazione: { label: "Catalogazione AI", color: "var(--jv-cobalt-bright)", ink: "var(--jv-cobalt)" },
+  coda: { label: "In coda", color: "var(--jv-steel)", ink: "var(--jv-text-dim)" },
+  pronto: { label: "Pronto", color: "var(--jv-cobalt)", ink: "var(--jv-cobalt)" },
 };
 
 function StorageBar({ used, total }: { used: number; total: number }) {
@@ -70,13 +71,13 @@ function JobRow({ job, index }: { job: VideoJob; index: number }) {
       </div>
       <span
         className="jv-num shrink-0 text-[11px]"
-        style={{ color: meta.color }}
+        style={{ color: meta.ink }}
       >
         {job.stage === "coda" ? "—" : fmtPct(job.progress)}
       </span>
       <span
         className="shrink-0 rounded-full px-2 py-1 text-[10.5px] font-semibold"
-        style={{ background: "color-mix(in oklab, " + meta.color + " 14%, transparent)", color: meta.color }}
+        style={{ background: "color-mix(in oklab, " + meta.color + " 14%, transparent)", color: meta.ink }}
       >
         {meta.label}
       </span>
@@ -103,7 +104,7 @@ export function VideoWidget() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid grid-cols-1 gap-5 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         {/* Colonna stato archivio */}
         <div className="flex flex-col justify-between gap-4">
           <StorageBar used={vp.storageUsed} total={vp.storageTotal} />

@@ -5,6 +5,8 @@ const eur = new Intl.NumberFormat("it-IT", {
   currency: "EUR",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
+  /* Il locale it-IT non raggruppa i numeri a 4 cifre ("4290,00"): la SRS vuole 4.290,00. */
+  useGrouping: "always",
 });
 
 const eurCompact = new Intl.NumberFormat("it-IT", {
@@ -12,9 +14,10 @@ const eurCompact = new Intl.NumberFormat("it-IT", {
   currency: "EUR",
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
+  useGrouping: "always",
 });
 
-const num = new Intl.NumberFormat("it-IT");
+const num = new Intl.NumberFormat("it-IT", { useGrouping: "always" });
 
 export function fmtEUR(value: number): string {
   return eur.format(value);
@@ -95,4 +98,9 @@ export function romeToday(): Date {
   }).formatToParts(new Date());
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return new Date(get("year"), get("month") - 1, get("day"));
+}
+
+/** "+3.140,00 €" / "−310,00 €": variazione con segno esplicito. */
+export function fmtEURSigned(value: number): string {
+  return `${value >= 0 ? "+" : "−"}${fmtEUR(Math.abs(value))}`;
 }

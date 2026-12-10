@@ -1,0 +1,270 @@
+"use client";
+
+import { useState } from "react";
+import { CalendarDays, Gauge, GraduationCap, Plus, Video } from "lucide-react";
+import { BarSparkline } from "@/components/charts/sparkline";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MEETINGS_TODAY, OPERATIONS, STATIONS, type Station, type StationState } from "@/lib/jarvis/data";
+import {
+  DAY_RANGE,
+  DAY_SLOTS,
+  OCCUPANCY_BY_SPACE,
+  OCCUPANCY_WEEK,
+  OFFICE_CONTACTS,
+  STAFF,
+  TUTORS,
+  type DaySlot,
+} from "@/lib/jarvis/sections/ufficio";
+import {
+  Action,
+  Bar,
+  FilteredList,
+  Kpi,
+  KpiGrid,
+  Page,
+  Panel,
+  Row,
+  RowText,
+  Status,
+  TagChip,
+  hasActiveTag,
+  useNotify,
+  type SectionProps,
+} from "./ui";
+
+/*
+  Ufficio e collaboratori: gli spazi di oggi (postazioni e aule), i
+  collaboratori con le loro lezioni e i contatti di segreteria.
+*/
+
+const TABS_LIST = "h-auto w-full flex-wrap justify-start gap-1";
+const TAB = "flex-none px-3 py-1.5 text-[12.5px]";
+
+const NOW = 11 * 60 + 20;
+const SPAN = DAY_RANGE.to - DAY_RANGE.from;
+const pos = (min: number) => `${(Math.min(Math.max(min, DAY_RANGE.from), DAY_RANGE.to) - DAY_RANGE.from) / SPAN * 100}%`;
+const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+
+const STATE_LABEL: Record<StationState, { label: string; tone: "warn" | "info" | "muted" }> = {
+  occupata: { label: "Occupata", tone: "warn" },
+  prenotata: { label: "Prenotata", tone: "info" },
+  libera: { label: "Libera", tone: "muted" },
+};
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
+
+function Avatar({ name }: { name: string }) {
+  return (
+    <span
+      aria-hidden
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--jv-cobalt)_13%,transparent)] font-display text-[11px] font-bold text-[var(--jv-ink)]"
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+export function Ufficio({ tags }: SectionProps) {
+  const notify = useNotify();
+  /* Prenotazioni fatte da questa schermata: spazio → fascia. */
+  const [booked, setBooked] = useState<Record<string, DaySlot>>({});
+
+  const stations = STATIONS.filter((s) => hasActiveTag(s.tags, tags));
+  const stateOf = (s: Station): StationState => (booked[s.id] ? "prenotata" : s.state);
+  const slotsOf = (s: Station): DaySlot[] => [...DAY_SLOTS[s.id], ...(booked[s.id] ? [booked[s.id]] : [])];
+  const tutors = TUTORS.filter(() => hasActiveTag(["GENIO"], tags));
+  const staff = STAFF.filter(() => hasActiveTag(["GENIO", "LBC"], tags));
+  const contacts = OFFICE_CONTACTS.filter((c) => hasActiveTag([c.tag], tags));
+
+  const count = (st: StationState) => stations.filter((s) => stateOf(s) === st).length;
+  const inUse = count("occupata") + count("prenotata");
+
+  const book = (s: Station) => {
+    setBooked((b) => ({ ...b, [s.id]: { from: 15 * 60, to: 16 * 60, label: "Prenotata da Luca", state: "prenotata" } }));
+    notify(`${s.label} prenotata`, "Oggi dalle 15:00 alle 16:00. Una prenotazione sovrapposta verrebbe rifiutata.");
+  };
+
+  return (
+    <Page>
+      <KpiGrid>
+        <Kpi
+          icon={Gauge}
+          label="Spazi in uso o prenotati"
+          value={`${inUse} su ${stations.length}`}
+          sub={`${count("occupata")} occupati, ${count("prenotata")} prenotati, ${count("libera")} liberi`}
+        />
+        <Kpi icon={CalendarDays} label="Occupazione settimana" value={`${OPERATIONS.occupancySettimana}%`} sub="Ore prenotate su ore disponibili" />
+        <Kpi icon={GraduationCap} label="Tutor attivi" value={`${TUTORS.filter((t) => t.status === "attivo").length} su ${TUTORS.length}`} sub="2 in pausa fino al 12/01" />
+        <Kpi icon={Video} label="Riunioni oggi" value={MEETINGS_TODAY.length} sub="1 in corso, 1 da spostare" />
+      </KpiGrid>
+
+      <Tabs defaultValue="spazi">
+        <TabsList className={TABS_LIST} aria-label="Sezioni di Ufficio e collaboratori">
+          <TabsTrigger className={TAB} value="spazi">Spazi di oggi</TabsTrigger>
+          <TabsTrigger className={TAB} value="collaboratori">Collaboratori ({tutors.length + staff.length})</TabsTrigger>
+          <TabsTrigger className={TAB} value="contatti">Contatti ({contacts.length})</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="spazi" className="mt-4 flex flex-col gap-6">
+          <Panel
+            title="Postazioni e aule"
+            aside={
+              <>
+                <span>09:00 – 19:00</span>
+                <span>la linea verticale è l&apos;ora attuale, 11:20</span>
+              </>
+            }
+          >
+            <FilteredList
+              label="Stato degli spazi"
+              from="y"
+              className="@xl:grid-cols-2"
+              items={stations}
+              getKey={(s) => s.id}
+              empty="Nessuno spazio per i perimetri selezionati"
+              render={(s) => {
+                const st = stateOf(s);
+                const meta = STATE_LABEL[st];
+                const slots = slotsOf(s);
+                return (
+                  <Row className="flex h-full flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                      <span className="text-[12.5px] font-semibold text-[var(--jv-ink)]">{s.label}</span>
+                      <Status tone={meta.tone}>{meta.label}</Status>
+                    </div>
+                    <p className="text-[12px] leading-snug text-[var(--jv-text-dim)]">
+                      {booked[s.id] ? "Prenotata da Luca, 15:00–16:00" : s.detail}
+                    </p>
+                    <div
+                      role="img"
+                      aria-label={
+                        slots.length
+                          ? `${s.label}: ${slots.map((x) => `${clock(x.from)}–${clock(x.to)} ${x.label}`).join("; ")}`
+                          : `${s.label}: libera tutto il giorno`
+                      }
+                      className="relative mt-1 h-2.5 rounded-full bg-[color-mix(in_oklab,var(--jv-steel)_22%,transparent)]"
+                    >
+                      {slots.map((x) => (
+                        <span
+                          key={`${x.from}-${x.to}`}
+                          title={`${clock(x.from)}–${clock(x.to)}, ${x.label}`}
+                          className="absolute top-0 h-full rounded-full"
+                          style={{
+                            left: pos(x.from),
+                            width: `calc(${pos(x.to)} - ${pos(x.from)})`,
+                            background: x.state === "occupata" ? "var(--jv-amber)" : "var(--jv-cobalt-bright)",
+                          }}
+                        />
+                      ))}
+                      <span className="absolute -top-1 h-4.5 w-px bg-[var(--jv-ink)]" style={{ left: pos(NOW) }} />
+                    </div>
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-0.5">
+                      <span className="jv-label jv-num">Occupazione settimana {OCCUPANCY_BY_SPACE[s.id]}%</span>
+                      <TagChip tags={s.tags} />
+                    </div>
+                    {st === "libera" && (
+                      <div>
+                        <Action aria-label={`Prenota ${s.label} oggi dalle 15:00`} onClick={() => book(s)}>
+                          <Plus className="h-3.5 w-3.5" aria-hidden /> Prenota alle 15:00
+                        </Action>
+                      </div>
+                    )}
+                  </Row>
+                );
+              }}
+            />
+          </Panel>
+
+          <Panel title="Occupazione della settimana" aside={<span className="jv-num">media {OPERATIONS.occupancySettimana}%</span>}>
+            <BarSparkline
+              data={OCCUPANCY_WEEK}
+              dataKey="pct"
+              height={72}
+              barGap={8}
+              barRadius={3}
+              yDomain={[0, 100]}
+              aria-label={`Occupazione per giorno: ${OCCUPANCY_WEEK.map((d) => `${d.day} ${d.pct}%`).join(", ")}`}
+            />
+            <div className="jv-label jv-num mt-1.5 grid grid-cols-5 text-center">
+              {OCCUPANCY_WEEK.map((d) => (
+                <span key={d.day}>
+                  {d.day} {d.pct}%
+                </span>
+              ))}
+            </div>
+          </Panel>
+        </TabsContent>
+
+        <TabsContent value="collaboratori" className="mt-4 flex flex-col gap-6">
+          <Panel title="Tutor" aside={<span>eventi nel mese, prossima lezione</span>}>
+            <FilteredList
+              label="Tutor"
+              items={tutors}
+              getKey={(t) => t.id}
+              empty="Il perimetro Genio non è selezionato"
+              render={(t) => (
+                <Row className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <Avatar name={t.name} />
+                  <RowText title={t.name} sub={`${t.subject}. ${t.next}`} />
+                  {t.status === "attivo" ? (
+                    <span className="flex w-24 shrink-0 flex-col gap-1">
+                      <span className="jv-num text-right text-[12px] text-[var(--jv-ink)]">{t.events} eventi</span>
+                      <Bar value={t.events} max={32} tone="bright" label={`${t.name}: ${t.events} eventi nel mese`} />
+                    </span>
+                  ) : (
+                    <Status tone="muted">In pausa</Status>
+                  )}
+                </Row>
+              )}
+            />
+          </Panel>
+          <Panel title="Collaboratori">
+            <FilteredList
+              label="Collaboratori"
+              items={staff}
+              getKey={(m) => m.id}
+              empty="Nessun collaboratore per i perimetri selezionati"
+              render={(m) => (
+                <Row className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <Avatar name={m.name} />
+                  <RowText title={m.name} sub={`${m.role}. ${m.note}`} />
+                </Row>
+              )}
+            />
+          </Panel>
+        </TabsContent>
+
+        <TabsContent value="contatti" className="mt-4">
+          <Panel
+            title="Contatti di segreteria"
+            aside={
+              <Action onClick={() => notify("Nuovo contatto", "Nome, tipo, riferimenti e perimetro. Le interazioni si registrano da qui.")}>
+                <Plus className="h-3.5 w-3.5" aria-hidden /> Nuovo contatto
+              </Action>
+            }
+          >
+            <FilteredList
+              label="Contatti"
+              items={contacts}
+              getKey={(c) => c.id}
+              empty="Nessun contatto per i perimetri selezionati"
+              render={(c) => (
+                <Row className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <Avatar name={c.name} />
+                  <RowText title={c.name} sub={`${c.note}. ${c.last}`} />
+                  <Status tone="muted">{c.kind}</Status>
+                  <TagChip tags={[c.tag]} />
+                </Row>
+              )}
+            />
+          </Panel>
+        </TabsContent>
+      </Tabs>
+    </Page>
+  );
+}

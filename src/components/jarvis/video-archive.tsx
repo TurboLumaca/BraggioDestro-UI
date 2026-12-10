@@ -397,7 +397,7 @@ function Composer({
             al minuto {fmtClock(anchor)} ✕
           </button>
         )}
-        <span className="jv-label hidden sm:inline">Scrivi @ per taggare un collega · Ctrl+Invio per inviare</span>
+        <span className="jv-label hidden @sm:inline">Scrivi @ per taggare un collega · Ctrl+Invio per inviare</span>
         <div className="ml-auto flex gap-2">
           {onCancel && (
             <Button type="button" variant="ghost" size="sm" onClick={onCancel} className="text-[12px]">

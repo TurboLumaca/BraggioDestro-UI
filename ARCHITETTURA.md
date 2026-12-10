@@ -27,3 +27,7 @@ src/app/api/*/route.ts      routes sottili: validano e delegano
 3. Cronologia sul server: implementa `ChatStorage` (oggi `LocalChatStorage`) e passala a `new ChatController(...)` in `getChatController()`.
 
 Controller e viste non cambiano.
+
+## Schermate della mappa
+
+Ogni voce di `NAV_TREE` (macro aree e sottocategorie) ha una schermata nel proprio file in `src/components/jarvis/sections/<id>.tsx`. Il registro `sections/registry.tsx` associa id e componente; `section-window.tsx` lo usa per il corpo delle finestre. Titoli e icone stanno in `sections/meta.ts` (stessa fonte della barra laterale e della ruota). I dati fittizi vivono in `src/lib/jarvis/sections/` (con la data dello scenario in `scenario.ts`), gli elementi condivisi in `sections/ui.tsx`. Le schermate si adattano alla larghezza della finestra con le container query (`@xl:`), non a quella dello schermo.
