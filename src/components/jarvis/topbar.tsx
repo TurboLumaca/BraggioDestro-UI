@@ -39,7 +39,7 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenPalette}
-          className="group flex h-9 w-full max-w-[520px] items-center gap-2.5 rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-4 text-[13px] text-[var(--jv-text-faint)] outline-none transition-colors duration-200 hover:border-[var(--jv-cobalt)]/45 hover:bg-[color-mix(in_oklab,var(--jv-steel)_14%,transparent)] hover:text-[var(--jv-text-dim)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+          className="neu-inset group flex h-9 w-full max-w-[520px] items-center gap-2.5 rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-4 text-[13px] text-[var(--jv-text-faint)] outline-none transition-colors duration-200 hover:border-[var(--jv-cobalt)]/45 hover:bg-[color-mix(in_oklab,var(--jv-steel)_14%,transparent)] hover:text-[var(--jv-text-dim)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
           aria-label="Apri la ricerca globale"
         >
           <Search className="h-4 w-4 shrink-0 transition-colors group-hover:text-[var(--jv-cobalt)]" aria-hidden />

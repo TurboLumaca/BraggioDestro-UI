@@ -95,7 +95,7 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
     >
       <motion.aside
         aria-label="Aree"
-        className="absolute inset-y-0 left-0 z-40 flex flex-col overflow-hidden border-r border-[var(--jv-border)] bg-[var(--jv-surface)]"
+        className="neu-side absolute inset-y-0 left-0 z-40 flex flex-col overflow-hidden border-r border-[var(--jv-border)] bg-[var(--jv-surface)]"
         initial={false}
         animate={{
           width: expanded ? EXPANDED : COLLAPSED,
@@ -158,7 +158,7 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
                   {active && (
                     <motion.span
                       layoutId="area-active"
-                      className="absolute inset-0 rounded-xl bg-[var(--jv-ice-soft)]"
+                      className="neu-inset absolute inset-0 rounded-xl bg-[var(--jv-ice-soft)]"
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     >
                       <span className="jv-stripe-v absolute inset-y-2 left-0" style={{ ["--u" as string]: "0.3px" }} />

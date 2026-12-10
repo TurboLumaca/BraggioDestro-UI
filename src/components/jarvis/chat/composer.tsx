@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, ChevronDown, File as FileIcon, Mic, Plus, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, File as FileIcon, Mic, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { AREAS, AREA_LABEL, type Area, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
@@ -125,7 +126,7 @@ export function Composer({
   return (
     <div
       className={cn(
-        "relative rounded-[26px] border bg-[var(--jv-surface)] transition-colors",
+        "neu-inset relative rounded-[26px] border bg-[var(--jv-surface)] transition-colors",
         dragging
           ? "border-[var(--jv-cobalt-bright)] bg-[var(--jv-ice-soft)]"
           : "border-[var(--jv-border)] focus-within:border-[var(--jv-cobalt)]/55",
@@ -236,26 +237,34 @@ export function Composer({
         />
 
         {onAreaChange ? (
-          <label className="relative hidden h-8 shrink-0 items-center rounded-full border border-[var(--jv-border)] px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)] sm:inline-flex">
-            <select
-              aria-label="Scegli area chat"
-              value={area}
-              onChange={(e) => onAreaChange(e.target.value as Area)}
-              className="cursor-pointer appearance-none bg-transparent pr-4 outline-none"
-            >
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Area della chat: ${AREA_LABEL[area]}. Cambia area`}
+                className="neu-raised hidden h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--jv-border)] px-3 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] data-[state=open]:text-[var(--jv-cobalt)] sm:inline-flex"
+              >
+                <span>{AREA_LABEL[area]}</span>
+                <ChevronDown className="size-3.5 opacity-60" aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" className="w-60">
+              <DropdownMenuLabel className="text-[11px] font-medium text-[var(--jv-text-faint)]">
+                Di che area parli?
+              </DropdownMenuLabel>
               {AREAS.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label}
-                </option>
+                <DropdownMenuItem key={a.id} onSelect={() => onAreaChange(a.id)} className="gap-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13px] font-medium">{a.label}</span>
+                    <span className="block truncate text-[11px] text-[var(--jv-text-faint)]">{a.hint}</span>
+                  </span>
+                  {a.id === area && <Check className="size-4 shrink-0" aria-hidden />}
+                </DropdownMenuItem>
               ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute right-2.5 size-3.5 opacity-60"
-              aria-hidden
-            />
-          </label>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : (
-          <span className="hidden h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--jv-border)] px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] sm:inline-flex">
+          <span className="neu-raised hidden h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--jv-border)] px-3 text-[12px] font-medium text-[var(--jv-text-dim)] sm:inline-flex">
             <span>{AREA_LABEL[area]}</span>
             <ChevronDown className="size-3.5 opacity-60" aria-hidden />
           </span>

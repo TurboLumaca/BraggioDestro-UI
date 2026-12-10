@@ -178,7 +178,7 @@ export function ChatApp() {
                       key={reply.id}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center gap-3 rounded-xl bg-[var(--jv-inset)] px-3 py-2"
+                      className="neu-inset flex items-center gap-3 rounded-xl bg-[var(--jv-inset)] px-3 py-2"
                     >
                       <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-[1.45] text-[var(--jv-ink)]">
                         {reply.text}
@@ -205,7 +205,7 @@ export function ChatApp() {
                           key={s}
                           type="button"
                           onClick={() => setDraft(s)}
-                          className="max-w-full truncate rounded-full bg-[var(--jv-inset)] px-3 py-1.5 text-[12.5px] text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-ice-soft)] hover:text-[var(--jv-cobalt)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+                          className="neu-raised max-w-full truncate rounded-full bg-[var(--jv-inset)] px-3 py-1.5 text-[12.5px] text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-ice-soft)] hover:text-[var(--jv-cobalt)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
                         >
                           {s}
                         </button>
@@ -214,7 +214,7 @@ export function ChatApp() {
                   )}
                   <ComposerLoader
                     active
-                    colors={["#5eead4", "#46baec", "#e633a4", "#f59e0b"]}
+                    colors={theme === "neu" ? ["#c9ccd6", "#ffffff", "#9c2a36", "#b9bdc9"] : ["#5eead4", "#46baec", "#e633a4", "#f59e0b"]}
                     arc={pending ? 260 : 200}
                     taper={0.5}
                     speed={pending ? 2.4 : 5.5}

@@ -603,3 +603,278 @@ html.mustang-dark body {
 .mustang-dark .jv-btn-primary:hover {
   background: linear-gradient(135deg, #5b9bff 0%, #3b82f6 55%, #2563eb 130%);
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Tema Soft (neumorphic)
+   Tutto è rilievo della stessa superficie grigio perla: la luce arriva da
+   in alto a sinistra, quindi ogni elemento ha un'ombra chiara sopra a
+   sinistra e una scura sotto a destra. Rialzato = si tocca, incassato =
+   si scrive o è un'area. Premendo, il rilievo si inverte. Un solo
+   colore: il bordeaux del pulsante di accesso, per azioni e stati.
+   Font Montserrat, come nelle schermate di riferimento. Si attiva con
+   .neu sulla chat e su <html>.
+   ══════════════════════════════════════════════════════════════════════ */
+.neu {
+  color-scheme: light;
+
+  --neu-base: #ecedf1;
+  --neu-light: #ffffff;
+  --neu-dark: #b4b8c6;
+  --neu-ink: #2f3138;
+  --neu-accent: #7a0f1a;
+  --neu-accent-soft: color-mix(in oklab, #7a0f1a 10%, transparent);
+
+  --neu-raise: 8px 8px 18px var(--neu-dark), -8px -8px 18px var(--neu-light);
+  --neu-raise-sm: 4px 4px 9px var(--neu-dark), -4px -4px 9px var(--neu-light);
+  --neu-sink: inset 5px 5px 11px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
+  --neu-sink-sm: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+
+  --jv-bg: var(--neu-base);
+  --jv-surface: var(--neu-base);
+  --jv-slate: #e1e3ea;
+  --jv-steel: #9a9ca5;
+  --jv-chrome: #d3d5dd;
+  --jv-ink: var(--neu-ink);
+  --jv-graphite: #383a41;
+  --jv-text-dim: #4a4c54;
+  --jv-text-faint: #62646c;
+
+  /* L'accento è un solo colore, il bordeaux. */
+  --jv-cobalt: var(--neu-accent);
+  --jv-cobalt-bright: #9a1c2a;
+  --jv-midnight: #4a0a11;
+  --jv-signal: var(--neu-accent);
+  --jv-on-accent: #ffffff;
+  --jv-amber: #b4561d;
+  --jv-amber-ink: #9a4513;
+  --jv-amber-light: color-mix(in oklab, #b4561d 25%, var(--neu-base));
+
+  --jv-panel: var(--neu-base);
+  --jv-panel-2: #f3f4f7;
+  --jv-inset: #e6e8ee;
+  --jv-border: transparent;
+  --jv-border-strong: #a9adbb;
+  --jv-ice-soft: var(--neu-accent-soft);
+  --jv-orange-soft: color-mix(in oklab, var(--jv-amber) 14%, transparent);
+
+  --background: var(--jv-bg);
+  --foreground: var(--jv-ink);
+  --card: var(--neu-base);
+  --popover: var(--neu-base);
+  --primary: var(--neu-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--jv-slate);
+  --accent: var(--neu-accent-soft);
+  --accent-foreground: var(--neu-accent);
+  --input: var(--neu-dark);
+  --ring: color-mix(in oklab, var(--neu-accent) 55%, transparent);
+  --sidebar: var(--neu-base);
+  --sidebar-accent: var(--neu-accent-soft);
+
+  --chart-marker-badge-foreground: #ffffff;
+  font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
+}
+
+html.neu,
+html.neu body {
+  background: var(--neu-base);
+}
+html.neu body {
+  font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.neu .jv-num,
+.neu .font-display {
+  font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+.neu ::selection {
+  background: color-mix(in oklab, var(--neu-accent) 22%, transparent);
+  color: var(--jv-ink);
+}
+.neu * {
+  scrollbar-color: var(--neu-dark) transparent;
+}
+.neu ::-webkit-scrollbar-thumb {
+  background: var(--neu-dark);
+}
+
+/* Rilievi di base */
+.neu .neu-raised {
+  background: var(--neu-base);
+  border-color: transparent;
+  box-shadow: var(--neu-raise-sm);
+}
+.neu .neu-inset {
+  background: var(--neu-base);
+  border-color: transparent;
+  box-shadow: var(--neu-sink);
+}
+.neu .jv-panel {
+  background: var(--neu-base);
+  border-color: transparent;
+  box-shadow: var(--neu-raise);
+}
+
+/* Niente linee: la separazione la fa il rilievo. */
+.neu header,
+.neu aside,
+.neu .border-b,
+.neu .border-t,
+.neu .border-r {
+  border-color: transparent;
+}
+.neu .jv-stripe {
+  background: linear-gradient(180deg, var(--neu-light) 0 calc(var(--u) * 2), var(--neu-dark) calc(var(--u) * 2) calc(var(--u) * 4));
+  opacity: 0.9;
+}
+.neu .jv-stripe-v {
+  background: var(--neu-accent);
+  border-radius: 99px;
+  width: 3px;
+  opacity: 0.9;
+}
+
+/* Barra laterale: pannello leggermente sopra lo sfondo */
+.neu .neu-side {
+  background: var(--neu-base);
+  box-shadow: 8px 0 18px -6px var(--neu-dark) !important;
+}
+
+/* Pulsanti: rialzati, si incassano quando si premono */
+.neu [data-slot="button"] {
+  background: var(--neu-base);
+  color: var(--jv-text-dim);
+  border: 0;
+  box-shadow: var(--neu-raise-sm);
+  transition: box-shadow 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+.neu [data-slot="button"]:hover:not(:disabled) {
+  color: var(--neu-accent);
+}
+.neu [data-slot="button"]:active:not(:disabled),
+.neu [data-slot="button"][aria-pressed="true"] {
+  box-shadow: var(--neu-sink-sm);
+  color: var(--neu-accent);
+  transform: scale(0.98);
+}
+.neu [data-slot="button"]:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+.neu .jv-btn-primary {
+  color: var(--neu-accent);
+  background: var(--neu-base);
+  font-weight: 600;
+  box-shadow: var(--neu-raise-sm);
+}
+.neu .jv-btn-primary:hover:not(:disabled) {
+  background: var(--neu-base);
+  color: var(--jv-cobalt-bright);
+}
+
+/* Composer e campi: incassati. Sul composer l'interno resta trasparente. */
+.neu .neu-inset.bg-transparent {
+  background: transparent;
+}
+.neu textarea,
+.neu input:not([type="file"]) {
+  color: var(--jv-ink);
+}
+.neu textarea::placeholder,
+.neu input::placeholder {
+  color: var(--jv-text-faint);
+}
+
+/* Schede e interruttori */
+.neu [data-slot="tabs-list"] {
+  background: var(--neu-base);
+  box-shadow: var(--neu-sink-sm);
+}
+.neu [data-slot="tabs-trigger"] {
+  border-color: transparent !important;
+  background: var(--neu-base) !important;
+  box-shadow: var(--neu-raise-sm);
+  color: var(--jv-text-dim) !important;
+}
+.neu [data-slot="tabs-trigger"][data-state="active"] {
+  box-shadow: var(--neu-sink-sm);
+  color: var(--neu-accent) !important;
+}
+
+/* Etichette di stato */
+.neu [data-slot="badge"] {
+  background: var(--neu-base);
+  border-color: transparent;
+  box-shadow: var(--neu-sink-sm);
+  color: var(--jv-text-dim);
+}
+
+/* Finestre aperte dalle sfere: carte rialzate, la attiva più alta */
+.neu .neu-window {
+  background: var(--neu-base);
+  border-color: transparent;
+  box-shadow: 12px 12px 28px var(--neu-dark), -10px -10px 24px var(--neu-light);
+}
+.neu .neu-window > header {
+  background: var(--neu-base);
+  box-shadow: 0 6px 10px -8px var(--neu-dark);
+}
+
+/* Pannelli portati fuori dall'albero da Radix: menu, tooltip, dialoghi, ricerca */
+.neu [data-slot="dropdown-menu-content"],
+.neu [data-slot="dropdown-menu-sub-content"],
+.neu [data-slot="popover-content"],
+.neu [data-slot="dialog-content"],
+.neu [data-slot="alert-dialog-content"],
+.neu [cmdk-root] {
+  background: var(--neu-base);
+  color: var(--jv-ink);
+  border-color: transparent;
+  box-shadow: 10px 10px 24px var(--neu-dark), -8px -8px 20px var(--neu-light);
+}
+.neu [data-slot="tooltip-content"] {
+  background: var(--neu-base);
+  color: var(--jv-ink);
+  box-shadow: var(--neu-raise-sm);
+}
+.neu [data-slot="tooltip-content"] svg {
+  display: none;
+}
+.neu [data-slot="dropdown-menu-item"]:focus,
+.neu [cmdk-item][data-selected="true"] {
+  background: var(--neu-base);
+  box-shadow: var(--neu-sink-sm);
+  color: var(--neu-accent);
+}
+
+/* Barra di avanzamento */
+.neu [data-slot="progress"] {
+  background: var(--neu-base);
+  box-shadow: var(--neu-sink-sm);
+}
+
+/* Focus da tastiera sempre visibile, in bordeaux */
+.neu :focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--neu-accent) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* Domande e risposte: carte che escono dalla superficie verso chi legge.
+   La domanda è più alta e ha un filo bordeaux; la risposta è rialzata. */
+.neu .neu-msg {
+  background: var(--neu-base);
+  border-radius: 1.1rem;
+  padding: 0.85rem 1.15rem;
+  color: var(--jv-ink);
+  box-shadow: 10px 10px 22px var(--neu-dark), -10px -10px 22px var(--neu-light);
+}
+.neu .neu-msg-user {
+  border: 0;
+  border-right: 3px solid var(--neu-accent);
+  font-weight: 600;
+  box-shadow: 12px 12px 26px var(--neu-dark), -10px -10px 24px var(--neu-light);
+}
+.neu .jv-label {
+  font-weight: 600;
+}

@@ -88,6 +88,16 @@ const GLASS: React.CSSProperties = {
   ].join(", "),
 };
 
+/* Sfera neumorphic: rilievo dello stesso grigio dello sfondo, luce in alto a sinistra. */
+const SOFT: React.CSSProperties = {
+  background: "linear-gradient(145deg, #f6f7fa, #e3e5ec)",
+  boxShadow: [
+    "8px 8px 16px var(--neu-dark)",
+    "-8px -8px 16px var(--neu-light)",
+    "inset 1px 1px 2px #ffffff",
+  ].join(", "),
+};
+
 /* Anello di alluminio: cornice sottile che non si deforma. */
 const RIM: React.CSSProperties = {
   background: "var(--luce-rim, linear-gradient(145deg, var(--jv-chrome), var(--jv-steel)))",
@@ -104,7 +114,9 @@ const RIM: React.CSSProperties = {
 export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbProps) {
   const reduce = useReducedMotion();
   /* Mustang chiaro: sfera di vetro senza cornice. Gli altri temi: lente con anello e tacche. */
-  const glass = useTheme().theme === "mustang";
+  const themeId = useTheme().theme;
+  const soft = themeId === "neu";
+  const glass = themeId === "mustang" || soft;
   const hostRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(hostRef, { margin: "120px" });
   const phase = seed + idPhase(bubble.id);
@@ -162,10 +174,10 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
             <motion.span
               aria-hidden
               className={cn("relative block h-full w-full overflow-hidden", glass && "absolute inset-0")}
-              style={{ ...(glass ? GLASS : LENS), borderRadius: radius }}
+              style={{ ...(soft ? SOFT : glass ? GLASS : LENS), borderRadius: soft ? "50%" : radius }}
             >
               {/* Riflesso che gira piano sulla superficie */}
-              <motion.span
+              {!soft && <motion.span
                 className="absolute -inset-1/4"
                 style={{
                   rotate: glint,
@@ -174,7 +186,7 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
                   filter: "blur(6px)",
                   opacity: 0.5,
                 }}
-              />
+              />}
             </motion.span>
             <Icon
               className={cn("absolute inset-0 m-auto", glass ? "text-[var(--jv-cobalt)]" : "text-[var(--jv-signal)]", iconBox)}

@@ -1,9 +1,11 @@
 "use client";
 
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import { AlertTriangle, Check, File as FileIcon, LayoutPanelLeft, X } from "lucide-react";
+import { animate, stagger, svg } from "animejs";
 import { Button } from "@/components/ui/button";
+import { useTheme } from "./theme";
 import { fmtDateHuman, isoDate, pad2 } from "@/lib/jarvis/chat/time";
 import {
   AREA_LABEL,
@@ -39,12 +41,27 @@ function Separator({ children }: { children: React.ReactNode }) {
   );
 }
 
+/* Tema Soft: domande e risposte emergono dalla superficie, con una molla, verso chi legge. */
+function useEmerge() {
+  const soft = useTheme().theme === "neu";
+  return soft
+    ? {
+        initial: { opacity: 0, y: 22, scale: 0.9 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        transition: { type: "spring" as const, stiffness: 260, damping: 20 },
+      }
+    : {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.22 },
+      };
+}
+
 function UserRow({ m }: { m: UserMessage }) {
+  const emerge = useEmerge();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22 }}
+      {...emerge}
       className="flex flex-col items-end gap-1.5"
     >
       {m.attachments.length > 0 && (
@@ -69,7 +86,7 @@ function UserRow({ m }: { m: UserMessage }) {
           ))}
         </ul>
       )}
-      <p className="max-w-[85%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[14.5px] leading-6 font-medium text-[var(--jv-ink)]">
+      <p className="neu-msg neu-msg-user max-w-[85%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[14.5px] leading-6 font-medium text-[var(--jv-ink)]">
         {m.text}
       </p>
       <span className="jv-num text-[10.5px] text-[var(--jv-text-faint)]">{hhmm(m.at)}</span>
@@ -108,11 +125,10 @@ function AssistantRow({
   onOpenBubble: (b: Bubble, origin: DOMRect) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }) {
+  const emerge = useEmerge();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22 }}
+      {...emerge}
       className="flex gap-3"
     >
       <JarvisMark />
@@ -124,7 +140,7 @@ function AssistantRow({
             ))}
           </ul>
         )}
-        <p className="whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-graphite)]">{m.text}</p>
+        <p className="neu-msg whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-graphite)]">{m.text}</p>
         {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
           <div className="flex flex-wrap gap-5 pt-2 pb-1">
@@ -151,7 +167,34 @@ function AssistantRow({
   );
 }
 
+/* Marchio del tema Soft: una U con il sorriso sotto, tracciata da Anime.js. */
+function SoftMark({ className }: { className?: string }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || reduce) return;
+    const anim = animate(svg.createDrawable(root.querySelectorAll("path")), {
+      draw: ["0 0", "0 1"],
+      ease: "inOutQuad",
+      duration: 900,
+      delay: stagger(260, { start: 150 }),
+    });
+    return () => {
+      anim.revert();
+    };
+  }, [reduce]);
+  return (
+    <svg ref={ref} viewBox="0 0 32 32" aria-hidden className={cn("neu-raised mt-0.5 h-7 w-7 shrink-0 rounded-full p-1.5", className)}>
+      <path d="M9 6 V15 a7 7 0 0 0 14 0 V6" fill="none" stroke="var(--jv-text-dim)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M10 26.5 q6 3 12 0" fill="none" stroke="var(--jv-signal)" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function JarvisMark({ className }: { className?: string }) {
+  const { theme } = useTheme();
+  if (theme === "neu") return <SoftMark className={className} />;
   /* Tre anelli concentrici, come l'ellisse della mappa. */
   return (
     <svg

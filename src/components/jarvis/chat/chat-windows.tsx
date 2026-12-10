@@ -272,7 +272,7 @@ function ChatWindow({
         transformOrigin: "center",
       }}
       className={cn(
-        "pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-[var(--jv-bg)] outline-none transition-shadow",
+        "neu-window pointer-events-auto flex flex-col overflow-hidden rounded-2xl border bg-[var(--jv-bg)] outline-none transition-shadow",
         active
           ? "border-[var(--jv-border-strong)] shadow-[0_36px_80px_-28px_rgb(0_0_0/0.9)]"
           : "border-[var(--jv-border)] shadow-[0_16px_36px_-24px_rgb(0_0_0/0.7)]",
