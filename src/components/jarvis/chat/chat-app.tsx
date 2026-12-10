@@ -5,13 +5,13 @@ import { MotionConfig, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "@/components/jarvis/topbar";
-import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
 import { BubbleOrb } from "./bubble-card";
 import { ChatWindows, type WindowEntry } from "./chat-windows";
 import { ChatPalette } from "./chat-palette";
 import { Composer } from "./composer";
+import { PromptPill } from "./prompt-pill";
 import { SUGGESTIONS } from "./suggestions";
 import { Thread } from "./thread";
 import { takePendingPrompt } from "@/lib/jarvis/controllers/pending-prompt";
@@ -212,16 +212,7 @@ export function ChatApp() {
                       ))}
                     </div>
                   )}
-                  <ComposerLoader
-                    active
-                    colors={theme === "neu" ? ["#c9ccd6", "#ffffff", "#9c2a36", "#b9bdc9"] : ["#5eead4", "#46baec", "#e633a4", "#f59e0b"]}
-                    arc={pending ? 260 : 200}
-                    taper={0.5}
-                    speed={pending ? 2.4 : 5.5}
-                    intensity={pending ? 0.95 : 0.55}
-                    bloom={pending ? 20 : 14}
-                    bloomStrength={pending ? 0.42 : 0.25}
-                  >
+                  <PromptPill pending={pending}>
                     {/* The wrapped composer must not paint its own surface — the light
                         layers between the pill background and the content. */}
                     <Composer
@@ -235,7 +226,7 @@ export function ChatApp() {
                       disabled={pending || !hydrated}
                       placeholder={`Scrivi a Jarvis su ${AREA_LABEL[area]}`}
                     />
-                  </ComposerLoader>
+                  </PromptPill>
                 </div>
               </div>
             </main>

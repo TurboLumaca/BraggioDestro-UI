@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Composer } from "@/components/jarvis/chat/composer";
+import { PromptPill } from "@/components/jarvis/chat/prompt-pill";
 import { AREA_LABEL, type Area } from "@/lib/jarvis/chat/types";
 import { stashPendingPrompt } from "@/lib/jarvis/controllers/pending-prompt";
 
@@ -18,7 +19,9 @@ export function MapPromptBar() {
   return (
     <div className="shrink-0 px-4 pt-2 pb-4 md:px-6">
       <div className="mx-auto max-w-[760px]">
+        <PromptPill>
         <Composer
+          className="bg-transparent shadow-none"
           area={area}
           onAreaChange={setArea}
           value={draft}
@@ -29,6 +32,7 @@ export function MapPromptBar() {
             router.push("/");
           }}
         />
+        </PromptPill>
       </div>
     </div>
   );
