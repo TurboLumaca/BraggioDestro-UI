@@ -7,7 +7,7 @@ import {
   otherBookingsOnDesk,
 } from "./connectors";
 import { parseRequest } from "./parser";
-import { fmtDateHuman, fmtMinutes, fmtRange } from "./time";
+import { fmtDateHuman, fmtMinutes, fmtRange, isoDate } from "./time";
 import type { Area, AttachmentMeta, Bubble, ChatResponse, ToolStep } from "./types";
 
 /*
@@ -196,6 +196,47 @@ export function runAgent(input: {
   area: Area;
   attachments: AttachmentMeta[];
 }): ChatResponse {
+  if (input.text.trim().toUpperCase() === "AA") {
+    const today = isoDate(0);
+    return {
+      reply:
+        "Ecco la simulazione grafica richiesta: qui sotto vedi il registro attività multi-agente e più bolle operative pronte da aprire insieme.",
+      steps: [],
+      activityLog: true,
+      bubbles: [
+        {
+          id: bubbleId(),
+          kind: "booking",
+          area: "collaboratori",
+          bookingId: "bk-seed-1",
+          preview: {
+            roomName: "Sala blu",
+            deskLabel: "B2",
+            date: today,
+            start: 570,
+            end: 780,
+            others: [],
+          },
+        },
+        {
+          id: bubbleId(),
+          kind: "meeting-note",
+          area: "riunioni",
+          meetingId: "mt-1",
+          noteId: "nt-seed-1",
+          preview: {
+            meetingTitle: "Allineamento commerciale",
+            date: today,
+            start: 600,
+            end: 660,
+            attendees: ["Luca", "Antonio Colucci"],
+            noteText: "Verificare il margine prima di chiudere il preventivo.",
+          },
+        },
+      ],
+    };
+  }
+
   const routine = expandRoutine(input.text);
   const clauses = routine ?? splitClauses(input.text);
 

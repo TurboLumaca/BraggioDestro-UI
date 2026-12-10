@@ -2,10 +2,10 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUp, File as FileIcon, Paperclip, X } from "lucide-react";
+import { ArrowUp, ChevronDown, File as FileIcon, Mic, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { AREA_LABEL, type Area, type LocalAttachment } from "@/lib/jarvis/chat/types";
+import { AREAS, AREA_LABEL, type Area, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
 
 const MAX_FILES = 6;
@@ -19,6 +19,8 @@ export function fmtSize(bytes: number): string {
 
 export interface ComposerProps {
   area: Area;
+  onAreaChange?: (area: Area) => void;
+  pending?: boolean;
   value: string;
   onChange: (value: string) => void;
   onSend: (text: string, attachments: LocalAttachment[]) => void;
@@ -35,6 +37,7 @@ export interface ComposerProps {
 */
 export function Composer({
   area,
+  onAreaChange,
   value,
   onChange,
   onSend,
@@ -122,7 +125,7 @@ export function Composer({
   return (
     <div
       className={cn(
-        "relative rounded-2xl border bg-[var(--jv-surface)] transition-colors",
+        "relative rounded-[26px] border bg-[var(--jv-surface)] transition-colors",
         dragging
           ? "border-[var(--jv-cobalt-bright)] bg-[var(--jv-ice-soft)]"
           : "border-[var(--jv-border)] focus-within:border-[var(--jv-cobalt)]/55",
@@ -186,30 +189,7 @@ export function Composer({
         )}
       </AnimatePresence>
 
-      <textarea
-        ref={taRef}
-        value={value}
-        rows={1}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            submit();
-          }
-        }}
-        onPaste={(e) => {
-          if (e.clipboardData.files.length > 0) {
-            e.preventDefault();
-            addFiles(e.clipboardData.files);
-          }
-        }}
-        placeholder={placeholder ?? "Scrivi a Jarvis"}
-        enterKeyHint="send"
-        aria-label="Messaggio per Jarvis"
-        className="block max-h-[180px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1 text-[14.5px] leading-6 text-[var(--jv-ink)] outline-none placeholder:text-[var(--jv-text-faint)]"
-      />
-
-      <div className="flex items-center gap-2 px-2.5 pb-2.5">
+      <div className="flex min-h-[52px] items-center gap-1.5 px-2 py-1.5">
         <input
           ref={inputRef}
           type="file"
@@ -227,20 +207,84 @@ export function Composer({
           onClick={() => inputRef.current?.click()}
           aria-label="Allega file"
           title="Allega file"
-          className="size-8 text-[var(--jv-text-dim)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)]"
+          className="size-9 shrink-0 rounded-full bg-[var(--jv-inset)] text-[var(--jv-ink)] hover:bg-[var(--jv-slate)]"
         >
-          <Paperclip className="size-[18px]" aria-hidden />
+          <Plus className="size-4" aria-hidden />
         </Button>
-        <span className="jv-label truncate">
-          Area: <span className="font-semibold text-[var(--jv-ink)]">{AREA_LABEL[area]}</span>
-        </span>
+
+        <textarea
+          ref={taRef}
+          value={value}
+          rows={1}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          onPaste={(e) => {
+            if (e.clipboardData.files.length > 0) {
+              e.preventDefault();
+              addFiles(e.clipboardData.files);
+            }
+          }}
+          placeholder={placeholder ?? "Ask me anything"}
+          enterKeyHint="send"
+          aria-label="Messaggio per Jarvis"
+          className="block max-h-[160px] min-w-0 flex-1 resize-none bg-transparent px-2 py-1.5 text-[14.5px] leading-6 text-[var(--jv-ink)] outline-none placeholder:text-[var(--jv-text-faint)]"
+        />
+
+        {onAreaChange ? (
+          <label className="relative hidden h-8 shrink-0 items-center rounded-full border border-[var(--jv-border)] px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)] sm:inline-flex">
+            <select
+              aria-label="Scegli area chat"
+              value={area}
+              onChange={(e) => onAreaChange(e.target.value as Area)}
+              className="cursor-pointer appearance-none bg-transparent pr-4 outline-none"
+            >
+              {AREAS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-2.5 size-3.5 opacity-60"
+              aria-hidden
+            />
+          </label>
+        ) : (
+          <span className="hidden h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--jv-border)] px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] sm:inline-flex">
+            <span>{AREA_LABEL[area]}</span>
+            <ChevronDown className="size-3.5 opacity-60" aria-hidden />
+          </span>
+        )}
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={() =>
+            toast({
+              title: "Dettatura vocale",
+              description: "L'input vocale non è attivo in questa anteprima.",
+            })
+          }
+          aria-label="Input vocale"
+          title="Input vocale"
+          className="size-9 shrink-0 rounded-full border border-[var(--jv-border)] text-[var(--jv-text-dim)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)]"
+        >
+          <Mic className="size-4" aria-hidden />
+        </Button>
+
         <Button
           type="button"
           size="icon"
           onClick={submit}
           disabled={!canSend}
           aria-label="Invia messaggio"
-          className="jv-btn-primary ml-auto size-8 rounded-full disabled:opacity-35"
+          className="jv-btn-primary size-9 shrink-0 rounded-full disabled:opacity-35"
         >
           <ArrowUp className="size-4" aria-hidden />
         </Button>

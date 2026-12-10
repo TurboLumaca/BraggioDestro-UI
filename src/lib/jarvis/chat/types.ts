@@ -144,6 +144,7 @@ export interface AssistantMessage {
   area: Area;
   steps: ToolStep[];
   bubbles: Bubble[];
+  activityLog?: boolean;
   at: string;
 }
 
@@ -161,6 +162,7 @@ export interface ChatResponse {
   reply: string;
   steps: ToolStep[];
   bubbles: Bubble[];
+  activityLog?: boolean;
 }
 
 /** Modelli completi delle viste, letti da GET /api/gestionale. */

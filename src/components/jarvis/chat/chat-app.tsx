@@ -5,6 +5,7 @@ import { MotionConfig, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "@/components/jarvis/topbar";
+import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
 import { AREAS, AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
 import { BubbleOrb } from "./bubble-card";
@@ -18,14 +19,15 @@ import { useChat } from "./use-chat";
 import { cn } from "@/lib/utils";
 
 /*
-  Schermata dell'amministratore: una chat unica con tutta la cronologia.
-  La barra laterale sceglie l'area (il contesto del prossimo messaggio), le
-  azioni eseguite compaiono come sfere che si aprono in finestre, anche più
-  di una insieme, mentre la barra per scrivere resta sempre disponibile.
+  Schermata dell'amministratore: quattro chat separate per area (Soldi,
+  Collaboratori, Riunioni, Progetti). La barra laterale o il selettore nella
+  barra scelgono l'area; le azioni eseguite compaiono come sfere apribili in
+  finestre, mentre la barra per scrivere resta sempre disponibile.
 */
 export function ChatApp() {
-  const { messages, hydrated, pending, send, patchBubble, resetDemo } = useChat();
+  const { messagesByArea, hydrated, pending, send, patchBubble, resetDemo } = useChat();
   const [area, setArea] = useState<Area>("soldi");
+  const messages = useMemo(() => messagesByArea[area] ?? [], [messagesByArea, area]);
   const [draft, setDraft] = useState("");
   const [windows, setWindows] = useState<WindowEntry[]>([]);
   /* Messaggi presenti quando si è aperta la prima finestra: la risposta nuova si legge sopra la barra. */
@@ -48,13 +50,22 @@ export function ChatApp() {
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(AREAS.map((a) => [a.id, 0])) as Record<Area, number>;
-    for (const m of messages) if (m.role === "user") c[m.area] += 1;
+    for (const a of AREAS) {
+      for (const m of messagesByArea[a.id] ?? []) {
+        if (m.role === "user") c[a.id] += 1;
+      }
+    }
     return c;
-  }, [messages]);
+  }, [messagesByArea]);
 
   const allBubbles = useMemo(
-    () => messages.flatMap((m) => (m.role === "assistant" ? m.bubbles : [])).reverse(),
-    [messages],
+    () =>
+      AREAS.flatMap((a) =>
+        (messagesByArea[a.id] ?? []).flatMap((m) =>
+          m.role === "assistant" ? m.bubbles : [],
+        ),
+      ).reverse(),
+    [messagesByArea],
   );
 
   const openBubble = useCallback(
@@ -201,14 +212,30 @@ export function ChatApp() {
                       ))}
                     </div>
                   )}
-                  <Composer
-                    area={area}
-                    value={draft}
-                    onChange={setDraft}
-                    onSend={sendMain}
-                    disabled={pending || !hydrated}
-                    placeholder={`Scrivi a Jarvis su ${AREA_LABEL[area]}`}
-                  />
+                  <ComposerLoader
+                    active
+                    colors={["#5eead4", "#46baec", "#e633a4", "#f59e0b"]}
+                    arc={pending ? 260 : 200}
+                    taper={0.5}
+                    speed={pending ? 2.4 : 5.5}
+                    intensity={pending ? 0.95 : 0.55}
+                    bloom={pending ? 20 : 14}
+                    bloomStrength={pending ? 0.42 : 0.25}
+                  >
+                    {/* The wrapped composer must not paint its own surface — the light
+                        layers between the pill background and the content. */}
+                    <Composer
+                      className="bg-transparent shadow-none"
+                      area={area}
+                      onAreaChange={setArea}
+                      pending={pending}
+                      value={draft}
+                      onChange={setDraft}
+                      onSend={sendMain}
+                      disabled={pending || !hydrated}
+                      placeholder={`Scrivi a Jarvis su ${AREA_LABEL[area]}`}
+                    />
+                  </ComposerLoader>
                 </div>
               </div>
             </main>

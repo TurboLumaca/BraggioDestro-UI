@@ -15,6 +15,7 @@ import {
 } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
 import { BubbleOrb } from "./bubble-card";
+import { ChatActivityLog } from "./chat-activity-log";
 import { fmtSize } from "./composer";
 
 const hhmm = (iso: string) => {
@@ -124,6 +125,7 @@ function AssistantRow({
           </ul>
         )}
         <p className="whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-graphite)]">{m.text}</p>
+        {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
           <div className="flex flex-wrap gap-5 pt-2 pb-1">
             {m.bubbles.map((b, i) => (

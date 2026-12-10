@@ -1,4 +1,4 @@
-import type { ChatMessage } from "./types";
+import type { Area, ChatMessage } from "./types";
 import { fmtDateHuman, fmtMinutes, fmtRange, isoDate } from "./time";
 
 /*
@@ -110,5 +110,32 @@ export function seedHistory(): ChatMessage[] {
       ],
       at: at(-1, 17, 5),
     },
+    {
+      id: "seed-u4",
+      role: "user",
+      area: "progetti",
+      text: "Qual è lo stato del rilascio Monitor Braggio 2.0?",
+      attachments: [],
+      at: at(-1, 18, 10),
+    },
+    {
+      id: "seed-a4",
+      role: "assistant",
+      area: "progetti",
+      text: "Il progetto «Monitor Braggio 2.0» è all'85%: restano da chiudere due verifiche operative con Elena Bartoloni prima del passaggio in produzione.",
+      steps: [],
+      bubbles: [],
+      at: at(-1, 18, 10),
+    },
   ];
+}
+
+export function seedHistoriesByArea(): Record<Area, ChatMessage[]> {
+  const all = seedHistory();
+  return {
+    soldi: all.filter((m) => m.area === "soldi"),
+    collaboratori: all.filter((m) => m.area === "collaboratori"),
+    riunioni: all.filter((m) => m.area === "riunioni"),
+    progetti: all.filter((m) => m.area === "progetti"),
+  };
 }
