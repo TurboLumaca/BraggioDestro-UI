@@ -4,12 +4,10 @@ import { LayoutPanelLeft } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { TopBar } from "@/components/jarvis/topbar";
 import { AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
 import { BubbleOrb } from "./bubble-card";
 import { ChatWindows, type WindowEntry } from "./chat-windows";
-import { ChatPalette } from "./chat-palette";
 import { Composer } from "./composer";
 import { PromptPill } from "./prompt-pill";
 import { SUGGESTIONS } from "./suggestions";
@@ -35,7 +33,6 @@ export function ChatApp() {
   /* Messaggi presenti quando si è aperta la prima finestra: la risposta nuova si legge sopra la barra. */
   const [baseCount, setBaseCount] = useState(0);
   const slotRef = useRef(0);
-  const [paletteOpen, setPaletteOpen] = useState(false);
   const { theme } = useTheme();
 
   /* Domanda lasciata dalla barra della mappa: parte appena la cronologia è pronta. */
@@ -52,18 +49,6 @@ export function ChatApp() {
     });
     return () => cancelAnimationFrame(raf);
   }, [hydrated, send]);
-
-  /* Ctrl+K o Cmd+K apre la ricerca. */
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPaletteOpen((v) => !v);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   const counts = useMemo(() => countUserMessages(messagesByArea), [messagesByArea]);
   const allBubbles = useMemo(() => collectBubbles(messagesByArea), [messagesByArea]);
@@ -150,10 +135,6 @@ export function ChatApp() {
           <AreaSidebar area={area} onSelect={setArea} counts={counts} onReset={() => void resetDemo()} />
 
           <div className="flex min-w-0 flex-1 flex-col">
-            <TopBar
-              onOpenPalette={() => setPaletteOpen(true)}
-              placeholder="Cerca un'area, una prenotazione o una nota"
-            />
             <AreaTabs area={area} onSelect={setArea} />
 
             <main className="flex min-h-0 flex-1 flex-col" aria-label="Chat con Jarvis">
@@ -172,7 +153,7 @@ export function ChatApp() {
               </div>
 
               <div className="shrink-0 px-4 pt-1 pb-4 md:px-6">
-                <div className="mx-auto max-w-[760px] space-y-2.5">
+                <div className="mx-auto max-w-[960px] space-y-2.5">
                   {reply && (
                     <motion.div
                       key={reply.id}
@@ -232,18 +213,6 @@ export function ChatApp() {
             </main>
           </div>
         </div>
-
-        <ChatPalette
-          open={paletteOpen}
-          onOpenChange={setPaletteOpen}
-          bubbles={allBubbles}
-          onGoArea={setArea}
-          onFill={(text, a) => {
-            setArea(a);
-            setDraft(text);
-          }}
-          onOpenBubble={(b) => openBubble(b, null)}
-        />
 
       </div>
     </MotionConfig>

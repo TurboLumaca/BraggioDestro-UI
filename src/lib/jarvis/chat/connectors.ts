@@ -48,6 +48,7 @@ export const PEOPLE = [
   "Maria Ricci",
   "Piero Conti",
   "Elena Ferrari",
+  "Studio Russo",
 ];
 
 interface Store {
@@ -71,6 +72,8 @@ function seedStore(): Store {
     { id: "bk-seed-4", roomId: "stanzetta-grigia", deskId: "G1", date: today, start: m(11), end: m(12, 30), who: "Maria Ricci", status: "confermata", source: "seed" },
     { id: "bk-seed-5", roomId: "sala-rossa", deskId: "R2", date: today, start: m(14), end: m(16), who: "Elena Bartoloni", status: "confermata", source: "seed" },
     { id: "bk-seed-6", roomId: "sala-rossa", deskId: "R4", date: tomorrow, start: m(9), end: m(13), who: "Antonio Colucci", status: "confermata", source: "seed" },
+    { id: "bk-seed-7", roomId: "sala-rossa", deskId: "R2", date: yesterday, start: m(11), end: m(12, 30), who: ADMIN_NAME, status: "confermata", source: "seed" },
+    { id: "bk-seed-8", roomId: "stanzetta-grigia", deskId: "G1", date: yesterday, start: m(9), end: m(10, 30), who: ADMIN_NAME, status: "confermata", source: "seed" },
   ];
 
   /* Calendario di Luca: stessi appuntamenti ogni giorno, per semplicità. */
@@ -80,6 +83,7 @@ function seedStore(): Store {
       { id: `mt-${date}-1`, date, start: m(10), end: m(11), title: "Aggiornamento con Antonio Colucci", attendees: ["Antonio Colucci"], place: "Sala rossa" },
       { id: `mt-${date}-2`, date, start: m(14, 30), end: m(15, 15), title: "Riunione operativa Genio", attendees: ["Maria Ricci", "Piero Conti"], place: "Zoom A" },
       { id: `mt-${date}-3`, date, start: m(16, 30), end: m(17, 30), title: "Revisione Monitor Braggio 2.0", attendees: ["Elena Bartoloni"], place: "Studio" },
+      { id: `mt-${date}-4`, date, start: m(11, 30), end: m(12, 30), title: "Riunione con lo Studio Russo", attendees: ["Studio Russo"], place: "Sala rossa" },
     );
   }
 
@@ -98,22 +102,29 @@ function seedStore(): Store {
       author: ADMIN_NAME,
       createdAt: new Date().toISOString(),
     },
+    {
+      id: "nt-seed-3",
+      meetingId: `mt-${yesterday}-4`,
+      text: "Portare la fattura FT-2026-119 e il preventivo aggiornato.",
+      author: ADMIN_NAME,
+      createdAt: new Date().toISOString(),
+    },
   ];
 
   return { bookings, meetings, notes, seq: 100 };
 }
 
-const g = globalThis as unknown as { __jarvisGestionale?: Store };
+const g = globalThis as unknown as { __jarvisGestionale2?: Store };
 function store(): Store {
-  if (!g.__jarvisGestionale) g.__jarvisGestionale = seedStore();
-  return g.__jarvisGestionale;
+  if (!g.__jarvisGestionale2) g.__jarvisGestionale2 = seedStore();
+  return g.__jarvisGestionale2;
 }
 
 const nextId = (prefix: string) => `${prefix}-${++store().seq}`;
 
 /** Riporta il gestionale ai dati di partenza (pulsante «Ripristina dati demo»). */
 export function resetStore(): void {
-  g.__jarvisGestionale = seedStore();
+  g.__jarvisGestionale2 = seedStore();
 }
 
 /* ── Prenotazione postazioni ───────────────────────────────────────── */

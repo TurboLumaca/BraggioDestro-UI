@@ -169,6 +169,14 @@ function expandRoutine(text: string): string[] | null {
       `aggiungi una nota alla riunione${at} con Antonio Colucci: preparare l'ordine del giorno e rivedere il budget`,
     ];
   }
+  if (/\b(prepar\w*|organizz\w*)\b[^.]*\b(riunion\w*|incontr\w*)\b[^.]*Russo/i.test(text)) {
+    return [
+      `prenota una postazione in sala rossa${at} dalle 11 alle 12:30`,
+      `prenota la stanzetta grigia${at} dalle 9 alle 10:30`,
+      `aggiungi una nota alla riunione${at} dalle 11:30 alle 12:30 con Studio Russo: portare la fattura FT-2026-119 e il preventivo aggiornato`,
+      `aggiungi una nota alla riunione${at} dalle 11:30 alle 12:30 con Studio Russo: chiedere conferma sui tempi di pagamento della fattura`,
+    ];
+  }
   if (/\b(prepar\w*|organizz\w*)\b[^.]*\b(riunion\w*|incontr\w*)\b[^.]*Antonio/i.test(text)) {
     return [
       `prenota una postazione in sala rossa${at} dalle 9 alle 10`,

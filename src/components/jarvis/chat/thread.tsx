@@ -86,7 +86,7 @@ function UserRow({ m }: { m: UserMessage }) {
           ))}
         </ul>
       )}
-      <p className="neu-msg neu-msg-user max-w-[85%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[14.5px] leading-6 font-medium text-[var(--jv-ink)]">
+      <p className="neu-msg neu-msg-user max-w-[88%] whitespace-pre-wrap border-r border-[var(--jv-border-strong)] py-0.5 pr-3.5 text-right text-[16px] leading-7 font-medium sm:text-[17px] text-[var(--jv-ink)]">
         {m.text}
       </p>
       <span className="jv-num text-[10.5px] text-[var(--jv-text-faint)]">{hhmm(m.at)}</span>
@@ -97,7 +97,7 @@ function UserRow({ m }: { m: UserMessage }) {
 function StepRow({ s }: { s: ToolStep }) {
   const Icon = s.status === "ok" ? Check : s.status === "avviso" ? AlertTriangle : X;
   return (
-    <li className="flex items-start gap-2 text-[12px]">
+    <li className="flex items-start gap-2 text-[13.5px]">
       <span
         className={cn(
           "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full",
@@ -129,21 +129,21 @@ function AssistantRow({
   return (
     <motion.div
       {...emerge}
-      className="flex gap-3"
+      className="flex gap-3.5"
     >
       <JarvisMark />
-      <div className="min-w-0 flex-1 space-y-3">
+      <div className="min-w-0 flex-1 space-y-4">
         {m.steps.length > 0 && (
-          <ul className="space-y-1.5 rounded-xl bg-[var(--jv-inset)] px-3 py-2.5" aria-label="Azioni eseguite">
+          <ul className="space-y-2 rounded-xl bg-[var(--jv-inset)] px-4 py-3" aria-label="Azioni eseguite">
             {m.steps.map((s, i) => (
               <StepRow key={i} s={s} />
             ))}
           </ul>
         )}
-        <p className="neu-msg whitespace-pre-line text-[14.5px] leading-6 text-[var(--jv-graphite)]">{m.text}</p>
+        <p className="neu-msg whitespace-pre-line text-[16px] leading-7 sm:text-[17px] text-[var(--jv-graphite)]">{m.text}</p>
         {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
-          <div className="flex flex-wrap gap-5 pt-2 pb-1">
+          <div className="flex flex-wrap gap-6 pt-3 pb-2 sm:gap-8">
             {m.bubbles.map((b, i) => (
               <BubbleOrb key={b.id} bubble={b} seed={i + m.id.length} onOpen={onOpenBubble} />
             ))}
@@ -272,7 +272,7 @@ export function Thread({ messages, pending, hydrated, onOpenBubble, onOpenAll }:
   }, [messages]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5 px-4 py-6 md:px-6">
+    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-7 px-4 py-8 md:px-8">
       {messages.map((m, i) => {
         const { day, showDay, showArea } = marks[i];
         return (

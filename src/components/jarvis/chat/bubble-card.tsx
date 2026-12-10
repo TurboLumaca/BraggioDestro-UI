@@ -78,8 +78,8 @@ const GLASS: React.CSSProperties = {
     "radial-gradient(circle at 72% 84%, color-mix(in oklab, var(--jv-cobalt-bright) 55%, transparent) 0%, transparent 62%)",
     "color-mix(in oklab, var(--jv-cobalt) 20%, transparent)",
   ].join(", "),
-  backdropFilter: "blur(14px) saturate(180%)",
-  WebkitBackdropFilter: "blur(14px) saturate(180%)",
+  backdropFilter: "blur(8px)",
+  WebkitBackdropFilter: "blur(8px)",
   boxShadow: [
     "inset 0 1.5px 1px color-mix(in oklab, white 85%, transparent)",
     "inset 0 -8px 14px color-mix(in oklab, var(--jv-cobalt) 28%, transparent)",
@@ -143,8 +143,8 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
   const h = bubbleHeading(bubble);
   const dead = bubbleIsDead(bubble);
   const Icon = bubble.kind === "booking" ? Armchair : NotebookPen;
-  const px = size === "md" ? 64 : 46;
-  const iconBox = size === "md" ? "h-6 w-6" : "h-[18px] w-[18px]";
+  const px = size === "md" ? 88 : 56;
+  const iconBox = size === "md" ? "h-9 w-9" : "h-[22px] w-[22px]";
 
   return (
     <motion.span
@@ -184,9 +184,9 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
                 style={{
                   rotate: glint,
                   background:
-                    "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, white 40%, transparent) 26deg, transparent 64deg, transparent 360deg)",
-                  filter: "blur(6px)",
+                    "conic-gradient(from 0deg, transparent 0deg, color-mix(in oklab, white 40%, transparent) 34deg, transparent 90deg, transparent 360deg)",
                   opacity: 0.5,
+                  willChange: "transform",
                 }}
               />}
             </motion.span>
@@ -197,10 +197,10 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
             />
             <span
               aria-hidden
-              className="absolute -right-1 -bottom-1 grid h-[18px] w-[18px] place-items-center rounded-full border border-[var(--jv-border-strong)] bg-[var(--jv-surface)]"
+              className="absolute -right-0.5 -bottom-0.5 grid h-6 w-6 place-items-center rounded-full border border-[var(--jv-border-strong)] bg-[var(--jv-surface)]"
               style={{ color: dead ? "var(--jv-text-faint)" : "var(--luce-ok, var(--jv-cobalt))" }}
             >
-              {dead ? <X className="h-2.5 w-2.5" strokeWidth={2.5} /> : <Check className="h-2.5 w-2.5" strokeWidth={2.5} />}
+              {dead ? <X className="h-3.5 w-3.5" strokeWidth={2.5} /> : <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
             </span>
           </motion.button>
         </TooltipTrigger>

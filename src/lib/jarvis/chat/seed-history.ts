@@ -20,6 +20,63 @@ export function seedHistory(): ChatMessage[] {
 
   return [
     {
+      id: "seed-u5",
+      role: "user",
+      area: "riunioni",
+      text: "Organizza la riunione con lo Studio Russo",
+      attachments: [],
+      at: at(-1, 8, 20),
+    },
+    {
+      id: "seed-a5",
+      role: "assistant",
+      area: "riunioni",
+      text: [
+        "Ho diviso la richiesta in 3 compiti.",
+        `1. Ho prenotato la postazione R2 in Sala rossa, ${fmtDateHuman(yesterday, sentAt)} dalle ${fmtMinutes(660)} alle ${fmtMinutes(750)}.`,
+        `2. Ho prenotato la postazione G1 in Stanzetta grigia, ${fmtDateHuman(yesterday, sentAt)} dalle ${fmtMinutes(540)} alle ${fmtMinutes(630)}.`,
+        `3. Ho aggiunto la nota alla riunione «Riunione con lo Studio Russo» (${fmtDateHuman(yesterday, sentAt)}, ${fmtRange(690, 750)}).`,
+        "Le 3 bolle si aprono tutte insieme con «Apri tutte».",
+      ].join("\n"),
+      steps: [
+        { tool: "prenota_postazione", label: "Prenotazione postazione", status: "ok", detail: `Sala rossa, R2, ieri, ${fmtRange(660, 750)}` },
+        { tool: "prenota_postazione", label: "Prenotazione postazione", status: "ok", detail: `Stanzetta grigia, G1, ieri, ${fmtRange(540, 630)}` },
+        { tool: "aggiungi_nota_riunione", label: "Nota sulla riunione", status: "ok", detail: `Riunione con lo Studio Russo, ieri, ${fmtRange(690, 750)}` },
+      ],
+      bubbles: [
+        {
+          id: "seed-b3",
+          kind: "booking",
+          area: "collaboratori",
+          bookingId: "bk-seed-7",
+          preview: { roomName: "Sala rossa", deskLabel: "R2", date: yesterday, start: 660, end: 750, others: [] },
+        },
+        {
+          id: "seed-b4",
+          kind: "booking",
+          area: "collaboratori",
+          bookingId: "bk-seed-8",
+          preview: { roomName: "Stanzetta grigia", deskLabel: "G1", date: yesterday, start: 540, end: 630, others: [] },
+        },
+        {
+          id: "seed-b5",
+          kind: "meeting-note",
+          area: "riunioni",
+          meetingId: `mt-${yesterday}-4`,
+          noteId: "nt-seed-3",
+          preview: {
+            meetingTitle: "Riunione con lo Studio Russo",
+            date: yesterday,
+            start: 690,
+            end: 750,
+            attendees: ["Studio Russo"],
+            noteText: "Portare la fattura FT-2026-119 e il preventivo aggiornato.",
+          },
+        },
+      ],
+      at: at(-1, 8, 20),
+    },
+    {
       id: "seed-u1",
       role: "user",
       area: "soldi",
