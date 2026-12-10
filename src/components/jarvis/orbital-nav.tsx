@@ -12,21 +12,14 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
-  Banknote,
-  CalendarClock,
-  Film,
   FolderKanban,
-  MonitorDot,
-  Receipt,
-  Repeat,
-  StickyNote,
-  Undo2,
   Users,
   Video,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 import { OrbitTravelers, useDrawOnSectors } from "./anime-primitives";
+import { SUB_ICONS } from "./nav-icons";
 import { NAV_TREE, NAV_PARENT_OF } from "@/lib/jarvis/data";
 import { fmtDate, fmtWeekday, greeting } from "@/lib/jarvis/format";
 import { cn } from "@/lib/utils";
@@ -143,18 +136,6 @@ const MAIN_SECTORS: NavSector[] = [
   { id: "ufficio", label: "Ufficio e collaboratori", icon: Users, mid: 180, start: 136, end: 224, desc: "Collaboratori, postazioni, contatti e agenda" },
   { id: "progetti", label: "Progetti", icon: FolderKanban, mid: 270, start: 226, end: 314, desc: "Progetti attivi dello studio" },
 ];
-
-/* Icone delle sottocategorie (id → icona) */
-const SUB_ICONS: Record<string, LucideIcon> = {
-  liquidita: Banknote,
-  fisco: Receipt,
-  "costi-fissi": Repeat,
-  rimborsi: Undo2,
-  "riunioni-future": CalendarClock,
-  "riunioni-note": StickyNote,
-  "archivio-video": Film,
-  "monitor-braggio": MonitorDot,
-};
 
 /* Sottocategorie di una sezione: settori equispaziati sull'anello interno.
    Percorsi calcolati a livello di modulo (stringhe stabili per hydration). */
@@ -498,10 +479,6 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, o
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, [depth]);
-
-  const nudgeDepth = (dir: 1 | -1) => {
-    depth.set(Math.min(1, Math.max(0, depth.get() + dir * 0.34)));
-  };
 
   /* trasformazioni dei tre piani (la corsa rende il tuffo verso il nucleo) */
   const outerZ = useTransform(depthSpring, (d) => Z_OUTER + d * TRAVEL);

@@ -28,36 +28,6 @@ export const staggerItem: Variants = {
   },
 };
 
-export function StaggerGroup({
-  children,
-  className,
-  ...rest
-}: React.ComponentProps<typeof motion.div>) {
-  return (
-    <motion.div
-      className={className}
-      variants={staggerContainer}
-      initial="hidden"
-      animate="show"
-      {...rest}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function StaggerItem({
-  children,
-  className,
-  ...rest
-}: React.ComponentProps<typeof motion.div>) {
-  return (
-    <motion.div className={className} variants={staggerItem} {...rest}>
-      {children}
-    </motion.div>
-  );
-}
-
 /* ── Righe di elenco: entrata a cascata, uscita rapida, riordino fluido ─
    Con il filtro dei perimetri le righe escono e le altre scorrono al loro
    posto invece di scomparire di colpo. Va usato dentro <AnimatePresence
@@ -116,27 +86,3 @@ export function AnimatedNumber({
 
 /* ── Effetto "macchina da scrivere" per le risposte dell'assistente ─── */
 
-export function Typewriter({
-  text,
-  className,
-  speed = 12,
-}: {
-  text: string;
-  className?: string;
-  speed?: number;
-}) {
-  const reduce = useReducedMotion();
-  const mv = useMotionValue(0);
-  const out = useTransform(mv, (v) => text.slice(0, Math.round(v)));
-
-  useEffect(() => {
-    if (reduce) {
-      mv.set(text.length);
-      return;
-    }
-    const controls = animate(mv, text.length, { duration: (text.length * speed) / 1000, ease: "linear" });
-    return () => controls.stop();
-  }, [text, reduce, mv, speed]);
-
-  return <motion.p className={className}>{out}</motion.p>;
-}

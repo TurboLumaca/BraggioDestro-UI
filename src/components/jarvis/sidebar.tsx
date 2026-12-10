@@ -4,24 +4,11 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Banknote,
-  CalendarClock,
   Pin,
   PinOff,
-  Film,
-  FolderKanban,
   LayoutDashboard,
   MessageSquare,
-  MonitorDot,
-  Receipt,
-  Repeat,
-  StickyNote,
-  Undo2,
-  Users,
-  Video,
-  Wallet,
   ShieldCheck,
-  type LucideIcon,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -36,24 +23,7 @@ import { NAV_TREE, type NavItem } from "@/lib/jarvis/data";
 import { cn } from "@/lib/utils";
 import { staggerContainer, staggerItem } from "./motion-primitives";
 import { ThemeMenu } from "./chat/theme-menu";
-
-const SECTION_ICONS: Record<string, LucideIcon> = {
-  soldi: Wallet,
-  ufficio: Users,
-  riunioni: Video,
-  progetti: FolderKanban,
-};
-
-const SUB_ICONS: Record<string, LucideIcon> = {
-  liquidita: Banknote,
-  fisco: Receipt,
-  "costi-fissi": Repeat,
-  rimborsi: Undo2,
-  "riunioni-future": CalendarClock,
-  "riunioni-note": StickyNote,
-  "archivio-video": Film,
-  "monitor-braggio": MonitorDot,
-};
+import { SECTION_ICONS, SUB_ICONS } from "./nav-icons";
 
 export interface SidebarProps {
   active: string;

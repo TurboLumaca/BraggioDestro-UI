@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TopBar } from "@/components/jarvis/topbar";
 import { ComposerLoader } from "@/components/application/composer-loader/composer-loader";
-import { AREAS, AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
+import { AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
 import { BubbleOrb } from "./bubble-card";
 import { ChatWindows, type WindowEntry } from "./chat-windows";
@@ -15,6 +15,7 @@ import { Composer } from "./composer";
 import { SUGGESTIONS } from "./suggestions";
 import { Thread } from "./thread";
 import { takePendingPrompt } from "@/lib/jarvis/controllers/pending-prompt";
+import { collectBubbles, countUserMessages } from "@/lib/jarvis/models/chat-model";
 import { THEME_CLASS, useTheme } from "./theme";
 import { useChat } from "./use-chat";
 import { cn } from "@/lib/utils";
@@ -44,8 +45,12 @@ export function ChatApp() {
     pickedUp.current = true;
     const p = takePendingPrompt();
     if (!p) return;
-    setArea(p.area);
-    void send(p.text, p.area, []);
+    /* Fuori dal corpo dell'effetto: evita un rendering a cascata. */
+    const raf = requestAnimationFrame(() => {
+      setArea(p.area);
+      void send(p.text, p.area, []);
+    });
+    return () => cancelAnimationFrame(raf);
   }, [hydrated, send]);
 
   /* Ctrl+K o Cmd+K apre la ricerca. */
@@ -60,25 +65,8 @@ export function ChatApp() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const counts = useMemo(() => {
-    const c = Object.fromEntries(AREAS.map((a) => [a.id, 0])) as Record<Area, number>;
-    for (const a of AREAS) {
-      for (const m of messagesByArea[a.id] ?? []) {
-        if (m.role === "user") c[a.id] += 1;
-      }
-    }
-    return c;
-  }, [messagesByArea]);
-
-  const allBubbles = useMemo(
-    () =>
-      AREAS.flatMap((a) =>
-        (messagesByArea[a.id] ?? []).flatMap((m) =>
-          m.role === "assistant" ? m.bubbles : [],
-        ),
-      ).reverse(),
-    [messagesByArea],
-  );
+  const counts = useMemo(() => countUserMessages(messagesByArea), [messagesByArea]);
+  const allBubbles = useMemo(() => collectBubbles(messagesByArea), [messagesByArea]);
 
   const openBubble = useCallback(
     (bubble: Bubble, origin: DOMRect | null) => {

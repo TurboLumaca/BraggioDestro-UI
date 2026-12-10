@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Montserrat, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { THEME_INIT_SCRIPT } from "@/components/jarvis/chat/theme";
 import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({
@@ -8,19 +9,26 @@ const inter = Inter({
   subsets: ["latin"],
 });
 
+/* I caratteri usati solo da alcuni temi non si scaricano finché non servono. */
 const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 const montserrat = Montserrat({
   variable: "--font-montserrat",
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -42,7 +50,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="it">
+    <html lang="it" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className={`${inter.variable} ${jetbrains.variable} ${spaceGrotesk.variable} ${montserrat.variable} font-sans antialiased`}
       >

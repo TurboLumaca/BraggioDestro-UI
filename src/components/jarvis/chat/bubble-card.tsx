@@ -129,6 +129,8 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
     if (reduce || !inView) return;
     const s = t / 1000;
     y.set(Math.sin(s * 1.05 + phase * 2.1) * -3 - 3);
+    /* La sfera morbida resta tonda e senza riflesso: niente da ricalcolare ogni fotogramma. */
+    if (soft) return;
     /* La lente respira appena dentro la cornice: quattro valori tra 47% e 53%. */
     const a = 50 + Math.sin(s * 0.9 + phase) * 3;
     const b = 50 + Math.sin(s * 0.7 + phase * 1.7) * 3;
