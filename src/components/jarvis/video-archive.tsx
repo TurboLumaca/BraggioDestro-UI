@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
+  ArrowLeft,
   Captions,
   ChevronDown,
   Clock,
@@ -17,6 +18,7 @@ import {
   Search,
   SkipBack,
   SkipForward,
+  Eye,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,8 @@ import { PERIMETER_TAGS } from "@/lib/jarvis/data";
 import {
   ARCHIVE_VIDEOS,
   CURRENT_USER_ID,
+  SOCIAL_STATUS_LABEL,
+  SOCIAL_VIDEOS,
   MENTION_SPLIT,
   STAGE_LABEL,
   TEAM,
@@ -51,8 +55,10 @@ import { VideoWidget } from "./video-widget";
   · Sotto il video: trascrizione sincronizzata (si segue, si cerca, un clic
     porta a quel punto), commenti con risposte e menzioni (@) dei colleghi,
     capitoli.
-  · Accanto: gli altri video. La scheda "Pipeline NAS" conserva lo stato
-    dell'elaborazione (storage, catalogazione, coda YouTube).
+  · Si apre su una griglia di video, come YouTube: cerca, filtri, schede con
+    anteprima. Aperto un video, accanto restano gli altri della stessa raccolta.
+  · Tre schede: "Video" (registrazioni), "Video social" (quelli realizzati e
+    le bozze) e "Pipeline NAS" (storage, catalogazione, coda YouTube).
   Le registrazioni sono simulate (vedi video-archive-data.ts).
 */
 
@@ -995,94 +1001,299 @@ function PlayerButton({
 
 /* ── Archivio ───────────────────────────────────────────────────────── */
 
-export function VideoArchive() {
-  const [view, setView] = useState("video");
-  const [currentId, setCurrentId] = useState(ARCHIVE_VIDEOS[0].id);
-  /* I commenti vivono qui: passando da un video all'altro non si perdono. */
-  const [commentsById, setCommentsById] = useState<Record<string, ArchiveComment[]>>(() =>
-    Object.fromEntries(ARCHIVE_VIDEOS.map((v) => [v.id, v.comments])),
+const toDay = (d: string) => {
+  const [g, m, a] = d.split("/").map(Number);
+  return a * 10000 + m * 100 + g;
+};
+const byDateDesc = (a: ArchiveVideo, b: ArchiveVideo) => toDay(b.date) - toDay(a.date);
+
+/* Anteprima senza immagini: sfumatura stabile per video, scura così il testo bianco si legge. */
+function thumbBackground(id: string) {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `linear-gradient(135deg, hsl(${h} 52% 20%), hsl(${(h + 35) % 360} 58% 36%))`;
+}
+
+function VideoThumb({ v, large = false }: { v: ArchiveVideo; large?: boolean }) {
+  return (
+    <span
+      className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg"
+      style={{ background: thumbBackground(v.id) }}
+    >
+      {v.poster && <img src={v.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+      <Play className={cn("relative text-white/85 drop-shadow", large ? "h-8 w-8" : "h-5 w-5")} aria-hidden />
+      <span className="jv-num absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-px text-[11px] text-white">
+        {fmtClock(v.duration)}
+      </span>
+    </span>
+  );
+}
+
+function VideoCard({ v, comments, onOpen }: { v: ArchiveVideo; comments: number; onOpen: () => void }) {
+  const social = v.social;
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="group flex w-full flex-col gap-2 rounded-xl p-1.5 text-left outline-none transition-colors hover:bg-[var(--jv-inset)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+      >
+        <VideoThumb v={v} />
+        <span className="flex min-w-0 flex-col gap-1 px-0.5">
+          <span className="line-clamp-2 text-[13.5px] font-medium leading-snug text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
+            {v.title}
+          </span>
+          <span className="jv-label flex flex-wrap items-center gap-x-1.5">
+            <span>{v.source}</span>
+            <span aria-hidden>·</span>
+            <span>{v.date}</span>
+            {comments > 0 && (
+              <>
+                <span aria-hidden>·</span>
+                <span>{comments} commenti</span>
+              </>
+            )}
+          </span>
+          {social && (
+            <span className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={social.status === "pubblicato" ? "neutral" : "outline"}>
+                {SOCIAL_STATUS_LABEL[social.status]}
+              </Badge>
+              {social.views !== undefined ? (
+                <span className="jv-num inline-flex items-center gap-1 text-[11.5px] text-[var(--jv-text-dim)]">
+                  <Eye className="h-3.5 w-3.5" aria-hidden />
+                  {social.views.toLocaleString("it-IT")}
+                </span>
+              ) : (
+                <span className="text-[11.5px] text-[var(--jv-text-dim)]">
+                  Uscita {social.planned === "da definire" ? "da definire" : `prevista il ${social.planned}`}
+                </span>
+              )}
+            </span>
+          )}
+          {!social && v.stage !== "pronto" && (
+            <span className="text-[11.5px] font-medium text-[var(--jv-amber-ink)]">
+              {STAGE_LABEL[v.stage]}
+              {v.stage !== "coda" ? ` ${v.progress}%` : ""}
+            </span>
+          )}
+        </span>
+      </button>
+    </li>
+  );
+}
+
+type Filter = { id: string; label: string; test: (v: ArchiveVideo) => boolean };
+
+const VIDEO_FILTERS: Filter[] = [
+  { id: "tutti", label: "Tutti", test: () => true },
+  { id: "pronti", label: "Pronti", test: (v) => v.stage === "pronto" },
+  { id: "lavorazione", label: "In elaborazione", test: (v) => v.stage !== "pronto" },
+];
+const SOCIAL_FILTERS: Filter[] = [
+  { id: "tutti", label: "Tutti", test: () => true },
+  { id: "pubblicato", label: "Pubblicati", test: (v) => v.social?.status === "pubblicato" },
+  { id: "in-revisione", label: "In revisione", test: (v) => v.social?.status === "in-revisione" },
+  { id: "bozza", label: "Bozze", test: (v) => v.social?.status === "bozza" },
+];
+
+/* Home di una raccolta: ricerca, filtri e griglia di schede. */
+function Browse({
+  videos,
+  filters,
+  commentCount,
+  onOpen,
+  label,
+}: {
+  videos: ArchiveVideo[];
+  filters: Filter[];
+  commentCount: (id: string) => number;
+  onOpen: (id: string) => void;
+  label: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [filterId, setFilterId] = useState("tutti");
+  const filter = filters.find((f) => f.id === filterId) ?? filters[0];
+  const q = query.trim().toLowerCase();
+  const shown = videos.filter(
+    (v) => filter.test(v) && (!q || `${v.title} ${v.source} ${v.social?.platform ?? ""}`.toLowerCase().includes(q)),
   );
 
-  const index = ARCHIVE_VIDEOS.findIndex((v) => v.id === currentId);
-  const video = ARCHIVE_VIDEOS[index];
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative min-w-[200px] flex-1 @[620px]:max-w-sm">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--jv-text-faint)]" aria-hidden />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cerca per titolo o fonte"
+            aria-label={`Cerca tra ${label}`}
+            className="h-9 pl-8 text-[13px]"
+          />
+        </div>
+        <div role="group" aria-label="Filtra per stato" className="flex flex-wrap gap-1.5">
+          {filters.map((f) => {
+            const on = f.id === filterId;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setFilterId(f.id)}
+                className={cn(
+                  "rounded-full border px-3 py-1 text-[12.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+                  on
+                    ? "border-[var(--jv-cobalt)] bg-[var(--jv-cobalt)] text-[var(--jv-on-accent)]"
+                    : "border-[var(--jv-border)] bg-[var(--jv-inset)] text-[var(--jv-text-dim)] hover:text-[var(--jv-cobalt)]",
+                )}
+              >
+                {f.label}
+                <span className="jv-num ml-1.5 text-[11px] opacity-75">{videos.filter(f.test).length}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-6 text-center text-[13px] text-[var(--jv-text-dim)]">
+          Nessun video corrisponde alla ricerca.
+        </p>
+      ) : (
+        <ul aria-label={label} className="grid grid-cols-1 gap-x-3 gap-y-4 @[520px]:grid-cols-2 @[860px]:grid-cols-3">
+          {shown.map((v) => (
+            <VideoCard key={v.id} v={v} comments={commentCount(v.id)} onOpen={() => onOpen(v.id)} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function VideoArchive() {
+  const [view, setView] = useState("video");
+  /* null = griglia della raccolta; altrimenti il video aperto. */
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const archive = useMemo(() => [...ARCHIVE_VIDEOS].sort(byDateDesc), []);
+  const social = useMemo(() => [...SOCIAL_VIDEOS].sort(byDateDesc), []);
+  /* I commenti vivono qui: passando da un video all'altro non si perdono. */
+  const [commentsById, setCommentsById] = useState<Record<string, ArchiveComment[]>>(() =>
+    Object.fromEntries([...ARCHIVE_VIDEOS, ...SOCIAL_VIDEOS].map((v) => [v.id, v.comments])),
+  );
+  const commentCount = (id: string) => (commentsById[id] ?? []).reduce((c, x) => c + 1 + x.replies.length, 0);
+
+  const list = view === "social" ? social : archive;
+  const index = currentId ? list.findIndex((v) => v.id === currentId) : -1;
+  const video = index >= 0 ? list[index] : null;
+  const collectionLabel = view === "social" ? "Video social" : "Tutti i video";
+
+  const changeView = (next: string) => {
+    setView(next);
+    setCurrentId(null);
+  };
 
   return (
-    <section aria-label="Archivio video: registrazioni, trascrizioni e commenti" className="@container">
-      <Tabs value={view} onValueChange={setView} className="gap-4">
+    <section aria-label="Archivio video: registrazioni, video social e pipeline" className="@container">
+      <Tabs value={view} onValueChange={changeView} className="gap-4">
         <TabsList className="h-auto w-fit rounded-md bg-[var(--jv-inset)] p-1">
           <TabsTrigger value="video" className="px-3 py-1.5 text-[12.5px]">
             Video
+          </TabsTrigger>
+          <TabsTrigger value="social" className="px-3 py-1.5 text-[12.5px]">
+            Video social
           </TabsTrigger>
           <TabsTrigger value="pipeline" className="px-3 py-1.5 text-[12.5px]">
             Pipeline NAS
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="video">
-          <div className="grid gap-5 @[820px]:grid-cols-[minmax(0,1fr)_250px]">
-            <WatchView
-              key={video.id}
-              video={video}
-              comments={commentsById[video.id] ?? []}
-              onComments={(next) => setCommentsById((prev) => ({ ...prev, [video.id]: next }))}
-              onPrev={() => setCurrentId(ARCHIVE_VIDEOS[index - 1].id)}
-              onNext={() => setCurrentId(ARCHIVE_VIDEOS[index + 1].id)}
-              hasPrev={index > 0}
-              hasNext={index < ARCHIVE_VIDEOS.length - 1}
-            />
+        {(["video", "social"] as const).map((tab) => (
+          <TabsContent key={tab} value={tab}>
+            {!video ? (
+              <Browse
+                videos={list}
+                filters={tab === "social" ? SOCIAL_FILTERS : VIDEO_FILTERS}
+                commentCount={commentCount}
+                onOpen={setCurrentId}
+                label={tab === "social" ? "Video social" : "Video dell'archivio"}
+              />
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setCurrentId(null)} className="-ml-2">
+                    <ArrowLeft aria-hidden />
+                    {collectionLabel}
+                  </Button>
+                </div>
+                <div className="grid gap-5 @[820px]:grid-cols-[minmax(0,1fr)_250px]">
+                  <WatchView
+                    key={video.id}
+                    video={video}
+                    comments={commentsById[video.id] ?? []}
+                    onComments={(next) => setCommentsById((prev) => ({ ...prev, [video.id]: next }))}
+                    onPrev={() => setCurrentId(list[index - 1].id)}
+                    onNext={() => setCurrentId(list[index + 1].id)}
+                    hasPrev={index > 0}
+                    hasNext={index < list.length - 1}
+                  />
 
-            <aside aria-label="Altri video" className="min-w-0">
-              <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--jv-text-dim)]">
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden />
-                Archivio · {ARCHIVE_VIDEOS.length} video
-              </h3>
-              <ul className="flex flex-col gap-2 @[820px]:max-h-[620px] @[820px]:overflow-y-auto @[820px]:pr-1">
-                {ARCHIVE_VIDEOS.map((v) => {
-                  const n = (commentsById[v.id] ?? []).reduce((c, x) => c + 1 + x.replies.length, 0);
-                  const current = v.id === currentId;
-                  return (
-                    <li key={v.id}>
-                      <button
-                        type="button"
-                        onClick={() => setCurrentId(v.id)}
-                        aria-current={current ? "true" : undefined}
-                        className={cn(
-                          "flex w-full gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
-                          current ? "bg-[var(--jv-ice-soft)]" : "hover:bg-[var(--jv-inset)]",
-                        )}
-                      >
-                        <span className="relative flex aspect-video w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-[linear-gradient(135deg,#051E4A,#0B3B8C_70%,#1D5CD6_130%)]">
-                          {v.poster && (
-                            <img src={v.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
-                          )}
-                          <Play className="relative h-4 w-4 text-white/80 drop-shadow" aria-hidden />
-                          <span className="jv-num absolute bottom-1 right-1 rounded bg-black/65 px-1 py-px text-[10px] text-white">
-                            {fmtClock(v.duration)}
-                          </span>
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="line-clamp-2 text-[12.5px] font-medium leading-snug text-[var(--jv-ink)]">
-                            {v.title}
-                          </span>
-                          <span className="jv-label mt-0.5 block">
-                            {v.date}
-                            {n > 0 ? ` · ${n} commenti` : ""}
-                          </span>
-                          {v.stage !== "pronto" && (
-                            <span className="mt-0.5 block text-[11px] font-medium text-[var(--jv-amber-ink)]">
-                              {STAGE_LABEL[v.stage]}
-                              {v.stage !== "coda" ? ` ${v.progress}%` : ""}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </aside>
-          </div>
-        </TabsContent>
+                  {/* Seconda colonna: uguale per ogni video aperto, anche per quelli social. */}
+                  <aside aria-label="Altri video" className="min-w-0">
+                    <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--jv-text-dim)]">
+                      <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                      {tab === "social" ? "Video social" : "Archivio"} · {list.length} video
+                    </h3>
+                    <ul className="flex flex-col gap-2 @[820px]:max-h-[620px] @[820px]:overflow-y-auto @[820px]:pr-1">
+                      {list.map((v) => {
+                        const n = commentCount(v.id);
+                        const current = v.id === currentId;
+                        return (
+                          <li key={v.id}>
+                            <button
+                              type="button"
+                              onClick={() => setCurrentId(v.id)}
+                              aria-current={current ? "true" : undefined}
+                              className={cn(
+                                "flex w-full gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+                                current ? "bg-[var(--jv-ice-soft)]" : "hover:bg-[var(--jv-inset)]",
+                              )}
+                            >
+                              <span className="w-[104px] shrink-0">
+                                <VideoThumb v={v} />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="line-clamp-2 text-[12.5px] font-medium leading-snug text-[var(--jv-ink)]">
+                                  {v.title}
+                                </span>
+                                <span className="jv-label mt-0.5 block">
+                                  {v.date}
+                                  {n > 0 ? ` · ${n} commenti` : ""}
+                                </span>
+                                {v.social ? (
+                                  <span className="mt-0.5 block text-[11px] font-medium text-[var(--jv-text-dim)]">
+                                    {SOCIAL_STATUS_LABEL[v.social.status]} · {v.social.platform}
+                                  </span>
+                                ) : (
+                                  v.stage !== "pronto" && (
+                                    <span className="mt-0.5 block text-[11px] font-medium text-[var(--jv-amber-ink)]">
+                                      {STAGE_LABEL[v.stage]}
+                                      {v.stage !== "coda" ? ` ${v.progress}%` : ""}
+                                    </span>
+                                  )
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </aside>
+                </div>
+              </div>
+            )}
+          </TabsContent>
+        ))}
 
         <TabsContent value="pipeline">
           <VideoWidget />
