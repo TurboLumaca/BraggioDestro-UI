@@ -31,7 +31,7 @@ export function WindowLayer({
   const [snap, setSnap] = useState<Rect | null>(null);
   const onSnapPreview = useCallback((r: Rect | null) => setSnap(r), []);
   const compact = bounds.w > 0 && bounds.w < COMPACT_BELOW;
-  /* In modalità compatta, se tutte sono minimizzate non resta nulla a schermo. */
+  /* La dock serve anche senza finestre aperte, se ci sono disposizioni salvate da applicare. */
   const showDock = wins.length > 0 || layouts.length > 0;
 
   return (
