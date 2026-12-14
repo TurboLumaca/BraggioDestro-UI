@@ -423,6 +423,8 @@ export interface CommandEntry {
   label: string;
   hint: string;
   keywords?: string;
+  /** Voce di navigazione: id della sezione da aprire sulla mappa. */
+  target?: string;
 }
 
 export const COMMANDS: CommandEntry[] = [
@@ -430,10 +432,6 @@ export const COMMANDS: CommandEntry[] = [
   { group: "Azioni rapide", label: "Nuova nota spese Genio", hint: "mensile Genio → Titolare" },
   { group: "Azioni rapide", label: "Prepara pubblicazione YouTube", hint: "titolo, descrizione, capitoli" },
   { group: "Azioni rapide", label: "Parla con JARVIS a voce", hint: "assistente Owner" },
-  { group: "Navigazione", label: "Vai a Soldi", hint: "liquidità, fisco, costi fissi, rimborsi" },
-  { group: "Navigazione", label: "Vai a Ufficio e collaboratori", hint: "postazioni, contatti, eventi" },
-  { group: "Navigazione", label: "Vai a Riunioni", hint: "future, note, archivio video" },
-  { group: "Navigazione", label: "Vai a Progetti", hint: "monitor Braggio 2.0" },
   { group: "Contatti", label: "Maria Ricci", hint: "tutor, fisica, 32 eventi", keywords: "tutor fisica ricci" },
   { group: "Contatti", label: "Piero Conti", hint: "studente, metodo di studio", keywords: "studente conti" },
   { group: "Contatti", label: "Luca Bianchi", hint: "tutor, matematica", keywords: "tutor matematica" },

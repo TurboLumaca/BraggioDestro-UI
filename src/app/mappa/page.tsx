@@ -117,6 +117,16 @@ function JarvisMap() {
     [api],
   );
 
+  /* Dalla palette si apre sempre: un'area già attiva resta aperta invece di richiudersi. */
+  const openFromPalette = useCallback(
+    (id: string) => {
+      const hasSubs = (NAV_TREE.find((s) => s.id === id)?.subs.length ?? 0) > 0;
+      if (hasSubs) setActiveNav(id);
+      else navigate(id);
+    },
+    [navigate],
+  );
+
   const renderBody = useCallback((id: string) => <SectionWindowBody id={id} onNavigate={navigate} />, [navigate]);
 
   return (
@@ -207,7 +217,7 @@ function JarvisMap() {
         active={topId ?? activeNav}
         onSelect={navigate}
       />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onNavigate={navigate} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onNavigate={openFromPalette} />
     </div>
     </MotionConfig>
   );

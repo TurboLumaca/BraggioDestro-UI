@@ -11,7 +11,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { COMMANDS, type CommandEntry } from "@/lib/jarvis/data";
+import { COMMANDS, NAV_TREE, type CommandEntry } from "@/lib/jarvis/data";
 import { useToast } from "@/hooks/use-toast";
 
 /*
@@ -45,13 +45,15 @@ export function matchEntries(value: string, search: string, keywords?: string[])
   return words.every((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(hay)) ? 1 : 0.5;
 }
 
-/* Le voci di navigazione pilotano la scena orbitale (tuffo nel settore). */
-const NAV_TARGETS: Record<string, string> = {
-  "Vai a Soldi": "soldi",
-  "Vai a Ufficio e collaboratori": "ufficio",
-  "Vai a Riunioni": "riunioni",
-  "Vai a Progetti": "progetti",
-};
+/* Navigazione ricavata dall'albero della mappa: le 4 aree e ogni sottosezione
+   disponibile, così la palette arriva anche a Fisco, Liquidità e le altre. */
+const NAV_ENTRIES: CommandEntry[] = NAV_TREE.flatMap((s) => [
+  { group: "Navigazione", label: `Vai a ${s.label}`, hint: s.subs.map((x) => x.label).join(", ").toLowerCase(), target: s.id },
+  ...s.subs
+    .filter((x) => !x.comingSoon)
+    .map((x) => ({ group: "Navigazione", label: `Apri ${x.label}`, hint: s.label, target: x.id })),
+]);
+const ENTRIES = [...COMMANDS.filter((c) => c.group === "Azioni rapide"), ...NAV_ENTRIES, ...COMMANDS.filter((c) => c.group !== "Azioni rapide")];
 
 export function CommandPalette({
   open,
@@ -65,10 +67,9 @@ export function CommandPalette({
   const { toast } = useToast();
 
   const run = (entry: CommandEntry) => {
-    const target = NAV_TARGETS[entry.label];
     onOpenChange(false);
-    if (target) {
-      onNavigate?.(target);
+    if (entry.target) {
+      onNavigate?.(entry.target);
       return;
     }
     toast({
@@ -90,7 +91,7 @@ export function CommandPalette({
       <CommandList className="max-h-[420px]">
         <CommandEmpty>Nessun risultato. Prova con un nome, un importo o un periodo.</CommandEmpty>
         {GROUPS.map(({ name, icon: Icon }, i) => {
-          const entries = COMMANDS.filter((c) => c.group === name);
+          const entries = ENTRIES.filter((c) => c.group === name);
           if (entries.length === 0) return null;
           return (
             <div key={name}>

@@ -163,7 +163,6 @@ export function ChatActivityLog() {
     ENTRIES.slice(0, 4)
   );
   const userAnswerRef = useRef<"approved" | "denied" | null>(null);
-  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
     const timers: number[] = [];
@@ -226,7 +225,6 @@ export function ChatActivityLog() {
       }
     });
 
-    timersRef.current = timers;
     return () => {
       for (const id of timers) window.clearTimeout(id);
     };

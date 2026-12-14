@@ -24,6 +24,12 @@ import { cn } from "@/lib/utils";
   barra scelgono l'area; le azioni eseguite compaiono come sfere apribili in
   finestre, mentre la barra per scrivere resta sempre disponibile.
 */
+function snapshotCounts(byArea: Partial<Record<Area, unknown[]>>): Partial<Record<Area, number>> {
+  const out: Partial<Record<Area, number>> = {};
+  for (const [a, list] of Object.entries(byArea)) out[a as Area] = list?.length ?? 0;
+  return out;
+}
+
 export function ChatApp() {
   const { messagesByArea, hydrated, pendingByArea, send, patchBubble, resetDemo } = useChat();
   const [area, setArea] = useState<Area>("soldi");
@@ -32,8 +38,9 @@ export function ChatApp() {
   const messages = useMemo(() => messagesByArea[area] ?? [], [messagesByArea, area]);
   const [draft, setDraft] = useState("");
   const [windows, setWindows] = useState<WindowEntry[]>([]);
-  /* Messaggi presenti quando si è aperta la prima finestra: la risposta nuova si legge sopra la barra. */
-  const [baseCount, setBaseCount] = useState(0);
+  /* Messaggi di ogni area quando si è aperta la prima finestra: la risposta nuova
+     si legge sopra la barra, anche se nel frattempo si cambia area. */
+  const [baseCounts, setBaseCounts] = useState<Partial<Record<Area, number>>>({});
   const slotRef = useRef(0);
   const { theme } = useTheme();
 
@@ -47,7 +54,7 @@ export function ChatApp() {
     /* Fuori dal corpo dell'effetto: evita un rendering a cascata. */
     const raf = requestAnimationFrame(() => {
       setArea(p.area);
-      void send(p.text, p.area, []);
+      void send(p.text, p.area, p.files);
     });
     return () => cancelAnimationFrame(raf);
   }, [hydrated, send]);
@@ -57,7 +64,7 @@ export function ChatApp() {
 
   const openBubble = useCallback(
     (bubble: Bubble, origin: DOMRect | null) => {
-      if (windows.length === 0) setBaseCount(messages.length);
+      if (windows.length === 0) setBaseCounts(snapshotCounts(messagesByArea));
       setWindows((ws) => {
         const existing = ws.find((w) => w.bubble.id === bubble.id);
         /* Già aperta: la porto davanti invece di duplicarla. */
@@ -65,12 +72,12 @@ export function ChatApp() {
         return [...ws, { bubble, origin, slot: slotRef.current++ }];
       });
     },
-    [messages.length, windows.length],
+    [messagesByArea, windows.length],
   );
   /* «Apri tutte»: le bolle di una stessa risposta si aprono una accanto all'altra. */
   const openMany = useCallback(
     (bubbles: Bubble[]) => {
-      if (windows.length === 0) setBaseCount(messages.length);
+      if (windows.length === 0) setBaseCounts(snapshotCounts(messagesByArea));
       setWindows((ws) => {
         const fresh = bubbles.filter((b) => !ws.some((w) => w.bubble.id === b.id));
         const opened = fresh.map((bubble, index) => ({
@@ -87,7 +94,7 @@ export function ChatApp() {
         return [...keep, ...already, ...opened];
       });
     },
-    [messages.length, windows.length],
+    [messagesByArea, windows.length],
   );
   const focusWindow = useCallback(
     (id: string) =>
@@ -115,9 +122,9 @@ export function ChatApp() {
   /* Con delle finestre aperte la cronologia è coperta: l'ultima risposta si legge qui. */
   const reply = useMemo(() => {
     if (windows.length === 0) return null;
-    const last = messages.slice(baseCount).reverse().find((m) => m.role === "assistant");
+    const last = messages.slice(baseCounts[area] ?? 0).reverse().find((m) => m.role === "assistant");
     return last && last.role === "assistant" ? last : null;
-  }, [messages, windows.length, baseCount]);
+  }, [messages, windows.length, baseCounts, area]);
 
   const suggestions = SUGGESTIONS[area];
 

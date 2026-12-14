@@ -4,6 +4,9 @@ import {
   addNote,
   bookDesk,
   findMeeting,
+  getNoteView,
+  listBookings,
+  listMeetings,
   otherBookingsOnDesk,
 } from "./connectors";
 import { parseRequest } from "./parser";
@@ -174,7 +177,6 @@ function expandRoutine(text: string): string[] | null {
       `prenota una postazione in sala rossa${at} dalle 11 alle 12:30`,
       `prenota la stanzetta grigia${at} dalle 9 alle 10:30`,
       `aggiungi una nota alla riunione${at} dalle 11:30 alle 12:30 con Studio Russo: portare la fattura FT-2026-119 e il preventivo aggiornato`,
-      `aggiungi una nota alla riunione${at} dalle 11:30 alle 12:30 con Studio Russo: chiedere conferma sui tempi di pagamento della fattura`,
     ];
   }
   if (/\b(prepar\w*|organizz\w*)\b[^.]*\b(riunion\w*|incontr\w*)\b[^.]*Antonio/i.test(text)) {
@@ -199,49 +201,67 @@ function splitClauses(text: string): string[] {
   return parts.map((p) => (when && !DATE_WORD.test(p) ? `${p} ${when}` : p));
 }
 
+/*
+  Uovo di Pasqua «AA»: due bolle che puntano a dati veri del gestionale
+  (la prima prenotazione e la prima nota di oggi), così aprendole si vede
+  esattamente quello che mostra l'anteprima.
+*/
+function demoBubbles(): Bubble[] {
+  const today = isoDate(0);
+  const out: Bubble[] = [];
+  const booking = listBookings().find((b) => b.date === today && b.status === "confermata");
+  if (booking) {
+    out.push({
+      id: bubbleId(),
+      kind: "booking",
+      area: "collaboratori",
+      bookingId: booking.id,
+      preview: {
+        roomName: booking.roomName,
+        deskLabel: booking.deskLabel,
+        date: booking.date,
+        start: booking.start,
+        end: booking.end,
+        others: otherBookingsOnDesk(booking),
+      },
+    });
+  }
+  for (const mt of listMeetings().filter((m) => m.date === today && m.noteCount > 0)) {
+    const view = getNoteView(mt.id, null);
+    const note = view?.notes[0];
+    if (!view || !note) continue;
+    out.push({
+      id: bubbleId(),
+      kind: "meeting-note",
+      area: "riunioni",
+      meetingId: mt.id,
+      noteId: note.id,
+      preview: {
+        meetingTitle: mt.title,
+        date: mt.date,
+        start: mt.start,
+        end: mt.end,
+        attendees: mt.attendees,
+        noteText: note.text,
+      },
+    });
+    break;
+  }
+  return out;
+}
+
 export function runAgent(input: {
   text: string;
   area: Area;
   attachments: AttachmentMeta[];
 }): ChatResponse {
   if (input.text.trim().toUpperCase() === "AA") {
-    const today = isoDate(0);
     return {
       reply:
         "Ecco la simulazione grafica richiesta: qui sotto vedi il registro attività multi-agente e più bolle operative pronte da aprire insieme.",
       steps: [],
       activityLog: true,
-      bubbles: [
-        {
-          id: bubbleId(),
-          kind: "booking",
-          area: "collaboratori",
-          bookingId: "bk-seed-1",
-          preview: {
-            roomName: "Sala blu",
-            deskLabel: "B2",
-            date: today,
-            start: 570,
-            end: 780,
-            others: [],
-          },
-        },
-        {
-          id: bubbleId(),
-          kind: "meeting-note",
-          area: "riunioni",
-          meetingId: "mt-1",
-          noteId: "nt-seed-1",
-          preview: {
-            meetingTitle: "Allineamento commerciale",
-            date: today,
-            start: 600,
-            end: 660,
-            attendees: ["Luca", "Antonio Colucci"],
-            noteText: "Verificare il margine prima di chiudere il preventivo.",
-          },
-        },
-      ],
+      bubbles: demoBubbles(),
     };
   }
 

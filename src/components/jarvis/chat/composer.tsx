@@ -81,36 +81,35 @@ export function Composer({
     (list: FileList | File[]) => {
       const incoming = Array.from(list);
       if (incoming.length === 0) return;
-      setFiles((prev) => {
-        const next = [...prev];
-        for (const f of incoming) {
-          if (next.length >= MAX_FILES) {
-            toast({ title: "Troppi allegati", description: `Al massimo ${MAX_FILES} per messaggio.` });
-            break;
-          }
-          if (f.size > MAX_BYTES) {
-            toast({ title: "File troppo grande", description: `${f.name} supera i 25 MB.` });
-            continue;
-          }
-          next.push({
-            name: f.name,
-            size: f.size,
-            type: f.type || "application/octet-stream",
-            previewUrl: f.type.startsWith("image/") ? URL.createObjectURL(f) : undefined,
-          });
+      /* Avvisi e URL di anteprima fuori dall'aggiornamento di stato, che deve restare puro. */
+      const next = [...filesRef.current];
+      for (const f of incoming) {
+        if (next.length >= MAX_FILES) {
+          toast({ title: "Troppi allegati", description: `Al massimo ${MAX_FILES} per messaggio.` });
+          break;
         }
-        return next;
-      });
+        if (f.size > MAX_BYTES) {
+          toast({ title: "File troppo grande", description: `${f.name} supera i 25 MB.` });
+          continue;
+        }
+        next.push({
+          name: f.name,
+          size: f.size,
+          type: f.type || "application/octet-stream",
+          previewUrl: f.type.startsWith("image/") ? URL.createObjectURL(f) : undefined,
+        });
+      }
+      filesRef.current = next;
+      setFiles(next);
     },
     [toast],
   );
 
-  const removeFile = (i: number) =>
-    setFiles((prev) => {
-      const f = prev[i];
-      if (f?.previewUrl) URL.revokeObjectURL(f.previewUrl);
-      return prev.filter((_, j) => j !== i);
-    });
+  const removeFile = (i: number) => {
+    const f = files[i];
+    if (f?.previewUrl) URL.revokeObjectURL(f.previewUrl);
+    setFiles(files.filter((_, j) => j !== i));
+  };
 
   const canSend = !disabled && (value.trim().length > 0 || files.length > 0);
 

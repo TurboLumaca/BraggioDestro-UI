@@ -27,8 +27,8 @@ export function MapPromptBar() {
           value={draft}
           onChange={setDraft}
           placeholder={`Chiedi a Jarvis su ${AREA_LABEL[area]}`}
-          onSend={(text) => {
-            stashPendingPrompt({ text, area });
+          onSend={(text, files) => {
+            stashPendingPrompt({ text, area, files });
             router.push("/");
           }}
         />
