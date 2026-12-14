@@ -56,6 +56,8 @@ interface Store {
   meetings: CalendarMeeting[];
   notes: MeetingNote[];
   seq: number;
+  /** Giorno (AAAA-MM-GG) su cui sono calcolati ieri/oggi/domani dei dati di partenza. */
+  seededOn: string;
 }
 
 const m = (h: number, min = 0) => h * 60 + min;
@@ -111,16 +113,23 @@ function seedStore(): Store {
     },
   ];
 
-  return { bookings, meetings, notes, seq: 100 };
+  return { bookings, meetings, notes, seq: 0, seededOn: today };
 }
 
 const g = globalThis as unknown as { __jarvisGestionale2?: Store };
+/* I dati di partenza sono relativi a oggi: a un cambio di giorno (server
+   rimasto acceso oltre mezzanotte) si rigenerano, invece di restare fermi
+   al giorno di avvio. */
 function store(): Store {
-  if (!g.__jarvisGestionale2) g.__jarvisGestionale2 = seedStore();
+  if (!g.__jarvisGestionale2 || g.__jarvisGestionale2.seededOn !== isoDate(0)) g.__jarvisGestionale2 = seedStore();
   return g.__jarvisGestionale2;
 }
 
-const nextId = (prefix: string) => `${prefix}-${++store().seq}`;
+/* La cronologia della chat resta nel browser anche dopo un riavvio del
+   server: gli id includono un segno dell'avvio, così una bolla vecchia non
+   può mai puntare a una prenotazione o a una nota nuova con lo stesso numero. */
+const BOOT = Date.now().toString(36);
+const nextId = (prefix: string) => `${prefix}-${BOOT}-${++store().seq}`;
 
 /** Riporta il gestionale ai dati di partenza (pulsante «Ripristina dati demo»). */
 export function resetStore(): void {
