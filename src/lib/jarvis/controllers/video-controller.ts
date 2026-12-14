@@ -306,7 +306,7 @@ function buildLocalFallbackOverview(
   };
 }
 
-/** Genera (o recupera dalla cache di sessione) la Panoramica Jarvis cross-video per una query. */
+/** Genera (o recupera dalla cache di sessione) la panoramica di Braggio Destro su più video per una query. */
 export async function loadVideoSearchOverview(
   query: string,
   fallbackHits: BackendVideoSearchHit[],
@@ -324,8 +324,10 @@ export async function loadVideoSearchOverview(
     overviewSessionCache.set(key, data);
     return data;
   } catch {
-    const local = buildLocalFallbackOverview(clean, fallbackHits);
-    if (fallbackHits.length > 0) {
+    /* Se l'utente preme Invio prima che arrivino i risultati, li cerca qui: altrimenti direbbe "nessun passaggio". */
+    const hits = fallbackHits.length > 0 ? fallbackHits : await searchBackendTranscripts(clean);
+    const local = buildLocalFallbackOverview(clean, hits);
+    if (hits.length > 0) {
       overviewSessionCache.set(key, local);
     }
     return local;

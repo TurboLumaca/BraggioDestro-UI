@@ -41,6 +41,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 local-*
+!src/components/charts/local-point.ts
 .claude
 .z-ai-config
 *.log

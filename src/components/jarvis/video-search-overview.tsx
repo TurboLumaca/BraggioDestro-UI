@@ -48,7 +48,7 @@ export function VideoSearchOverviewCard({
   const videoLabel = totalVideos === 1 ? "1 video" : `${totalVideos} video`;
   const hitLabel = totalHits === 1 ? "1 passaggio" : `${totalHits} passaggi`;
 
-  /* Stato 1 (Opzione 1): barra compatta finché l'utente non preme Invio o "Sintetizza con Jarvis". */
+  /* Stato 1 (Opzione 1): barra compatta finché l'utente non preme Invio o "Sintetizza con Braggio Destro". */
   if (!overview && !loading) {
     return (
       <div className="neu-raised flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--jv-border)] bg-[var(--jv-surface)] px-3.5 py-2.5">
@@ -74,7 +74,7 @@ export function VideoSearchOverviewCard({
           className="jv-btn-primary inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold transition-transform active:scale-[0.98]"
         >
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
-          <span>Sintetizza con Jarvis</span>
+          <span>Sintetizza con Braggio Destro</span>
           <kbd className="rounded bg-black/10 px-1.5 py-0.5 text-[10.5px] font-medium opacity-80">Invio</kbd>
         </button>
       </div>
@@ -91,7 +91,7 @@ export function VideoSearchOverviewCard({
       >
         <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--jv-cobalt)]">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-          <span>Jarvis sta sintetizzando i passaggi su «{query}»…</span>
+          <span>Braggio Destro sta sintetizzando i passaggi su «{query}»…</span>
         </div>
         <div className="flex flex-col gap-2">
           <div className="h-3.5 w-[92%] animate-pulse rounded bg-[var(--jv-inset)]" />
@@ -107,7 +107,7 @@ export function VideoSearchOverviewCard({
   /* Stato 3: Panoramica pronta (stile Google AI Overview). */
   return (
     <section
-      aria-label={`Panoramica Jarvis su ${query}`}
+      aria-label={`Panoramica Braggio Destro su ${query}`}
       className="neu-raised flex flex-col gap-3 rounded-xl border border-[var(--jv-border)] bg-[var(--jv-surface)] p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -116,7 +116,7 @@ export function VideoSearchOverviewCard({
             <Sparkles className="h-3.5 w-3.5" aria-hidden />
           </span>
           <h3 className="text-[14.5px] font-semibold text-[var(--jv-ink)]">
-            Panoramica Jarvis · «{overview.query}»
+            Panoramica Braggio Destro · «{overview.query}»
           </h3>
           <span className="rounded-full bg-[var(--jv-inset)] px-2 py-0.5 text-[11px] font-medium text-[var(--jv-text-dim)]">
             {overview.mode === "live" ? "AI Overview" : "Estratto rapido"}
