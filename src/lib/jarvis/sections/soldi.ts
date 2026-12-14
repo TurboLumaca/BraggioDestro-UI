@@ -270,9 +270,9 @@ export function openF24(tags: TagId[], paidIds: Record<string, string> = {}) {
   return { items: open, total: open.reduce((s, f) => s + f.amount, 0) };
 }
 
-/** Rimborsi in attesa: nota spese (se Genio è attivo) più richieste dei collaboratori. */
-export function reimbursementsPending(tags: TagId[]) {
-  const nota = inTags("GENIO", tags) ? NOTA_SPESE.reduce((s, e) => s + e.amount, 0) : 0;
-  const claims = COLLAB_CLAIMS.filter((c) => !c.paid && inTags(c.tag, tags)).reduce((s, c) => s + c.amount, 0);
+/** Rimborsi in attesa: nota spese non ancora liquidata (se Genio è attivo) più richieste dei collaboratori. */
+export function reimbursementsPending(tags: TagId[], notaStep = 0, paidClaims: ReadonlySet<string> = new Set()) {
+  const nota = inTags("GENIO", tags) && notaStep < 2 ? NOTA_SPESE.reduce((s, e) => s + e.amount, 0) : 0;
+  const claims = COLLAB_CLAIMS.filter((c) => !c.paid && !paidClaims.has(c.id) && inTags(c.tag, tags)).reduce((s, c) => s + c.amount, 0);
   return { nota, claims, total: nota + claims };
 }

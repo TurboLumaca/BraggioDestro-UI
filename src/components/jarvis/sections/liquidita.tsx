@@ -4,7 +4,6 @@ import { ArrowDownRight, ArrowUpRight, Landmark, Scale, Upload, Wallet } from "l
 import { AreaSparkline } from "@/components/charts/sparkline";
 import {
   ENTITY_OF_TAG,
-  FINANCE_BY_ENTITY,
   PERIMETER_TAGS,
   SDI_INVOICES,
   financeFrameForTags,
@@ -13,6 +12,7 @@ import {
 import { fmtEUR, fmtEURCompact, fmtEURSigned } from "@/lib/jarvis/format";
 import { daysUntil, parseIt, plusDays, relDays } from "@/lib/jarvis/sections/scenario";
 import { AnimatedNumber } from "@/components/jarvis/motion-primitives";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import {
   Action,
   Bar,
@@ -56,9 +56,10 @@ const dueSort = (due: string) => (/^\d\d\/\d\d\/\d{4}$/.test(due) ? parseIt(due)
 
 export function Liquidita({ tags }: SectionProps) {
   const notify = useNotify();
-  const fin = financeFrameForTags(tags);
+  const paidF24 = useSectionActions((s) => s.paidF24);
+  const fin = financeFrameForTags(tags, paidF24);
   const activeTags = PERIMETER_TAGS.filter((t) => tags.includes(t.id));
-  const frames = activeTags.map((t) => FINANCE_BY_ENTITY[ENTITY_OF_TAG[t.id]]);
+  const frames = activeTags.map((t) => financeFrameForTags([t.id], paidF24));
 
   const outflows = frames
     .flatMap((f) => f.componentiUscite.map((c) => ({ ...c, tag: ENTITY_TAG(f.entityId), id: `${f.entityId}-${c.label}` })))

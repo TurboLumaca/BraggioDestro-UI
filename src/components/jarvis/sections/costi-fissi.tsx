@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import { CalendarClock, CreditCard, Repeat, ShieldCheck } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fmtEUR } from "@/lib/jarvis/format";
@@ -47,9 +47,11 @@ const nextYear = (d: string) => `${d.slice(0, 6)}${Number(d.slice(6)) + 1}`;
 
 export function CostiFissi({ tags }: SectionProps) {
   const notify = useNotify();
-  const [renewed, setRenewed] = useState<ReadonlySet<string>>(new Set());
+  const renewed = useSectionActions((s) => s.renewedPolicies);
+  const renewPolicy = useSectionActions((s) => s.renewPolicy);
   /* Compenso amministratore: pagato o no. Il bottone cambia con lo stato, così si vede il comportamento. */
-  const [adminPaid, setAdminPaid] = useState(false);
+  const adminPaid = useSectionActions((s) => s.adminPaid);
+  const setAdminPaid = useSectionActions((s) => s.setAdminPaid);
 
   const rents = RENTS.filter((r) => hasActiveTag([r.tag], tags));
   const policies = POLICIES.filter((p) => hasActiveTag([p.tag], tags));
@@ -209,7 +211,7 @@ export function CostiFissi({ tags }: SectionProps) {
                       <Action
                         aria-label={`Segna rinnovata la polizza ${p.name}`}
                         onClick={() => {
-                          setRenewed((s) => new Set(s).add(p.id));
+                          renewPolicy(p.id);
                           notify(`Polizza ${p.name} rinnovata`, `Nuova scadenza ${nextYear(p.expires)}, avvisi a 30, 15 e 3 giorni riabilitati.`);
                         }}
                       >

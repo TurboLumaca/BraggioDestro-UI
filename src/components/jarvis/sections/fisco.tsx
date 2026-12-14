@@ -15,7 +15,7 @@ import {
   f24State,
   type F24Item,
 } from "@/lib/jarvis/sections/soldi";
-import { useF24Store } from "@/lib/jarvis/sections/fisco-store";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import { MONTH_NAMES, TODAY, TODAY_IT, daysUntil, parseIt, relDays, shortDay } from "@/lib/jarvis/sections/scenario";
 import {
   Action,
@@ -62,7 +62,9 @@ const monthLabel = (key: string) => `${MONTH_NAMES[Number(key.slice(0, 2)) - 1]}
 
 export function Fisco({ tags }: SectionProps) {
   const notify = useNotify();
-  const { paid, pay, undo } = useF24Store();
+  const paid = useSectionActions((s) => s.paidF24);
+  const pay = useSectionActions((s) => s.payF24);
+  const undo = useSectionActions((s) => s.undoF24);
   const [index, setIndex] = useState(CURRENT);
   const [historyOpen, setHistoryOpen] = useState(false);
   const { year, month } = MONTHS[index];

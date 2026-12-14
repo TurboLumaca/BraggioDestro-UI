@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import { FileDown, HandCoins, Receipt, Undo2, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fmtEUR } from "@/lib/jarvis/format";
@@ -36,8 +36,10 @@ const STEPS = ["Da approvare", "Da liquidare", "Liquidata"] as const;
 
 export function Rimborsi({ tags }: SectionProps) {
   const notify = useNotify();
-  const [step, setStep] = useState<0 | 1 | 2>(0);
-  const [paid, setPaid] = useState<ReadonlySet<string>>(new Set());
+  const step = useSectionActions((s) => s.notaStep);
+  const setStep = useSectionActions((s) => s.setNotaStep);
+  const paid = useSectionActions((s) => s.paidClaims);
+  const payClaim = useSectionActions((s) => s.payClaim);
 
   const notaTotal = NOTA_SPESE.reduce((s, e) => s + e.amount, 0);
   const claims = COLLAB_CLAIMS.filter((c) => hasActiveTag([c.tag], tags));
@@ -199,7 +201,7 @@ export function Rimborsi({ tags }: SectionProps) {
                   <Action
                     aria-label={`Segna rimborsato: ${c.what}, ${c.who}`}
                     onClick={() => {
-                      setPaid((p) => new Set(p).add(c.id));
+                      payClaim(c.id);
                       notify("Rimborso registrato", `${c.who}, ${fmtEUR(c.amount)}.`);
                     }}
                   >

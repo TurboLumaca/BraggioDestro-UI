@@ -6,6 +6,7 @@
 */
 
 import { at, daysUntil, monthName, monthly, shortDay, TODAY_IT } from "./sections/scenario";
+import { F24_REGISTER } from "./sections/soldi";
 
 /* Scadenze ricorrenti, come in sections/soldi.ts. */
 const F24 = monthly(16);
@@ -68,7 +69,8 @@ export interface FinanceFrame {
   variazioneMese: number;
   variazionePct: number;
   trend: number[];
-  componentiUscite: Array<{ label: string; amount: number; due: string }>;
+  /** f24: id del versamento nel registro F24, così pagandolo esce dalle uscite certe. */
+  componentiUscite: Array<{ label: string; amount: number; due: string; f24?: string }>;
   chips: { sede: string; periodo: string };
   aggiornamento: string;
 }
@@ -94,10 +96,10 @@ export const FINANCE_BY_ENTITY: Record<EntityId, FinanceFrame> = {
     variazionePct: 6.9,
     trend: TREND_BASE,
     componentiUscite: [
-      { label: "F24 IVA + contributi", amount: 8_240.0, due: F24 },
+      { label: "F24 IVA + contributi", amount: 8_240.0, due: F24, f24: "F24-1" },
       { label: "Compenso amministratore", amount: 4_200.0, due: MONTH_END },
       { label: "Rimborsi spese previsti", amount: 4_000.0, due: "continuativo" },
-      { label: "Ritenute collaboratori", amount: 3_150.0, due: F24 },
+      { label: "Ritenute collaboratori", amount: 3_150.0, due: F24, f24: "F24-2" },
       { label: "Abbonamenti e licenze", amount: 1_860.0, due: "vari" },
     ],
     chips: { sede: "Genio Studio Lab", periodo: "Prossimi 30 giorni" },
@@ -128,8 +130,8 @@ export const FINANCE_BY_ENTITY: Record<EntityId, FinanceFrame> = {
     variazionePct: 8.9,
     trend: scaledTrend(7_840 / 48_320),
     componentiUscite: [
-      { label: "Contributi INPS", amount: 1_380.0, due: F24 },
-      { label: "F24 attività individuale", amount: 900.0, due: F24 },
+      { label: "Contributi INPS", amount: 1_380.0, due: F24, f24: "F24-3" },
+      { label: "F24 attività individuale", amount: 900.0, due: F24, f24: "F24-4" },
       { label: "Rimborsi da corrispondere", amount: 500.0, due: "continuativo" },
     ],
     chips: { sede: "P.IVA Titolare", periodo: "Prossimi 30 giorni" },
@@ -161,11 +163,11 @@ export const FINANCE_BY_ENTITY: Record<EntityId, FinanceFrame> = {
     variazionePct: 6.2,
     trend: scaledTrend(73_540 / 48_320),
     componentiUscite: [
-      { label: "F24 IVA + contributi (Genio)", amount: 8_240.0, due: F24 },
+      { label: "F24 IVA + contributi (Genio)", amount: 8_240.0, due: F24, f24: "F24-1" },
       { label: "Compenso amministratore (Genio)", amount: 4_200.0, due: MONTH_END },
       { label: "Spese dedicate LBC", amount: 3_400.0, due: "continuativo" },
-      { label: "Ritenute collaboratori (Genio)", amount: 3_150.0, due: F24 },
-      { label: "Contributi INPS (P.IVA)", amount: 1_380.0, due: F24 },
+      { label: "Ritenute collaboratori (Genio)", amount: 3_150.0, due: F24, f24: "F24-2" },
+      { label: "Contributi INPS (P.IVA)", amount: 1_380.0, due: F24, f24: "F24-3" },
     ],
     chips: { sede: "Tutti i perimetri", periodo: "Prossimi 30 giorni" },
     aggiornamento: UPDATED,
@@ -176,7 +178,25 @@ export const FINANCE_BY_ENTITY: Record<EntityId, FinanceFrame> = {
    visione d'insieme (TUTTI); con un sottoinsieme somma saldi e uscite e
    fonde le componenti. Così la cornice Saldo/Uscite/Margine reagisce al
    filtro senza alcuno switcher di contesto. */
-export function financeFrameForTags(tags: TagId[]): FinanceFrame {
+export function financeFrameForTags(tags: TagId[], paidF24: Record<string, string> = {}): FinanceFrame {
+  return withoutPaidF24(combinedFrame(tags), tags, paidF24);
+}
+
+/* Un F24 versato esce dal conto e dalle uscite certe insieme: il margine resta lo stesso. */
+function withoutPaidF24(frame: FinanceFrame, tags: TagId[], paidF24: Record<string, string>): FinanceFrame {
+  const paid = F24_REGISTER.filter((f) => !f.paidOn && paidF24[f.id] && (tags.length === 0 || tags.includes(f.tag)));
+  if (paid.length === 0) return frame;
+  const out = paid.reduce((s, f) => s + f.amount, 0);
+  const ids = new Set(paid.map((f) => f.id));
+  return {
+    ...frame,
+    saldo: frame.saldo - out,
+    usciteCerte: frame.usciteCerte - out,
+    componentiUscite: frame.componentiUscite.filter((c) => !c.f24 || !ids.has(c.f24)),
+  };
+}
+
+function combinedFrame(tags: TagId[]): FinanceFrame {
   const active = PERIMETER_TAGS.filter((t) => tags.includes(t.id));
   if (active.length === 0 || active.length === PERIMETER_TAGS.length) {
     return FINANCE_BY_ENTITY.TUTTI;

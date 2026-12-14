@@ -4,7 +4,7 @@ import { ArrowRight, Banknote, Landmark, Receipt, Repeat, Scale, Undo2 } from "l
 import { DEADLINES, financeFrameForTags } from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
 import { F24_DUE, NOTA_PERIOD, POLICIES, RENTS, fixedCostsMonthly, openF24, reimbursementsPending } from "@/lib/jarvis/sections/soldi";
-import { useF24Store } from "@/lib/jarvis/sections/fisco-store";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import { daysUntil, relDays, shortDay } from "@/lib/jarvis/sections/scenario";
 import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps } from "./ui";
 
@@ -14,23 +14,26 @@ import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps 
 */
 
 export function Soldi({ tags, onNavigate }: SectionProps) {
-  const fin = financeFrameForTags(tags);
-  const paidF24 = useF24Store((s) => s.paid);
+  const paidF24 = useSectionActions((s) => s.paidF24);
+  const notaStep = useSectionActions((s) => s.notaStep);
+  const paidClaims = useSectionActions((s) => s.paidClaims);
+  const renewed = useSectionActions((s) => s.renewedPolicies);
+  const fin = financeFrameForTags(tags, paidF24);
   const f24 = openF24(tags, paidF24);
   const fixed = fixedCostsMonthly(tags);
-  const reimb = reimbursementsPending(tags);
+  const reimb = reimbursementsPending(tags, notaStep, paidClaims);
   const dl = (id: string) => DEADLINES.find((d) => d.id === id);
   const nota = dl("DL-1");
   const f24Deadline = dl("DL-2");
   const rent = dl("DL-5");
   const notaMonth = NOTA_PERIOD.split(" ")[0];
   /* La polizza in scadenza più vicina e gli affitti del mese, dai dati di Costi fissi. */
-  const policy = [...POLICIES].sort((a, b) => daysUntil(a.expires) - daysUntil(b.expires)).find((p) => daysUntil(p.expires) >= 0);
+  const policy = POLICIES.filter((p) => !renewed.has(p.id)).sort((a, b) => daysUntil(a.expires) - daysUntil(b.expires)).find((p) => daysUntil(p.expires) >= 0);
   const rentTotal = RENTS.reduce((s, r) => s + r.amount, 0);
 
   /* Da fare, in ordine di urgenza. Ogni voce porta alla schermata dove si agisce. */
   const todo = [
-    nota && { id: "nota", title: `Approva la nota spese di ${notaMonth}`, amount: nota.amount, days: nota.daysLeft, tag: "GENIO" as const, target: "rimborsi", critical: true },
+    notaStep === 0 && nota ? { id: "nota", title: `Approva la nota spese di ${notaMonth}`, amount: nota.amount, days: nota.daysLeft, tag: "GENIO" as const, target: "rimborsi", critical: true } : undefined,
     policy && { id: "polizza", title: `Rinnova la polizza ${policy.name}`, amount: policy.premium, days: daysUntil(policy.expires), tag: policy.tag, target: "costi-fissi", critical: false },
     rent && { id: "affitti", title: "Controlla che il conto privato copra gli affitti", amount: rentTotal, days: rent.daysLeft, tag: "PRIVATO" as const, target: "liquidita", critical: false },
     f24Deadline && { id: "f24", title: `Programma i versamenti F24 del ${shortDay(F24_DUE)}`, amount: f24.total, days: f24Deadline.daysLeft, tag: tags.includes("GENIO") ? ("GENIO" as const) : ("PIVA" as const), target: "fisco", critical: false },
