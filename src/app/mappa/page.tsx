@@ -77,20 +77,6 @@ function JarvisMap() {
     [api],
   );
 
-  const openPair = useCallback(
-    (ids: string[]) => {
-      ids.forEach((id) => {
-        const parent = NAV_PARENT_OF[id];
-        if (parent) {
-          setActiveNav(parent);
-          api.open(id);
-        }
-      });
-      requestAnimationFrame(() => api.tile());
-    },
-    [api],
-  );
-
   /* Deep-link da Chat Principale o link esterni: /mappa?open=archivio-video&video=<id>&t=<sec>.
      Letto una volta sola, fuori dal corpo dell'effetto. */
   const deepLinked = useRef(false);
@@ -200,8 +186,6 @@ function JarvisMap() {
               active={activeNav}
               openIds={openIds}
               onNavigate={navigate}
-              onOpenPalette={() => setPaletteOpen(true)}
-              onQuickPair={openPair}
               today={today}
               front={wheelFront}
             />

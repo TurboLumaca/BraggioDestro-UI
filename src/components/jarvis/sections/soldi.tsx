@@ -10,8 +10,8 @@ import {
 import { fmtEUR } from "@/lib/jarvis/format";
 import { liveApi } from "@/lib/jarvis/gateways/live-api";
 import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
-import { openF24 } from "@/lib/jarvis/sections/soldi";
-import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
+import { F24_DUE, NOTA_PERIOD, POLICIES, RENTS, openF24 } from "@/lib/jarvis/sections/soldi";
+import { daysUntil, relDays, shortDay } from "@/lib/jarvis/sections/scenario";
 import { cn } from "@/lib/utils";
 import { Page, Panel, Status, TagChip, type SectionProps } from "./ui";
 
@@ -72,30 +72,36 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
   const nota = dl("DL-1");
   const f24Deadline = dl("DL-2");
   const rent = dl("DL-5");
+  const notaMonth = NOTA_PERIOD.split(" ")[0];
+  /* La polizza in scadenza più vicina e gli affitti del mese, dai dati di Costi fissi. */
+  const policy = POLICIES.filter((p) => !renewedPolicies.has(p.id))
+    .sort((a, b) => daysUntil(a.expires) - daysUntil(b.expires))
+    .find((p) => daysUntil(p.expires) >= 0);
+  const rentTotal = RENTS.reduce((sum, r) => sum + r.amount, 0);
 
   const todo = [
     nota && notaStep < 2 && {
       id: "nota",
-      title: notaStep === 0 ? "Approva la nota spese di novembre" : "Liquida la nota spese di novembre",
+      title: notaStep === 0 ? `Approva la nota spese di ${notaMonth}` : `Liquida la nota spese di ${notaMonth}`,
       amount: nota.amount,
       days: nota.daysLeft,
       tag: "GENIO" as const,
       target: "rimborsi",
       critical: notaStep === 0,
     },
-    !renewedPolicies.has("pol-moto-1") && {
-      id: "moto",
-      title: "Rinnova la polizza Moto 1",
-      amount: 180,
-      days: daysUntil("14/12/2026"),
-      tag: "PRIVATO" as const,
+    policy && {
+      id: "polizza",
+      title: `Rinnova la polizza ${policy.name}`,
+      amount: policy.premium,
+      days: daysUntil(policy.expires),
+      tag: policy.tag,
       target: "costi-fissi",
       critical: false,
     },
     rent && {
       id: "affitti",
       title: "Controlla che il conto privato copra gli affitti",
-      amount: 1_850,
+      amount: rentTotal,
       days: rent.daysLeft,
       tag: "PRIVATO" as const,
       target: "liquidita",
@@ -103,7 +109,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
     },
     f24Deadline && {
       id: "f24",
-      title: "Programma i versamenti F24 del 16/12",
+      title: `Programma i versamenti F24 del ${shortDay(F24_DUE)}`,
       amount: f24.total,
       days: f24Deadline.daysLeft,
       tag: tags.includes("GENIO") ? ("GENIO" as const) : ("PIVA" as const),
@@ -255,7 +261,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
 
         <Panel
           title="Focus F24 in scadenza"
-          aside={<span>{f24.items.length > 0 ? "16/12/2026" : "Nessuna delega"}</span>}
+          aside={<span>{f24.items.length > 0 ? `scadenza ${shortDay(F24_DUE)}` : "Nessuna delega"}</span>}
         >
           <div className="neu-raised flex flex-col gap-3 rounded-2xl border border-[var(--jv-border)] bg-[var(--jv-surface)] p-4">
             <div className="flex items-baseline justify-between gap-2">

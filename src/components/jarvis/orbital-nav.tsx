@@ -18,7 +18,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { OrbitTravelers, useDrawOnSectors } from "./anime-primitives";
-import { CoreSummary } from "./core-summary";
 import { SUB_ICONS } from "./nav-icons";
 import { NAV_TREE, NAV_PARENT_OF } from "@/lib/jarvis/data";
 import { fmtDate, fmtWeekday, greeting } from "@/lib/jarvis/format";
@@ -384,8 +383,6 @@ export interface OrbitalNavProps {
   /* Sottocategorie con una finestra aperta: restano evidenziate sull'anello. */
   openIds?: readonly string[];
   onNavigate: (id: string) => void;
-  onOpenPalette?: () => void;
-  onQuickPair?: (ids: string[]) => void;
   today: Date | null;
   /* Ruota portata davanti alle finestre (Option/Alt tenuto premuto): la scena torna a piena opacità. */
   front?: boolean;
@@ -395,8 +392,6 @@ function OrbitalNavBase({
   active,
   openIds = NO_OPEN_IDS,
   onNavigate,
-  onOpenPalette,
-  onQuickPair,
   today,
   front = false,
 }: OrbitalNavProps) {
@@ -646,9 +641,7 @@ function OrbitalNavBase({
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.26, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               >
-                {!dimmed && !focusedMain ? (
-                  <CoreSummary onNavigate={onNavigate} onOpenPalette={onOpenPalette} onQuickPair={onQuickPair} />
-                ) : (
+                {!dimmed ? null : (
                   <span
                     className={cn(
                       "jv-label rounded-full border px-3 py-1 backdrop-blur-sm transition-colors duration-300",
