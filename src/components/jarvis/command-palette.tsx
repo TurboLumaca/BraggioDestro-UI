@@ -12,7 +12,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { COMMANDS, type CommandEntry } from "@/lib/jarvis/data";
+import { COMMANDS, NAV_TREE, type CommandEntry } from "@/lib/jarvis/data";
 import {
   searchBackendTranscripts,
   setPendingVideoTarget,
@@ -22,8 +22,8 @@ import { useToast } from "@/hooks/use-toast";
 
 /*
   Ricerca globale (Ctrl+K / Cmd+K):
-  - Navigazione immediata verso tutte le 12 sezioni/sotto-sezioni di /mappa.
-  - Ricerca live FTS5 su tutte le 83 serate dell'Archivio Video (con salto diretto al minuto esatto).
+  - Navigazione verso le aree e le sottosezioni della mappa (dall'albero NAV_TREE).
+  - Ricerca nelle trascrizioni dell'archivio video, con salto al minuto esatto.
   - Azioni rapide, contatti e fatture.
 */
 
@@ -34,20 +34,12 @@ const GROUPS: Array<{ name: string; icon: LucideIcon }> = [
   { name: "Fatture SDI", icon: Receipt },
 ];
 
-const ALL_SECTIONS: Array<{ id: string; label: string; hint: string; keywords: string }> = [
-  { id: "soldi", label: "Vai a Soldi", hint: "Panoramica cassa, uscite e F24", keywords: "finanza cassa soldi" },
-  { id: "liquidita", label: "Vai a Liquidità", hint: "Saldi conti e margine libero reale", keywords: "liquidita conti saldo margine sdi" },
-  { id: "fisco", label: "Vai a Fisco e F24", hint: "Scadenze F24 e ritenute d'acconto", keywords: "fisco f24 tasse imposte ritenute" },
-  { id: "costi-fissi", label: "Vai a Costi fissi", hint: "Affitti, polizze, abbonamenti e utenze", keywords: "costi fissi affitti polizze utenze" },
-  { id: "rimborsi", label: "Vai a Rimborsi", hint: "Nota spese mensile e rimborsi collaboratori", keywords: "rimborsi nota spese trasferte" },
-  { id: "ufficio", label: "Vai a Ufficio e collaboratori", hint: "Postazioni, aule e contatti segreteria", keywords: "ufficio collaboratori sale postazioni tutor" },
-  { id: "riunioni", label: "Vai a Riunioni", hint: "Agenda di oggi, note e archivio video", keywords: "riunioni agenda calendario" },
-  { id: "riunioni-future", label: "Vai a Riunioni future", hint: "Prossimi incontri e conflitti orario", keywords: "riunioni future calendario appuntamenti" },
-  { id: "riunioni-note", label: "Vai a Note riunioni", hint: "Decisioni, azioni e compiti estratti", keywords: "note riunioni azioni compiti verbali" },
-  { id: "archivio-video", label: "Vai a Archivio video", hint: "83 serate con trascrizioni FTS5, AI QA e Dispense PDF", keywords: "video serate academy trascrizioni pdf dispensa" },
-  { id: "progetti", label: "Vai a Progetti", hint: "Lavori in corso e avanzamento", keywords: "progetti milestone avanzamento" },
-  { id: "monitor-braggio", label: "Vai a Monitor Braggio", hint: "Stato servizi, disco, AI e database", keywords: "monitor stato sistema disco database ai" },
-];
+/* Navigazione ricavata dall'albero della mappa: le aree e le sottosezioni
+   disponibili (le voci "Coming soon" restano fuori). */
+const NAV_ENTRIES = NAV_TREE.flatMap((s) => [
+  { id: s.id, label: `Vai a ${s.label}`, hint: s.subs.map((x) => x.label).join(", ").toLowerCase() },
+  ...s.subs.filter((x) => !x.comingSoon).map((x) => ({ id: x.id, label: `Apri ${x.label}`, hint: s.label })),
+]);
 
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function matchEntries(value: string, search: string, keywords?: string[]) {
@@ -71,30 +63,27 @@ export function CommandPalette({
 }) {
   const { toast } = useToast();
   const [search, setSearch] = useState("");
-  const [ftsHits, setFtsHits] = useState<BackendVideoSearchHit[]>([]);
-  const [searchingFts, setSearchingFts] = useState(false);
+  /* Risultati legati alla ricerca che li ha prodotti: se il testo cambia,
+     i vecchi spariscono senza azzerare lo stato dentro l'effetto. */
+  const [fts, setFts] = useState<{ q: string; hits: BackendVideoSearchHit[] }>({ q: "", hits: [] });
+  const query = search.trim();
+  const ftsActive = open && query.length >= 2;
+  const ftsHits = ftsActive && fts.q === query ? fts.hits : [];
+  const searchingFts = ftsActive && fts.q !== query;
 
   useEffect(() => {
-    const q = search.trim();
-    if (!open || q.length < 2) {
-      setFtsHits([]);
-      setSearchingFts(false);
-      return;
-    }
+    if (!ftsActive) return;
     let cancelled = false;
-    setSearchingFts(true);
     const timer = setTimeout(() => {
-      void searchBackendTranscripts(q).then((hits) => {
-        if (cancelled) return;
-        setFtsHits(hits.slice(0, 6));
-        setSearchingFts(false);
+      void searchBackendTranscripts(query).then((hits) => {
+        if (!cancelled) setFts({ q: query, hits: hits.slice(0, 6) });
       });
     }, 250);
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [open, search]);
+  }, [ftsActive, query]);
 
   const run = (entry: CommandEntry) => {
     onOpenChange(false);
@@ -117,22 +106,22 @@ export function CommandPalette({
       }}
       filter={matchEntries}
       title="Ricerca globale Braggio Destro"
-      description="Cerca tra sezioni, trascrizioni delle 83 serate, contatti e fatture"
+      description="Cerca tra sezioni, trascrizioni dei video, contatti e fatture"
       className="top-[12%] max-w-[660px] translate-y-0 border-[var(--jv-border)] bg-[var(--popover)] shadow-[0_30px_80px_-30px_rgba(11,59,140,0.45)]"
     >
       <CommandInput
         value={search}
         onValueChange={setSearch}
-        placeholder="Cerca sezioni, parole nelle 83 serate (FTS5), contatti, fatture…"
+        placeholder="Cerca sezioni, parole dette nei video, contatti, fatture…"
       />
       <CommandList className="max-h-[440px]">
         <CommandEmpty>
-          {searchingFts ? "Ricerca nelle 83 serate in corso…" : "Nessun risultato. Prova con una parola chiave o una sezione."}
+          {searchingFts ? "Ricerca nelle trascrizioni in corso…" : "Nessun risultato. Prova con una parola chiave o una sezione."}
         </CommandEmpty>
 
         {ftsHits.length > 0 && (
           <>
-            <CommandGroup heading="Trascrizioni 83 serate (FTS5 live)">
+            <CommandGroup heading="Trascrizioni dei video">
               {ftsHits.map((hit, idx) => (
                 <CommandItem
                   key={`${hit.video_id}-${hit.start_sec}-${idx}`}
@@ -160,12 +149,12 @@ export function CommandPalette({
           </>
         )}
 
-        <CommandGroup heading="Navigazione rapida (12 sezioni)">
-          {ALL_SECTIONS.map((sec) => (
+        <CommandGroup heading="Navigazione">
+          {NAV_ENTRIES.map((sec) => (
             <CommandItem
               key={sec.id}
               value={`Navigazione ${sec.label}`}
-              keywords={[sec.hint, ...sec.keywords.split(" ")]}
+              keywords={[sec.hint]}
               onSelect={() => {
                 onOpenChange(false);
                 onNavigate?.(sec.id);
@@ -211,7 +200,7 @@ export function CommandPalette({
       </CommandList>
       <div className="flex items-center gap-4 border-t border-[var(--jv-border)] px-4 py-2 text-[11.5px] text-[var(--jv-text-faint)]">
         <span className="inline-flex items-center gap-1">
-          <Search className="h-3 w-3" aria-hidden /> FTS5 attivo su tutte le 83 serate
+          <Search className="h-3 w-3" aria-hidden /> Cerca anche dentro le trascrizioni dei video
         </span>
         <span className="ml-auto">↑↓ sposta · ↵ apri · Esc chiudi</span>
       </div>

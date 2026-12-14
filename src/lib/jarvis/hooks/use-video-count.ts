@@ -1,31 +1,30 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   getVideoArchiveCount,
   loadBackendArchiveVideos,
   subscribeVideoArchiveCount,
 } from "@/lib/jarvis/controllers/video-controller";
 
+const noSubscribe = () => () => {};
+
 /**
  * Restituisce il badge aggiornato per "archivio-video" (es. "98") sincronizzato
  * col backend senza creare hydration mismatch né chiamate API duplicate.
  */
 export function useLiveNavBadge(id: string, fallbackBadge?: string): string | undefined {
-  const [liveCount, setLiveCount] = useState<number | null>(null);
+  const isArchive = id === "archivio-video";
+  const liveCount = useSyncExternalStore(
+    isArchive ? subscribeVideoArchiveCount : noSubscribe,
+    getVideoArchiveCount,
+    () => null,
+  );
 
   useEffect(() => {
-    if (id !== "archivio-video") return;
-    setLiveCount(getVideoArchiveCount());
-    const unsub = subscribeVideoArchiveCount(() => {
-      setLiveCount(getVideoArchiveCount());
-    });
-    void loadBackendArchiveVideos();
-    return unsub;
-  }, [id]);
+    if (isArchive) void loadBackendArchiveVideos();
+  }, [isArchive]);
 
-  if (id === "archivio-video" && liveCount !== null) {
-    return String(liveCount);
-  }
+  if (isArchive && liveCount !== null) return String(liveCount);
   return fallbackBadge;
 }

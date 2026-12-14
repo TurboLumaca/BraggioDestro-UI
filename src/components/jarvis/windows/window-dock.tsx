@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Check, Columns2, Compass, LayoutGrid, Trash2 } from "lucide-react";
+import { Check, Columns2, LayoutGrid, Minimize2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -50,7 +50,7 @@ export function Dock({
     >
       <button
         type="button"
-        title="Mostra la mappa (minimizza le finestre aperte)"
+        title="Riduce a icona tutte le finestre e lascia vedere la ruota. Per riaprirne una, cliccala qui sotto."
         aria-pressed={allMinimized}
         onClick={() => api.minimizeAll()}
         className={cn(
@@ -60,8 +60,8 @@ export function Dock({
             : "text-[var(--jv-ink)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)]",
         )}
       >
-        <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="truncate">Mostra Mappa</span>
+        <Minimize2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="truncate">Riduci tutte</span>
       </button>
 
       <span className="my-0.5 h-px w-full shrink-0 bg-[var(--jv-border)]" aria-hidden />
@@ -105,13 +105,13 @@ export function Dock({
 
       <button
         type="button"
-        title="Affianca le finestre visibili senza sovrapposizioni"
+        title={visibleCount < 2 ? "Servono almeno due finestre aperte" : "Dispone le finestre aperte una accanto all'altra, senza sovrapporle"}
         disabled={visibleCount < 2}
         onClick={() => api.tile()}
         className="flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
       >
         <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="truncate">Affianca</span>
+        <span className="truncate">Metti affiancate</span>
       </button>
 
       <Popover open={open} onOpenChange={setOpen}>

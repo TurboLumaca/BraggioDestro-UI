@@ -135,10 +135,10 @@ interface NavSector {
 
 /* Sezioni principali: distribuite sui 4 quadranti dell'ellisse esterna */
 const MAIN_SECTORS: NavSector[] = [
-  { id: "riunioni", label: "Riunioni", icon: Video, mid: 0, start: -44, end: 44, desc: "Riunioni future, note e archivio video", badge: "2 oggi", badgeTone: "neutro" },
-  { id: "soldi", label: "Soldi", icon: Wallet, mid: 90, start: 46, end: 134, desc: "Liquidità, fisco, costi fissi e rimborsi", badge: "F24 16/12", badgeTone: "attenzione" },
-  { id: "ufficio", label: "Ufficio e collaboratori", icon: Users, mid: 180, start: 136, end: 224, desc: "Collaboratori, postazioni, contatti e agenda", badge: "3 sale", badgeTone: "neutro" },
-  { id: "progetti", label: "Progetti", icon: FolderKanban, mid: 270, start: 226, end: 314, desc: "Progetti attivi dello studio", badge: "85%", badgeTone: "neutro" },
+  { id: "riunioni", label: "Riunioni", icon: Video, mid: 0, start: -44, end: 44, desc: "Riunioni future, note e archivio video" },
+  { id: "soldi", label: "Soldi", icon: Wallet, mid: 90, start: 46, end: 134, desc: "Liquidità, fisco, costi fissi e rimborsi" },
+  { id: "ufficio", label: "Ufficio e collaboratori", icon: Users, mid: 180, start: 136, end: 224, desc: "Collaboratori, postazioni, contatti e agenda" },
+  { id: "progetti", label: "Progetti", icon: FolderKanban, mid: 270, start: 226, end: 314, desc: "Progetti attivi dello studio" },
 ];
 
 /* Sottocategorie di una sezione: settori equispaziati sull'anello interno.

@@ -91,19 +91,25 @@ function JarvisMap() {
     [api],
   );
 
-  /* Deep-link da Chat Principale o link esterni: /mappa?open=archivio-video&video=<id>&t=<sec> */
+  /* Deep-link da Chat Principale o link esterni: /mappa?open=archivio-video&video=<id>&t=<sec>.
+     Letto una volta sola, fuori dal corpo dell'effetto. */
+  const deepLinked = useRef(false);
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (deepLinked.current) return;
     const params = new URLSearchParams(window.location.search);
     const openParam = params.get("open");
     const videoParam = params.get("video");
     const tParam = Number.parseInt(params.get("t") ?? "0", 10);
-    if (videoParam) {
-      setPendingVideoTarget({ videoId: videoParam, startSec: Number.isFinite(tParam) && tParam > 0 ? tParam : 0 });
-      openWindow("archivio-video");
-    } else if (openParam && NAV_PARENT_OF[openParam]) {
-      openWindow(openParam);
-    }
+    const raf = requestAnimationFrame(() => {
+      deepLinked.current = true;
+      if (videoParam) {
+        setPendingVideoTarget({ videoId: videoParam, startSec: Number.isFinite(tParam) && tParam > 0 ? tParam : 0 });
+        openWindow("archivio-video");
+      } else if (openParam && NAV_PARENT_OF[openParam]) {
+        openWindow(openParam);
+      }
+    });
+    return () => cancelAnimationFrame(raf);
   }, [openWindow]);
   /* Scorciatoie globali: Ctrl+K palette · Esc chiude la finestra in primo
      piano, senza finestre riporta al nucleo */

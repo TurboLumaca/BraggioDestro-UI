@@ -10,13 +10,12 @@ import type { ArchiveVideo } from "../video-archive-data.ts";
 function makeVideo(overrides: Partial<ArchiveVideo> & { id: string; title: string; date: string }): ArchiveVideo {
   return {
     duration: 3600,
-    date: overrides.date,
     source: "Colab",
-    tag: "GENIO",
+    tags: ["GENIO"],
     stage: "pronto",
     progress: 100,
     speakers: ["luca"],
-    summary: "",
+    comments: [],
     chapters: [],
     transcript: [],
     ...overrides,
