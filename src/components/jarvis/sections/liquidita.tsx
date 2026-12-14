@@ -11,7 +11,7 @@ import {
   type SdiInvoice,
 } from "@/lib/jarvis/data";
 import { fmtEUR, fmtEURCompact, fmtEURSigned } from "@/lib/jarvis/format";
-import { daysUntil, parseIt, relDays } from "@/lib/jarvis/sections/scenario";
+import { daysUntil, parseIt, plusDays, relDays } from "@/lib/jarvis/sections/scenario";
 import { AnimatedNumber } from "@/components/jarvis/motion-primitives";
 import {
   Action,
@@ -38,12 +38,8 @@ import {
 
 const ENTITY_TAG = (id: string) => PERIMETER_TAGS.find((t) => ENTITY_OF_TAG[t.id] === id)?.id ?? "GENIO";
 
-/** Scadenza di pagamento attesa per le fatture emesse (30 giorni). */
-const EXPECTED_PAYMENT: Record<string, string> = {
-  "FT-2026-119": "31/12/2026",
-  "FT-2026-118": "28/12/2026",
-  "FT-2026-114": "21/12/2026",
-};
+/** Pagamento atteso per le fatture emesse: 30 giorni dall'emissione. */
+const expectedPayment = (issued: string) => plusDays(issued, 30);
 const INVOICE_TAG: Record<string, "GENIO" | "LBC"> = {
   "FT-2026-119": "GENIO",
   "FT-2026-118": "GENIO",
@@ -262,7 +258,7 @@ export function Liquidita({ tags }: SectionProps) {
                       <span className="jv-num">{inv.id}</span>, {inv.subject}
                     </>
                   }
-                  sub={`Emessa il ${inv.issued}, pagamento atteso il ${EXPECTED_PAYMENT[inv.id]}`}
+                  sub={`Emessa il ${inv.issued}, pagamento atteso il ${expectedPayment(inv.issued)}`}
                 />
                 <Status tone={st.tone}>{st.label}</Status>
                 <span className="jv-num ml-auto shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(inv.amount)}</span>

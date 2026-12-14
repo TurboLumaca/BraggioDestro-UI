@@ -7,12 +7,13 @@ import { VIDEO_PIPELINE } from "@/lib/jarvis/data";
 import {
   JOBS_WEEK,
   MONITOR_MILESTONES,
+  MONITOR_REVIEW,
   MONITOR_SERVICES,
   NAS_TREND,
   PROJECTS,
   type Milestone,
 } from "@/lib/jarvis/sections/progetti";
-import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
+import { daysUntil, relDays, shortDay } from "@/lib/jarvis/sections/scenario";
 import { cn } from "@/lib/utils";
 import { Bar, Kpi, KpiGrid, Page, Panel, Row, RowText, Status, type SectionProps } from "./ui";
 
@@ -98,7 +99,7 @@ export function MonitorBraggio(_props: SectionProps) {
             </p>
           </Panel>
 
-          <Panel title="Video elaborati al giorno" aside={<span>dal 27/11 al 03/12</span>}>
+          <Panel title="Video elaborati al giorno" aside={<span>dal {shortDay(JOBS_WEEK[0].date)} al {shortDay(JOBS_WEEK[JOBS_WEEK.length - 1].date)}</span>}>
             <BarSparkline
               data={JOBS_WEEK}
               dataKey="n"
@@ -117,7 +118,7 @@ export function MonitorBraggio(_props: SectionProps) {
           </Panel>
 
           <p className="jv-label max-w-[62ch] leading-relaxed">
-            Anteprima: i dati vengono dalle API già pronte. La pagina di stato dentro JARVIS arriva con l&apos;interfaccia del 19/12.
+            Anteprima: i dati vengono dalle API già pronte. La pagina di stato dentro JARVIS arriva con l&apos;interfaccia del {shortDay(MONITOR_MILESTONES.find((m) => m.id === "MS-4")!.date)}.
           </p>
         </TabsContent>
 
@@ -128,7 +129,7 @@ export function MonitorBraggio(_props: SectionProps) {
               <span className="jv-num w-10 shrink-0 text-right text-[15px] font-semibold text-[var(--jv-ink)]">{project.progress}%</span>
             </div>
             <p className="mt-2 max-w-[62ch] text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">
-              Le API sono pronte. Il design della dashboard è in corso, la revisione è il 09/12 alle 11:00. L&apos;interfaccia parte dopo l&apos;approvazione.
+              Le API sono pronte. Il design della dashboard è in corso, la revisione è il {shortDay(MONITOR_REVIEW)} alle 11:00. L&apos;interfaccia parte dopo l&apos;approvazione.
             </p>
           </Panel>
 

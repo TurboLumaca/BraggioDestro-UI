@@ -1,11 +1,15 @@
 import type { TagId } from "@/lib/jarvis/data";
+import { at, atWorkday, dayLabel } from "./scenario";
 
 /*
   Ufficio e collaboratori · dati fittizi coerenti con data.ts
   (9 tutor attivi su 11, postazioni P1-P4 e aule A1-A3, 78% di occupazione).
-  I compensi di novembre sono la base delle ritenute del F24 del 16/12:
-  15.750,00 € × 20% = 3.150,00 €, come in DL-3.
+  I compensi del mese scorso sono la base delle ritenute del prossimo F24
+  (il 16): 15.750,00 € × 20% = 3.150,00 €, come in DL-3.
 */
+
+/** Rientro dei tutor in pausa. */
+export const PAUSE_UNTIL = at("12/01/2027");
 
 export interface Tutor {
   id: string;
@@ -14,7 +18,7 @@ export interface Tutor {
   status: "attivo" | "pausa";
   /** Eventi del mese (lezioni e appuntamenti). */
   events: number;
-  /** Compenso lordo di novembre, base della ritenuta (solo tutor attivi). */
+  /** Compenso lordo del mese scorso, base della ritenuta (solo tutor attivi). */
   compenso: number;
   next: string;
   note?: string;
@@ -24,14 +28,14 @@ export const TUTORS: Tutor[] = [
   { id: "T-1", name: "Maria Ricci", subject: "Fisica applicata", status: "attivo", events: 32, compenso: 3_600, next: "Oggi 09:30, Zoom A" },
   { id: "T-2", name: "Luca Bianchi", subject: "Matematica, analisi", status: "attivo", events: 18, compenso: 2_700, next: "Oggi 16:15, Zoom B (da spostare)" },
   { id: "T-3", name: "Piero Conti", subject: "Metodo di studio", status: "attivo", events: 8, compenso: 2_250, next: "Oggi 11:00, Postazione 3" },
-  { id: "T-4", name: "Giulia Marchetti", subject: "Italiano e latino", status: "attivo", events: 14, compenso: 1_950, next: "Domani 15:00, Aula 2" },
-  { id: "T-5", name: "Davide Colombo", subject: "Chimica", status: "attivo", events: 11, compenso: 1_500, next: "Domani 17:00, Zoom A" },
-  { id: "T-6", name: "Sara Fontana", subject: "Inglese", status: "attivo", events: 9, compenso: 1_350, next: "Lunedì 10:30, Zoom B" },
-  { id: "T-7", name: "Paolo Greco", subject: "Informatica", status: "attivo", events: 7, compenso: 1_050, next: "Lunedì 16:00, Postazione 2" },
-  { id: "T-8", name: "Chiara Villa", subject: "Biologia", status: "attivo", events: 5, compenso: 750, next: "Martedì 14:30, Aula 3" },
-  { id: "T-9", name: "Anna Rinaldi", subject: "Metodo di studio, medie", status: "attivo", events: 4, compenso: 600, next: "Martedì 16:30, Postazione 4" },
-  { id: "T-10", name: "Marco Esposito", subject: "Storia e filosofia", status: "pausa", events: 0, compenso: 0, next: "Rientra il 12/01/2027", note: "In pausa" },
-  { id: "T-11", name: "Elisa Monti", subject: "Inglese, certificazioni", status: "pausa", events: 0, compenso: 0, next: "Rientra il 12/01/2027", note: "In pausa" },
+  { id: "T-4", name: "Giulia Marchetti", subject: "Italiano e latino", status: "attivo", events: 14, compenso: 1_950, next: `${dayLabel(atWorkday("04/12/2026"))} 15:00, Aula 2` },
+  { id: "T-5", name: "Davide Colombo", subject: "Chimica", status: "attivo", events: 11, compenso: 1_500, next: `${dayLabel(atWorkday("04/12/2026"))} 17:00, Zoom A` },
+  { id: "T-6", name: "Sara Fontana", subject: "Inglese", status: "attivo", events: 9, compenso: 1_350, next: `${dayLabel(atWorkday("07/12/2026"))} 10:30, Zoom B` },
+  { id: "T-7", name: "Paolo Greco", subject: "Informatica", status: "attivo", events: 7, compenso: 1_050, next: `${dayLabel(atWorkday("07/12/2026"))} 16:00, Postazione 2` },
+  { id: "T-8", name: "Chiara Villa", subject: "Biologia", status: "attivo", events: 5, compenso: 750, next: `${dayLabel(atWorkday("08/12/2026"))} 14:30, Aula 3` },
+  { id: "T-9", name: "Anna Rinaldi", subject: "Metodo di studio, medie", status: "attivo", events: 4, compenso: 600, next: `${dayLabel(atWorkday("08/12/2026"))} 16:30, Postazione 4` },
+  { id: "T-10", name: "Marco Esposito", subject: "Storia e filosofia", status: "pausa", events: 0, compenso: 0, next: `Rientra il ${PAUSE_UNTIL}`, note: "In pausa" },
+  { id: "T-11", name: "Elisa Monti", subject: "Inglese, certificazioni", status: "pausa", events: 0, compenso: 0, next: `Rientra il ${PAUSE_UNTIL}`, note: "In pausa" },
 ];
 
 export interface StaffMember {
@@ -104,9 +108,9 @@ export interface OfficeContact {
 }
 
 export const OFFICE_CONTACTS: OfficeContact[] = [
-  { id: "K-1", name: "Elena Ferrari", kind: "Cliente", note: "Contratto LBC 2026, consultazioni a Milano", last: "4 eventi nel mese", tag: "LBC" },
-  { id: "K-2", name: "Studio Russo", kind: "Cliente", note: "FT-2026-119, 860,00 €, in invio allo SDI", last: "Ultimo contatto 01/12/2026", tag: "GENIO", invoice: "FT-2026-119" },
-  { id: "K-3", name: "Cliente Meridiana", kind: "Cliente", note: "FT-2026-118, 2.400,00 €, accettata", last: "Ultimo contatto 28/11/2026", tag: "GENIO", invoice: "FT-2026-118" },
-  { id: "K-4", name: "Famiglia Galli", kind: "Famiglia", note: "Corso di fisica, in attesa di conferma iscrizione", last: "Richiamare entro venerdì", tag: "GENIO" },
-  { id: "K-5", name: "Famiglia Sartori", kind: "Famiglia", note: "Metodo di studio, ciclo base con Piero Conti", last: "Ultima lezione 01/12/2026", tag: "GENIO" },
+  { id: "K-1", name: "Elena Ferrari", kind: "Cliente", note: "Contratto LBC annuale, consultazioni a Milano", last: "4 eventi nel mese", tag: "LBC" },
+  { id: "K-2", name: "Studio Russo", kind: "Cliente", note: "FT-2026-119, 860,00 €, in invio allo SDI", last: `Ultimo contatto ${at("01/12/2026")}`, tag: "GENIO", invoice: "FT-2026-119" },
+  { id: "K-3", name: "Cliente Meridiana", kind: "Cliente", note: "FT-2026-118, 2.400,00 €, accettata", last: `Ultimo contatto ${at("28/11/2026")}`, tag: "GENIO", invoice: "FT-2026-118" },
+  { id: "K-4", name: "Famiglia Galli", kind: "Famiglia", note: "Corso di fisica, in attesa di conferma iscrizione", last: `Richiamare entro ${dayLabel(atWorkday("05/12/2026")).toLowerCase()}`, tag: "GENIO" },
+  { id: "K-5", name: "Famiglia Sartori", kind: "Famiglia", note: "Metodo di studio, ciclo base con Piero Conti", last: `Ultima lezione ${at("01/12/2026")}`, tag: "GENIO" },
 ];

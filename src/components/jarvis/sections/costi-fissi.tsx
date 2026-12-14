@@ -121,7 +121,7 @@ export function CostiFissi({ tags }: SectionProps) {
         {adminOn && (
           <Row className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <RowText
-              title="Compenso amministratore, dicembre"
+              title={`Compenso amministratore, ${ADMIN_FEE.month}`}
               sub={`Genio verso P.IVA, maturato, da saldare entro il ${ADMIN_FEE.due}`}
             />
             <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(ADMIN_FEE.amount)}</span>
@@ -131,7 +131,7 @@ export function CostiFissi({ tags }: SectionProps) {
                 aria-label="Annulla il saldo del compenso amministratore"
                 onClick={() => {
                   setAdminPaid(false);
-                  notify("Saldo annullato", "Il compenso torna da saldare entro il 31/12/2026.");
+                  notify("Saldo annullato", `Il compenso torna da saldare entro il ${ADMIN_FEE.due}.`);
                 }}
               >
                 Annulla saldo

@@ -3,9 +3,9 @@
 import { ArrowRight, Banknote, Landmark, Receipt, Repeat, Scale, Undo2 } from "lucide-react";
 import { DEADLINES, financeFrameForTags } from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
-import { fixedCostsMonthly, openF24, reimbursementsPending } from "@/lib/jarvis/sections/soldi";
+import { F24_DUE, NOTA_PERIOD, POLICIES, RENTS, fixedCostsMonthly, openF24, reimbursementsPending } from "@/lib/jarvis/sections/soldi";
 import { useF24Store } from "@/lib/jarvis/sections/fisco-store";
-import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
+import { daysUntil, relDays, shortDay } from "@/lib/jarvis/sections/scenario";
 import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps } from "./ui";
 
 /*
@@ -23,13 +23,17 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
   const nota = dl("DL-1");
   const f24Deadline = dl("DL-2");
   const rent = dl("DL-5");
+  const notaMonth = NOTA_PERIOD.split(" ")[0];
+  /* La polizza in scadenza più vicina e gli affitti del mese, dai dati di Costi fissi. */
+  const policy = [...POLICIES].sort((a, b) => daysUntil(a.expires) - daysUntil(b.expires)).find((p) => daysUntil(p.expires) >= 0);
+  const rentTotal = RENTS.reduce((s, r) => s + r.amount, 0);
 
   /* Da fare, in ordine di urgenza. Ogni voce porta alla schermata dove si agisce. */
   const todo = [
-    nota && { id: "nota", title: "Approva la nota spese di novembre", amount: nota.amount, days: nota.daysLeft, tag: "GENIO" as const, target: "rimborsi", critical: true },
-    { id: "moto", title: "Rinnova la polizza Moto 1", amount: 180, days: daysUntil("14/12/2026"), tag: "PRIVATO" as const, target: "costi-fissi", critical: false },
-    rent && { id: "affitti", title: "Controlla che il conto privato copra gli affitti", amount: 1_850, days: rent.daysLeft, tag: "PRIVATO" as const, target: "liquidita", critical: false },
-    f24Deadline && { id: "f24", title: "Programma i versamenti F24 del 16/12", amount: f24.total, days: f24Deadline.daysLeft, tag: tags.includes("GENIO") ? ("GENIO" as const) : ("PIVA" as const), target: "fisco", critical: false },
+    nota && { id: "nota", title: `Approva la nota spese di ${notaMonth}`, amount: nota.amount, days: nota.daysLeft, tag: "GENIO" as const, target: "rimborsi", critical: true },
+    policy && { id: "polizza", title: `Rinnova la polizza ${policy.name}`, amount: policy.premium, days: daysUntil(policy.expires), tag: policy.tag, target: "costi-fissi", critical: false },
+    rent && { id: "affitti", title: "Controlla che il conto privato copra gli affitti", amount: rentTotal, days: rent.daysLeft, tag: "PRIVATO" as const, target: "liquidita", critical: false },
+    f24Deadline && { id: "f24", title: `Programma i versamenti F24 del ${shortDay(F24_DUE)}`, amount: f24.total, days: f24Deadline.daysLeft, tag: tags.includes("GENIO") ? ("GENIO" as const) : ("PIVA" as const), target: "fisco", critical: false },
   ]
     .filter((x): x is NonNullable<typeof x> => Boolean(x))
     .filter((x) => (x.id === "f24" ? f24.total > 0 : tags.includes(x.tag)))
@@ -47,7 +51,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
         />
         <Kpi icon={Banknote} label="Saldo conti" value={fmtEUR(fin.saldo)} sub={`Agg. ${fin.aggiornamento}`} />
         <Kpi icon={Scale} label="Uscite certe" value={fmtEUR(fin.usciteCerte)} sub="Nei prossimi 30 giorni" />
-        <Kpi icon={Receipt} label="F24 da versare" value={fmtEUR(f24.total)} sub={`${f24.items.length} versamenti, scadenza 16/12`} tone="warn" />
+        <Kpi icon={Receipt} label="F24 da versare" value={fmtEUR(f24.total)} sub={`${f24.items.length} versamenti, scadenza ${shortDay(F24_DUE)}`} tone="warn" />
       </KpiGrid>
 
       <Panel title="Da fare adesso" aside={<span>in ordine di scadenza</span>}>
@@ -94,7 +98,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
               icon={Receipt}
               title="Fisco"
               value={fmtEUR(f24.total)}
-              sub={`${f24.items.length} F24 da pagare, il più vicino ${relDays(daysUntil("16/12/2026"))}`}
+              sub={`${f24.items.length} F24 da pagare, il più vicino ${relDays(daysUntil(F24_DUE))}`}
               onClick={() => onNavigate("fisco")}
             />
           </li>
@@ -112,7 +116,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
               icon={Undo2}
               title="Rimborsi"
               value={fmtEUR(reimb.total)}
-              sub={reimb.nota > 0 ? "Nota spese di novembre e collaboratori" : "Richieste dei collaboratori"}
+              sub={reimb.nota > 0 ? `Nota spese di ${notaMonth} e collaboratori` : "Richieste dei collaboratori"}
               badge={reimb.nota > 0 ? <Status tone="warn">Scade {relDays(nota?.daysLeft ?? 2)}</Status> : undefined}
               onClick={() => onNavigate("rimborsi")}
             />

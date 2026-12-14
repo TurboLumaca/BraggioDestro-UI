@@ -15,6 +15,7 @@ import {
   type VideoAskResponse,
   type ZoomIngestPayload,
 } from "@/lib/jarvis/gateways/video-gateway";
+import { TODAY_IT, fmtIt } from "@/lib/jarvis/sections/scenario";
 
 /*
   CONTROLLER VIDEO · Adatta i record reali di jarvis-alpha (FastAPI) al formato
@@ -32,14 +33,10 @@ export interface VideoArchiveState {
 
 const VALID_ENTITIES = new Set<string>(["LBC_HOLDING", "GENIO_SRL", "PIVA_TITOLARE", "PRIVATO"]);
 
+/** Data ISO del backend → "GG/MM/AAAA"; senza data valida, oggi. */
 function toDateIt(iso: string | null | undefined): string {
-  if (!iso) return "05/12/2026";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "05/12/2026";
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  return `${dd}/${mm}/${yyyy}`;
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(d.getTime()) ? fmtIt(d) : TODAY_IT;
 }
 
 function toStage(status: string): { stage: ArchiveVideo["stage"]; progress: number } {

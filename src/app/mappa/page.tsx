@@ -35,7 +35,8 @@ import { NAV_PARENT_OF, NAV_TREE, isComingSoon } from "@/lib/jarvis/data";
   Option premuto, un clic su un settore apre la sua finestra.
   I 4 perimetri (LBC, Genio, P.IVA, Privato) sono TAG: visione d'insieme
   di default, filtro opzionale nella barra di ogni finestra.
-  Scenario dati: mercoledì 03/12/2026, vista OWNER, dati fittizi SRS.
+  Dati fittizi SRS, vista OWNER, con le date riportate a oggi
+  (lib/jarvis/sections/scenario.ts).
 */
 
 function JarvisMap() {

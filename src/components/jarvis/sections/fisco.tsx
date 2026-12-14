@@ -6,8 +6,8 @@ import { CalendarClock, Download, FileCheck2, Percent, Receipt, Undo2 } from "lu
 import { fmtEUR } from "@/lib/jarvis/format";
 import { cn } from "@/lib/utils";
 import {
+  F24_PERIOD,
   F24_REGISTER,
-  MONTH_NAMES,
   marksForMonth,
   type CalendarMark,
   RITENUTA_RATE,
@@ -16,7 +16,7 @@ import {
   type F24Item,
 } from "@/lib/jarvis/sections/soldi";
 import { useF24Store } from "@/lib/jarvis/sections/fisco-store";
-import { SCENARIO_TODAY, daysUntil, parseIt, relDays } from "@/lib/jarvis/sections/scenario";
+import { MONTH_NAMES, TODAY, TODAY_IT, daysUntil, parseIt, relDays, shortDay } from "@/lib/jarvis/sections/scenario";
 import {
   Action,
   FilteredList,
@@ -46,13 +46,15 @@ const STATE_META = {
   pagato: { label: "Pagato", tone: "done" },
 } as const;
 
-/* Mesi sfogliabili: da settembre 2026 a marzo 2027. */
+/* Mesi sfogliabili: i tre precedenti, quello in corso e i tre successivi. */
+const CURRENT = 3;
 const MONTHS = Array.from({ length: 7 }, (_, i) => {
-  const d = new Date(2026, 8 + i, 1);
+  const d = new Date(TODAY.getFullYear(), TODAY.getMonth() + i - CURRENT, 1);
   return { year: d.getFullYear(), month: d.getMonth() };
 });
-const CURRENT = MONTHS.findIndex((m) => m.year === SCENARIO_TODAY.getFullYear() && m.month === SCENARIO_TODAY.getMonth());
-const TODAY_IT = "03/12/2026";
+/* Le ritenute e il loro versamento: il F24 «Ritenute collaboratori» ancora aperto. */
+const WITHHOLDING_F24 = F24_REGISTER.find((f) => f.type === "Ritenute" && !f.paidOn);
+const WITHHOLDING_MONTH = F24_PERIOD.split(" ")[0];
 
 const monthKey = (date: string) => date.slice(3); // MM/AAAA
 const keyOf = (year: number, month: number) => `${String(month + 1).padStart(2, "0")}/${year}`;
@@ -105,7 +107,7 @@ export function Fisco({ tags }: SectionProps) {
         />
         <Kpi
           icon={Percent}
-          label="Ritenute di novembre"
+          label={`Ritenute di ${WITHHOLDING_MONTH}`}
           value={withholdingOn ? fmtEUR(withheldTotal) : "—"}
           sub={withholdingOn ? `${RITENUTE.length} tutor, aliquota 20%` : "Perimetro Genio non selezionato"}
         />
@@ -227,14 +229,14 @@ export function Fisco({ tags }: SectionProps) {
 
       <Panel
         className="border-t border-[var(--jv-border)] pt-5"
-        title="Ritenute d'acconto di novembre"
-        aside={<span>Versamento entro il 16/12/2026</span>}
+        title={`Ritenute d'acconto di ${WITHHOLDING_MONTH}`}
+        aside={WITHHOLDING_F24 && <span>Versamento entro il {WITHHOLDING_F24.due}</span>}
       >
         {withholdingOn ? (
           <>
             <div className="overflow-x-auto rounded-md bg-[var(--jv-inset)] px-3 py-1">
               <table className="w-full min-w-[19rem] text-left text-[14.5px]">
-                <caption className="sr-only">Compensi e ritenute dei tutor, novembre 2026</caption>
+                <caption className="sr-only">Compensi e ritenute dei tutor, {F24_PERIOD}</caption>
                 <thead>
                   <tr className="jv-label text-left">
                     <th scope="col" className="py-2 pr-3 font-medium">Tutor</th>
@@ -265,7 +267,7 @@ export function Fisco({ tags }: SectionProps) {
                 <Download className="h-3.5 w-3.5" aria-hidden /> Esporta riepilogo CSV
               </Action>
               <p className="jv-label max-w-[46ch] leading-relaxed">
-                Il totale coincide con il F24 «Ritenute collaboratori» del 16/12. JARVIS non produce il file telematico della CU.
+                Il totale coincide con il F24 «Ritenute collaboratori»{WITHHOLDING_F24 ? ` del ${shortDay(WITHHOLDING_F24.due)}` : ""}. JARVIS non produce il file telematico della CU.
               </p>
             </div>
           </>
@@ -318,7 +320,7 @@ function MonthPicker({ index, onChange }: { index: number; onChange: (i: number)
 function MonthStrip({ year, month, marks }: { year: number; month: number; marks: CalendarMark[] }) {
   const days = new Date(year, month + 1, 0).getDate();
   const pos = (day: number) => `${((day - 1) / (days - 1)) * 100}%`;
-  const today = year === SCENARIO_TODAY.getFullYear() && month === SCENARIO_TODAY.getMonth() ? SCENARIO_TODAY.getDate() : null;
+  const today = year === TODAY.getFullYear() && month === TODAY.getMonth() ? TODAY.getDate() : null;
   return (
     <div className="relative mx-2 h-12" aria-hidden>
       <div className="absolute inset-x-0 top-5 h-px bg-[var(--jv-border-strong)]" />

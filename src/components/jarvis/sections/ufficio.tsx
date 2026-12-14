@@ -11,10 +11,12 @@ import {
   OCCUPANCY_BY_SPACE,
   OCCUPANCY_WEEK,
   OFFICE_CONTACTS,
+  PAUSE_UNTIL,
   STAFF,
   TUTORS,
   type DaySlot,
 } from "@/lib/jarvis/sections/ufficio";
+import { shortDay } from "@/lib/jarvis/sections/scenario";
 import {
   Action,
   Bar,
@@ -111,7 +113,7 @@ export function Ufficio({ tags, view }: SectionProps & { view?: "spazi" | "perso
         )}
         {people && (
           <>
-        <Kpi icon={GraduationCap} label="Tutor attivi" value={`${TUTORS.filter((t) => t.status === "attivo").length} su ${TUTORS.length}`} sub="2 in pausa fino al 12/01" />
+        <Kpi icon={GraduationCap} label="Tutor attivi" value={`${TUTORS.filter((t) => t.status === "attivo").length} su ${TUTORS.length}`} sub={`${TUTORS.filter((t) => t.status === "pausa").length} in pausa fino al ${shortDay(PAUSE_UNTIL)}`} />
         <Kpi icon={Video} label="Riunioni oggi" value={MEETINGS_TODAY.length} sub="1 in corso, 1 da spostare" />
           </>
         )}

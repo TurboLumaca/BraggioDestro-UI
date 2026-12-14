@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowRight, CalendarClock, CalendarX2, Clock, Video } from "lucide-react";
 import { MEETINGS_TODAY, type Meeting } from "@/lib/jarvis/data";
 import { FUTURE_MEETINGS, MOVE_PROPOSALS, type FutureMeeting, type MoveProposal } from "@/lib/jarvis/sections/riunioni";
-import { longDay, relDays, daysUntil } from "@/lib/jarvis/sections/scenario";
+import { TODAY_IT, longDay, relDays, daysUntil, shortDay } from "@/lib/jarvis/sections/scenario";
 import {
   Action,
   FilteredList,
@@ -103,7 +103,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
         <Kpi icon={Video} label="Registrate su Zoom" value={future.filter((m) => m.record).length} sub={`su ${future.length} nei prossimi giorni`} />
       </KpiGrid>
 
-      <Panel title="Oggi, 03/12" aside={<span>09:00 – 18:00</span>}>
+      <Panel title={`Oggi, ${shortDay(TODAY_IT)}`} aside={<span>09:00 – 18:00</span>}>
         <div className="mb-3 rounded-md bg-[var(--jv-inset)] px-3 pb-3 pt-6">
           <div className="relative mx-5 h-9" role="img" aria-label={`Agenda di oggi: ${today.map((m) => `${m.time} ${m.title}`).join(", ")}`}>
             {[9, 12, 15, 18].map((h) => (
@@ -157,7 +157,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
         />
       </Panel>
 
-      <Panel title="Prossimi giorni" aside={<span>{future.length} riunioni fino al 18/12</span>}>
+      <Panel title="Prossimi giorni" aside={<span>{future.length} riunioni{days.length > 0 && ` fino al ${shortDay(days[days.length - 1])}`}</span>}>
         {days.length === 0 && (
           <p className="jv-label rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-4 text-center">
             Nessuna riunione per i perimetri selezionati

@@ -1,5 +1,6 @@
 import type { Area, ChatMessage } from "./types";
 import { fmtDateHuman, fmtMinutes, fmtRange, isoDate } from "./time";
+import { SDI_INVOICES } from "@/lib/jarvis/data";
 
 /*
   Interazioni precedenti mostrate al primo accesso, così la chat unica non
@@ -89,7 +90,7 @@ export function seedHistory(): ChatMessage[] {
       role: "assistant",
       area: "soldi",
       text:
-        "La fattura FT-2026-119 (860,00 €, emessa il 01/12/2026) risulta in invio al Sistema di Interscambio. Non è ancora stata accettata.\nFonte: fatture SDI recenti.",
+        `La fattura FT-2026-119 (860,00 €, emessa il ${SDI_INVOICES.find((i) => i.id === "FT-2026-119")!.issued}) risulta in invio al Sistema di Interscambio. Non è ancora stata accettata.\nFonte: fatture SDI recenti.`,
       steps: [],
       bubbles: [],
       at: at(-1, 8, 41),

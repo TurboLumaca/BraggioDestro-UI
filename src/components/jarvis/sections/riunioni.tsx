@@ -1,5 +1,6 @@
 "use client";
 
+import { TODAY_IT, shortDay } from "@/lib/jarvis/sections/scenario";
 import { CalendarClock, Clock, Film, ListChecks, NotebookText } from "lucide-react";
 import { MEETINGS_TODAY, VIDEO_PIPELINE } from "@/lib/jarvis/data";
 import { fmtNum } from "@/lib/jarvis/format";
@@ -42,7 +43,7 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
         <Kpi icon={Film} label="Video in elaborazione" value={vp.inElaborazione} sub={`${vp.inCoda} in coda sul NAS`} />
       </KpiGrid>
 
-      <Panel title="Oggi" aside={<span>03/12/2026</span>}>
+      <Panel title="Oggi" aside={<span>{TODAY_IT}</span>}>
         <ul aria-label="Riunioni di oggi" className="grid gap-2">
           {today.map((m) => (
             <li key={m.id}>
@@ -69,7 +70,7 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
               icon={CalendarClock}
               title="Riunioni future"
               value={`${future.length} in arrivo`}
-              sub={`Prossima ${future[0]?.date.slice(0, 5) ?? "—"}, fino al 18/12`}
+              sub={future.length ? `Prossima ${shortDay(future[0].date)}, fino al ${shortDay(future[future.length - 1].date)}` : "Nessuna in programma"}
               onClick={() => onNavigate("riunioni-future")}
             />
           </li>
