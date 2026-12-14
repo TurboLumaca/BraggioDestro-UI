@@ -167,6 +167,31 @@ export class HttpVideoGateway {
       body: JSON.stringify({ question }),
     });
   }
+
+  async generateVideoHandoutPdf(videoId: string): Promise<{
+    handout_id: string;
+    slug: string;
+    pdf_url: string;
+    title: string;
+  }> {
+    const created = await this.request<{ id: string; slug: string; title: string }>(
+      "/api/v1/handouts/from-transcript",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ video_id: videoId }),
+      },
+    );
+    await this.request(`/api/v1/handouts/${encodeURIComponent(created.id)}/render-pdf`, {
+      method: "POST",
+    });
+    return {
+      handout_id: created.id,
+      slug: created.slug,
+      pdf_url: `/api/v1/handouts/public/${encodeURIComponent(created.slug)}/pdf`,
+      title: created.title,
+    };
+  }
 }
 
 export const videoGateway = new HttpVideoGateway();

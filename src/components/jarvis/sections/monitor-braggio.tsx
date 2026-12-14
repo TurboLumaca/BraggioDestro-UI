@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { CheckCircle2, CircleDashed, DatabaseZap, HardDrive, ListVideo, Loader2, ServerCog } from "lucide-react";
+import { liveApi, type LiveSystemStatus } from "@/lib/jarvis/gateways/live-api";
 import { AreaSparkline, BarSparkline } from "@/components/charts/sparkline";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VIDEO_PIPELINE } from "@/lib/jarvis/data";
@@ -35,26 +37,56 @@ const STEP: Record<Milestone["state"], { label: string; tone: "done" | "info" | 
 const project = PROJECTS.find((p) => p.id === "PR-1")!;
 
 export function MonitorBraggio(_props: SectionProps) {
+  const [liveStatus, setLiveStatus] = useState<LiveSystemStatus | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void liveApi.getStatus().then((st) => {
+      if (active && st) setLiveStatus(st);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const vp = VIDEO_PIPELINE;
   const nasUsed = NAS_TREND[NAS_TREND.length - 1];
   const nasGrowth = nasUsed - NAS_TREND[0];
-  const nasFreePct = Math.round(((vp.storageTotal - nasUsed) / vp.storageTotal) * 100);
+  const nasFreePct = liveStatus && liveStatus.disk_total_gb > 0
+    ? Math.round((liveStatus.disk_free_gb / liveStatus.disk_total_gb) * 100)
+    : Math.round(((vp.storageTotal - nasUsed) / vp.storageTotal) * 100);
   /* Giorni al 90% di spazio usato, al ritmo degli ultimi 30 giorni. */
   const daysToAlert = Math.round((vp.storageTotal * 0.9 - nasUsed) / (nasGrowth / (NAS_TREND.length - 1)));
   const okCount = MONITOR_SERVICES.filter((s) => s.ok).length;
 
+  const diskLabel = liveStatus
+    ? `${liveStatus.disk_free_gb.toLocaleString("it-IT", { maximumFractionDigits: 1 })} GB`
+    : `${(vp.storageTotal - nasUsed).toLocaleString("it-IT", { maximumFractionDigits: 2 })} TB`;
+  const aiModelSub = liveStatus?.llm_provider
+    ? `AI: ${liveStatus.llm_provider} (${liveStatus.llm_model ?? "auto"})`
+    : "Nessun errore segnalato";
+  const videoCountValue = liveStatus?.videos_count ?? vp.inCoda;
+  const videoCountSub = liveStatus
+    ? `${(liveStatus.fts_segments_count ?? 0).toLocaleString("it-IT")} segmenti FTS5 · ${liveStatus.worker_paused ? "worker in pausa" : "worker attivo"}`
+    : `${vp.inElaborazione} in elaborazione ora`;
+
   return (
     <Page>
       <KpiGrid>
-        <Kpi icon={ServerCog} label="Servizi attivi" value={`${okCount} su ${MONITOR_SERVICES.length}`} sub="Nessun errore segnalato" />
+        <Kpi icon={ServerCog} label="Servizi attivi" value={`${okCount} su ${MONITOR_SERVICES.length}`} sub={aiModelSub} />
         <Kpi
           icon={HardDrive}
-          label="NAS libero"
-          value={`${(vp.storageTotal - nasUsed).toLocaleString("it-IT", { maximumFractionDigits: 2 })} TB`}
+          label="Spazio libero"
+          value={diskLabel}
           sub={`${nasFreePct}% libero, avviso sotto il 10%`}
         />
-        <Kpi icon={DatabaseZap} label="Ultimo backup" value="03:00" sub="Completato, 24 minuti" />
-        <Kpi icon={ListVideo} label="Coda video" value={vp.inCoda} sub={`${vp.inElaborazione} in elaborazione ora`} />
+        <Kpi
+          icon={DatabaseZap}
+          label="Database"
+          value={liveStatus ? liveStatus.db_dialect.toUpperCase() : "03:00"}
+          sub={liveStatus ? `Aggiornato ${liveStatus.server_today}` : "Completato, 24 minuti"}
+        />
+        <Kpi icon={ListVideo} label="Serate in archivio" value={videoCountValue} sub={videoCountSub} />
       </KpiGrid>
 
       <Tabs defaultValue="stato">

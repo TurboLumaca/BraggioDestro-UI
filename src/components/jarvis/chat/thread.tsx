@@ -16,6 +16,7 @@ import {
   type UserMessage,
 } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
+import { ChatMarkdown } from "@/lib/render-markdown";
 import { BubbleOrb } from "./bubble-card";
 import { ChatActivityLog } from "./chat-activity-log";
 import { fmtSize } from "./composer";
@@ -140,7 +141,10 @@ function AssistantRow({
             ))}
           </ul>
         )}
-        <p className="neu-msg whitespace-pre-line text-[15px] leading-7 sm:text-[16px] text-[var(--jv-graphite)]">{m.text}</p>
+        <ChatMarkdown
+          text={m.text}
+          className="neu-msg space-y-2.5 text-[15px] leading-7 sm:text-[16px] text-[var(--jv-graphite)]"
+        />
         {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
           <div className="flex flex-wrap gap-6 pt-3 pb-2 sm:gap-8">

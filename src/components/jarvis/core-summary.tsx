@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { CalendarClock, Wallet } from "lucide-react";
 import { DEADLINES, financeFrameForTags, PERIMETER_TAGS } from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
+import { liveApi } from "@/lib/jarvis/gateways/live-api";
 
 /*
   Cuore della mappa a riposo: le due cose che Luca vuole sapere appena
@@ -16,6 +18,32 @@ export function CoreSummary({ onNavigate }: { onNavigate: (id: string) => void }
   const due = DEADLINES.filter((d) => d.daysLeft <= WEEK);
   const critical = due.filter((d) => d.level === "critica").length;
 
+  const [margine, setMargine] = useState(TOTAL.margineLibero);
+  const [dueCount, setDueCount] = useState(due.length);
+  const [criticalCount, setCriticalCount] = useState(critical);
+
+  useEffect(() => {
+    let active = true;
+    void liveApi.getRegia().then((regia) => {
+      if (!active || !regia) return;
+      const liqCents = regia.consolidated?.total_real_liquidity_cents;
+      if (typeof liqCents === "number") {
+        setMargine(Math.round(liqCents / 100));
+      }
+      if (Array.isArray(regia.urgent_f24)) {
+        const urgent = regia.urgent_f24.length;
+        const scaduti = regia.urgent_f24.filter((f) => f.stato === "SCADUTO").length;
+        if (urgent > 0) {
+          setDueCount(urgent);
+          setCriticalCount(scaduti);
+        }
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const base =
     "neu-raised flex min-w-[8.5rem] flex-col items-start gap-0.5 rounded-xl border border-[var(--jv-border)] bg-[var(--jv-surface)] px-3.5 py-2.5 text-left outline-none transition-colors hover:border-[var(--jv-cobalt)]/50 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70";
 
@@ -27,7 +55,7 @@ export function CoreSummary({ onNavigate }: { onNavigate: (id: string) => void }
           Margine libero reale
         </span>
         <span className="font-display jv-num text-[clamp(1.1rem,2vw,1.6rem)] font-bold leading-tight text-[var(--jv-ink)]">
-          {fmtEUR(TOTAL.margineLibero)}
+          {fmtEUR(margine)}
         </span>
         <span className="text-[11px] text-[var(--jv-text-faint)]">nei prossimi 30 giorni</span>
       </button>
@@ -37,10 +65,10 @@ export function CoreSummary({ onNavigate }: { onNavigate: (id: string) => void }
           Scadenze della settimana
         </span>
         <span className="font-display jv-num text-[clamp(1.1rem,2vw,1.6rem)] font-bold leading-tight text-[var(--jv-ink)]">
-          {due.length}
+          {dueCount}
         </span>
         <span className="text-[11px] text-[var(--jv-text-faint)]">
-          {critical > 0 ? `${critical} ${critical === 1 ? "critica" : "critiche"}` : "nessuna critica"}
+          {criticalCount > 0 ? `${criticalCount} ${criticalCount === 1 ? "critica" : "critiche"}` : "nessuna critica"}
         </span>
       </button>
     </div>

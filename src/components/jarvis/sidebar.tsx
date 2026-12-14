@@ -32,6 +32,9 @@ export interface SidebarProps {
 }
 
 function badgeClasses(tone?: string) {
+  if (tone === "critica") {
+    return "bg-red-500/15 text-red-700 dark:text-red-300";
+  }
   return tone === "attenzione"
     ? "bg-[var(--jv-orange-soft)] text-[var(--jv-amber-ink)]"
     : "bg-[color-mix(in_oklab,var(--jv-steel)_35%,transparent)] text-[var(--jv-text-dim)]";
@@ -65,7 +68,15 @@ function Tip({
   );
 }
 
-function NavSubBadge({ id, badge, badgeTone }: { id: string; badge?: string; badgeTone?: "attenzione" | "neutro" }) {
+function NavSubBadge({
+  id,
+  badge,
+  badgeTone,
+}: {
+  id: string;
+  badge?: string;
+  badgeTone?: "attenzione" | "neutro" | "critica";
+}) {
   const display = useLiveNavBadge(id, badge);
   if (!display) return null;
   return (

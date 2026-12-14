@@ -9,7 +9,9 @@ import {
   Clock,
   Copy,
   Download,
+  FileText,
   Gauge,
+  Loader2,
   Maximize2,
   MessageSquarePlus,
   Minimize2,
@@ -47,7 +49,7 @@ import {
   notifyVideoArchiveCount,
   searchBackendTranscripts,
 } from "@/lib/jarvis/controllers/video-controller";
-import type { BackendVideoSearchHit, VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
+import { videoGateway, type BackendVideoSearchHit, type VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -549,6 +551,7 @@ function WatchView({
   const [cc, setCc] = useState(true);
   const [fs, setFs] = useState(false);
   const [tab, setTab] = useState("trascrizione");
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [anchor, setAnchor] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [follow, setFollow] = useState(true);
@@ -839,6 +842,35 @@ function WatchView({
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             Esporta .txt WhatsApp
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={pdfBusy}
+            onClick={async () => {
+              if (pdfBusy) return;
+              setPdfBusy(true);
+              try {
+                const res = await videoGateway.generateVideoHandoutPdf(video.id);
+                window.open(res.pdf_url, "_blank", "noopener,noreferrer");
+                toast({
+                  title: "Dispensa PDF pronta",
+                  description: `Aperta la dispensa di «${res.title}».`,
+                });
+              } catch {
+                toast({
+                  title: "Generazione PDF non riuscita",
+                  description: "Verifica che il backend JARVIS sia attivo e riprova.",
+                });
+              } finally {
+                setPdfBusy(false);
+              }
+            }}
+            className="h-7 gap-1.5 px-2.5 text-[11.5px]"
+          >
+            {pdfBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <FileText className="h-3.5 w-3.5" aria-hidden />}
+            {pdfBusy ? "Generazione PDF…" : "Dispensa PDF"}
           </Button>
           <Button
             type="button"
