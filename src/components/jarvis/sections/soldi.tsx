@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Landmark, Receipt } from "lucide-react";
 import {
   DEADLINES,
-  ENTITY_OF_TAG,
-  FINANCE_BY_ENTITY,
   PERIMETER_TAGS,
   financeFrameForTags,
 } from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
 import { liveApi } from "@/lib/jarvis/gateways/live-api";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import { openF24 } from "@/lib/jarvis/sections/soldi";
 import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
 import { cn } from "@/lib/utils";
@@ -26,13 +25,16 @@ const SUB_TABS = [
 
 /*
   Soldi (Design 2A · Hero Liquidità + Formula Visiva + Barra Perimetri):
-  tab persistenti in testa, Hero centrata sul Margine libero reale con formula
-  Saldo − Uscite certe e ripartizione proporzionale per perimetro, poi griglia
-  operativa a due colonne (Da fare adesso + Focus F24 in scadenza).
+  integrato con useSectionActions (F24 versati, nota spese approvata, polizze
+  rinnovate aggiornano subito Hero, formula e coda) e con liveApi.getRegia().
 */
 export function Soldi({ tags, onNavigate }: SectionProps) {
-  const fin = financeFrameForTags(tags);
-  const f24 = openF24(tags);
+  const paidF24 = useSectionActions((s) => s.paidF24);
+  const notaStep = useSectionActions((s) => s.notaStep);
+  const renewedPolicies = useSectionActions((s) => s.renewedPolicies);
+
+  const fin = financeFrameForTags(tags, paidF24);
+  const f24 = openF24(tags, paidF24);
   const [liveMargine, setLiveMargine] = useState<number | null>(null);
   const [liveSaldo, setLiveSaldo] = useState<number | null>(null);
 
@@ -52,11 +54,12 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
     };
   }, []);
 
-  const margine = tags.length === 4 && liveMargine !== null ? liveMargine : fin.margineLibero;
-  const saldo = tags.length === 4 && liveSaldo !== null ? liveSaldo : fin.saldo;
+  const hasLocalF24 = Object.keys(paidF24).length > 0;
+  const margine = tags.length === 4 && !hasLocalF24 && liveMargine !== null ? liveMargine : fin.margineLibero;
+  const saldo = tags.length === 4 && !hasLocalF24 && liveSaldo !== null ? liveSaldo : fin.saldo;
 
   const activePerimeters = PERIMETER_TAGS.filter((p) => tags.includes(p.id)).map((p) => {
-    const frame = FINANCE_BY_ENTITY[ENTITY_OF_TAG[p.id]];
+    const frame = financeFrameForTags([p.id], paidF24);
     return {
       ...p,
       saldo: frame.saldo,
@@ -70,18 +73,17 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
   const f24Deadline = dl("DL-2");
   const rent = dl("DL-5");
 
-  /* Da fare, in ordine di urgenza. Ogni voce porta alla schermata dove si agisce. */
   const todo = [
-    nota && {
+    nota && notaStep < 2 && {
       id: "nota",
-      title: "Approva la nota spese di novembre",
+      title: notaStep === 0 ? "Approva la nota spese di novembre" : "Liquida la nota spese di novembre",
       amount: nota.amount,
       days: nota.daysLeft,
       tag: "GENIO" as const,
       target: "rimborsi",
-      critical: true,
+      critical: notaStep === 0,
     },
-    {
+    !renewedPolicies.has("pol-moto-1") && {
       id: "moto",
       title: "Rinnova la polizza Moto 1",
       amount: 180,
@@ -109,7 +111,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
       critical: false,
     },
   ]
-    .filter((x): x is NonNullable<typeof x> => Boolean(x))
+    .filter((x): x is Exclude<typeof x, false | undefined> => Boolean(x))
     .filter((x) => (x.id === "f24" ? f24.total > 0 : tags.includes(x.tag)))
     .sort((a, b) => a.days - b.days);
 
@@ -155,12 +157,11 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
             {fmtEUR(margine)}
           </p>
           <p className="mt-1 text-[11.5px] text-[var(--jv-text-faint)]">
-            {liveMargine !== null && tags.length === 4
+            {liveMargine !== null && tags.length === 4 && !hasLocalF24
               ? "Dato live consolidato"
               : `Aggiornato ${fin.aggiornamento}`}
           </p>
 
-          {/* Formula visiva */}
           <div className="neu-inset jv-num mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl bg-[var(--jv-inset)] px-3.5 py-2.5 text-[12.5px] text-[var(--jv-text-dim)]">
             <span>
               Saldo conti <strong className="font-semibold text-[var(--jv-ink)]">{fmtEUR(saldo)}</strong>
@@ -174,7 +175,6 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
           </div>
         </div>
 
-        {/* Ripartizione proporzionale per perimetro */}
         <div className="flex min-w-0 flex-col gap-3">
           <div className="flex items-baseline justify-between gap-2 text-[12px]">
             <span className="font-semibold text-[var(--jv-text-dim)]">Ripartizione per perimetro</span>
@@ -225,7 +225,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate(t.target)}
-                  className="neu-raised group flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--jv-inset)] px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--jv-cobalt)_7%,var(--jv-inset))] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+                  className="jv-row neu-raised group flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--jv-inset)] px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--jv-cobalt)_7%,var(--jv-inset))] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
                 >
                   <span className="block min-w-0 flex-1 basis-40 leading-snug">
                     <span className="block text-[12.5px] font-semibold text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
@@ -273,7 +273,7 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
                 {f24.items.map((item) => (
                   <li
                     key={item.id}
-                    className="neu-inset flex items-center justify-between gap-2 rounded-lg bg-[var(--jv-inset)] px-3 py-2 text-[12px]"
+                    className="jv-row neu-inset flex items-center justify-between gap-2 rounded-lg bg-[var(--jv-inset)] px-3 py-2 text-[12px]"
                   >
                     <span className="min-w-0 flex-1 truncate font-medium text-[var(--jv-ink)]">
                       {item.title}

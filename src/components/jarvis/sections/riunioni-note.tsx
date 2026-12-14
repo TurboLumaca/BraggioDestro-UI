@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import {
   Action,
   Bar,
-  FilteredList,
   Kpi,
   KpiGrid,
   Page,
@@ -40,7 +39,7 @@ function ActionItem({ a, done, onToggle, from }: { a: NoteAction; done: boolean;
   return (
     <div className="flex items-start gap-2.5 py-1">
       <Checkbox id={id} checked={done} onCheckedChange={(v) => onToggle(v === true)} className="mt-0.5" />
-      <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-[12.5px] leading-snug">
+      <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer text-[14.5px] leading-snug">
         <span className={cn("block text-[var(--jv-ink)]", done && "text-[var(--jv-text-faint)] line-through")}>{a.text}</span>
         <span className="jv-label mt-0.5 block">
           {a.owner}, entro il {a.due}
@@ -55,7 +54,7 @@ function ActionItem({ a, done, onToggle, from }: { a: NoteAction; done: boolean;
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-1 text-[12px] font-semibold text-[var(--jv-ink)]">{title}</h4>
+      <h4 className="mb-1 text-[14px] font-semibold text-[var(--jv-ink)]">{title}</h4>
       {children}
     </div>
   );
@@ -124,7 +123,7 @@ export function RiunioniNote({ tags, onNavigate }: SectionProps) {
                           : "neu-raised bg-[var(--jv-inset)] hover:bg-[color-mix(in_oklab,var(--jv-cobalt)_6%,var(--jv-inset))]",
                       )}
                     >
-                      <span className="text-[12.5px] font-medium leading-snug text-[var(--jv-ink)]">{n.title}</span>
+                      <span className="text-[14.5px] font-medium leading-snug text-[var(--jv-ink)]">{n.title}</span>
                       <span className="jv-label jv-num">
                         {n.date}, {n.duration}
                       </span>
@@ -145,7 +144,7 @@ export function RiunioniNote({ tags, onNavigate }: SectionProps) {
               <article aria-label={`Note: ${current.title}`} className="min-w-0 rounded-md bg-[var(--jv-inset)] p-4">
                 <header className="mb-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                   <div className="min-w-0">
-                    <h3 className="text-[14px] font-semibold leading-snug text-[var(--jv-ink)]">{current.title}</h3>
+                    <h3 className="text-[16px] font-semibold leading-snug text-[var(--jv-ink)]">{current.title}</h3>
                     <p className="jv-label jv-num mt-0.5">
                       {current.date}, {current.duration}
                     </p>
@@ -157,12 +156,12 @@ export function RiunioniNote({ tags, onNavigate }: SectionProps) {
                 {current.status === "pronta" ? (
                   <div className="flex flex-col gap-4">
                     <Block title="Punti chiave">
-                      <ul className="list-disc space-y-1 pl-4 text-[12.5px] leading-relaxed text-[var(--jv-text-dim)] marker:text-[var(--jv-steel)]">
+                      <ul className="list-disc space-y-1 pl-4 text-[14.5px] leading-relaxed text-[var(--jv-text-dim)] marker:text-[var(--jv-steel)]">
                         {current.summary?.map((s) => <li key={s}>{s}</li>)}
                       </ul>
                     </Block>
                     <Block title="Decisioni">
-                      <ul className="list-disc space-y-1 pl-4 text-[12.5px] leading-relaxed text-[var(--jv-ink)] marker:text-[var(--jv-cobalt)]">
+                      <ul className="list-disc space-y-1 pl-4 text-[14.5px] leading-relaxed text-[var(--jv-ink)] marker:text-[var(--jv-cobalt)]">
                         {current.decisions?.map((s) => <li key={s}>{s}</li>)}
                       </ul>
                     </Block>
@@ -173,7 +172,7 @@ export function RiunioniNote({ tags, onNavigate }: SectionProps) {
                     </Block>
                     {current.feedback && (
                       <Block title="Feedback sul tutor">
-                        <p className="text-[12.5px] leading-relaxed text-[var(--jv-text-dim)]">{current.feedback}</p>
+                        <p className="text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">{current.feedback}</p>
                       </Block>
                     )}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -195,7 +194,7 @@ export function RiunioniNote({ tags, onNavigate }: SectionProps) {
                   </div>
                 ) : (
                   <div className="flex flex-col gap-3">
-                    <p className="text-[12.5px] leading-relaxed text-[var(--jv-text-dim)]">
+                    <p className="text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">
                       {current.status === "coda"
                         ? "La registrazione è sul NAS e aspetta la GPU. Le note compaiono quando la trascrizione è finita."
                         : current.status === "trascrizione"

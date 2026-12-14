@@ -9,7 +9,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   FolderKanban,
   Users,
@@ -148,6 +148,8 @@ function subSectors(mainId: string): NavSector[] {
   if (!section || section.subs.length === 0) return [];
   const n = section.subs.length;
   const window = 360 / n;
+  /* Con due sole voci le etichette finirebbero ai lati, sopra quelle dell'anello esterno. */
+  const turn = n === 2 ? 90 : 0;
   return section.subs.map((sub, i) => ({
     id: sub.id,
     label: sub.label,
@@ -155,9 +157,9 @@ function subSectors(mainId: string): NavSector[] {
     desc: "",
     badge: sub.badge,
     badgeTone: sub.badgeTone === "attenzione" ? "attenzione" : sub.badge ? "neutro" : undefined,
-    mid: (i + 0.5) * window,
-    start: i * window + 1.5,
-    end: (i + 1) * window - 1.5,
+    mid: (i + 0.5) * window + turn,
+    start: i * window + 1.5 + turn,
+    end: (i + 1) * window - 1.5 + turn,
   }));
 }
 
@@ -382,8 +384,6 @@ export interface OrbitalNavProps {
   /* Sottocategorie con una finestra aperta: restano evidenziate sull'anello. */
   openIds?: readonly string[];
   onNavigate: (id: string) => void;
-  /* Apre la finestra di un settore su cui il puntatore si ferma con Option premuto. */
-  onDwellOpen?: (id: string) => void;
   onOpenPalette?: () => void;
   onQuickPair?: (ids: string[]) => void;
   today: Date | null;
@@ -391,13 +391,10 @@ export interface OrbitalNavProps {
   front?: boolean;
 }
 
-const DWELL_MS = 450;
-
-export function OrbitalNav({
+function OrbitalNavBase({
   active,
   openIds = NO_OPEN_IDS,
   onNavigate,
-  onDwellOpen,
   onOpenPalette,
   onQuickPair,
   today,
@@ -466,20 +463,6 @@ export function OrbitalNav({
   const rotX = useSpring(useTransform(py, [-0.5, 0.5], [16, 6]), { stiffness: 55, damping: 16 });
   const rotY = useSpring(useTransform(px, [-0.5, 0.5], [-8, 8]), { stiffness: 55, damping: 16 });
 
-  const dwellTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const dwellId = useRef<string | null>(null);
-  const clearDwell = () => {
-    if (dwellTimer.current) clearTimeout(dwellTimer.current);
-    dwellTimer.current = null;
-    dwellId.current = null;
-  };
-  useEffect(() => {
-    if (!front) clearDwell();
-    return () => {
-      if (dwellTimer.current) clearTimeout(dwellTimer.current);
-    };
-  }, [front]);
-
   /* Click sui settori dell'anello: la parallasse inclina la scena appena il
      puntatore arriva, e tra pressione e rilascio il settore può spostarsi, così
      il browser non genera il click sul settore. Si ricorda quindi il settore
@@ -506,16 +489,6 @@ export function OrbitalNav({
     const sectorEl = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-sector]");
     const sectorId = sectorEl?.dataset.sector;
     if (sectorId) handleHover(sectorId);
-    /* Option premuto (ruota davanti): fermarsi su un settore ne apre la finestra. */
-    if (front && onDwellOpen && sectorId) {
-      if (dwellId.current !== sectorId) {
-        clearDwell();
-        dwellId.current = sectorId;
-        dwellTimer.current = setTimeout(() => onDwellOpen(sectorId), DWELL_MS);
-      }
-    } else {
-      clearDwell();
-    }
     if (reduce) return;
     const rect = wrapRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -572,7 +545,6 @@ export function OrbitalNav({
       onPointerDown={onPointerDown}
       onClick={onSceneClick}
       onPointerLeave={() => {
-        clearDwell();
         onPointerLeave();
         handleHover(null);
       }}
@@ -685,11 +657,7 @@ export function OrbitalNav({
                         : "border-[var(--jv-cobalt)]/40 bg-[color-mix(in_oklab,var(--jv-surface)_72%,transparent)] text-[var(--jv-ink)]",
                     )}
                   >
-                    {dimmed
-                      ? "Esc per tornare alle 4 aree"
-                      : focusedMain
-                        ? `${NAV_TREE.find((s) => s.id === focusedMain)?.label ?? ""}, riclicca per tornare alle 4 aree`
-                        : "Nucleo · posizione attuale"}
+                    {"Esc per tornare alle 4 aree"}
                   </span>
                 )}
               </motion.div>
@@ -718,3 +686,6 @@ export function OrbitalNav({
     </div>
   );
 }
+
+/* memo: la mappa si ridisegna mentre si spostano le finestre, la ruota no. */
+export const OrbitalNav = memo(OrbitalNavBase);

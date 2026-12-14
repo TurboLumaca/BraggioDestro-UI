@@ -30,7 +30,6 @@ import {
   KEEP_VISIBLE,
   MIN_H,
   MIN_W,
-  DOCK_SPACE,
   TITLEBAR_H,
   RATIOS,
   clamp,
@@ -158,7 +157,7 @@ export const WindowFrame = memo(function WindowFrame({
       const next: Rect = {
         ...base,
         x: clamp(base.x + ev.clientX - originX, KEEP_VISIBLE - base.w, b.w - KEEP_VISIBLE),
-        y: clamp(base.y + ev.clientY - originY, 0, u.h + DOCK_SPACE - TITLEBAR_H),
+        y: clamp(base.y + ev.clientY - originY, 0, u.h - TITLEBAR_H),
       };
       api.setRect(win.id, next);
       zone = snapZone(ev.clientX - pr.left, ev.clientY - pr.top, b);
@@ -207,8 +206,9 @@ export const WindowFrame = memo(function WindowFrame({
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - e.clientX;
       const dy = ev.clientY - e.clientY;
-      const maxW = hasW ? right : b.w - r0.x;
-      const maxH = hasN ? bottom : b.h - r0.y;
+      const u = usable(b);
+      const maxW = hasW ? right : u.w - r0.x;
+      const maxH = hasN ? bottom : u.h - r0.y;
       let w = horizontal ? (hasW ? r0.w - dx : r0.w + dx) : r0.w;
       let h = vertical ? (hasN ? r0.h - dy : r0.h + dy) : r0.h;
       if (ratio) {

@@ -39,10 +39,12 @@ const ROOM_PATTERNS: { id: string; re: RegExp }[] = [
   { id: "stanzetta-grigia", re: /stanz(?:etta|a)\s+grigi[ao]/i },
 ];
 
-function toMinutes(h: string, mm?: string, word?: string): number {
+const smallHour = (h: string) => Number(h) >= 1 && Number(h) <= 7;
+
+function toMinutes(h: string, mm?: string, word?: string, afternoon = true): number {
   let hour = Number(h);
   /* Orari d'ufficio: «alle 3» vuol dire le 15. */
-  if (hour >= 1 && hour <= 7) hour += 12;
+  if (afternoon && hour >= 1 && hour <= 7) hour += 12;
   let min = mm ? Number(mm) : 0;
   if (word) min = /quarto/i.test(word) ? 15 : 30;
   return hour * 60 + min;
@@ -62,8 +64,11 @@ function parseDate(text: string): string {
 function parseTimes(text: string): { start?: number; end?: number; endAssumed: boolean } {
   const r = RANGE_RE.exec(text);
   if (r) {
-    const start = toMinutes(r[1], r[2], r[3]);
-    let end = toMinutes(r[4], r[5], r[6]);
+    /* Negli intervalli il pomeriggio vale solo se entrambi gli estremi sono
+       ore piccole: «dalle 3 alle 5» è 15-17, «dalle 7 alle 9» resta 7-9. */
+    const afternoon = smallHour(r[1]) && smallHour(r[4]);
+    const start = toMinutes(r[1], r[2], r[3], afternoon);
+    let end = toMinutes(r[4], r[5], r[6], afternoon);
     if (end <= start && end + 12 * 60 <= 24 * 60) end += 12 * 60;
     if (validTime(start) && validTime(end) && end > start) return { start, end, endAssumed: false };
   }
@@ -134,7 +139,10 @@ export function parseRequest(text: string, people: string[]): ParsedRequest {
   const meetingKw = /\b(riunion\w*|incontr\w*|call)\b/i.test(text);
   const wantsNote = !!noteKw && meetingKw;
 
-  const bookingKw = /\b(prenot\w*|riserv\w*|blocc\w*)\b/i.test(text);
+  /* Una parola come «prenotare» dentro il testo della nota non è una richiesta
+     di prenotazione: con una nota si guarda solo la parte prima di «nota». */
+  const head = wantsNote && noteKw ? text.slice(0, noteKw.index) : text;
+  const bookingKw = /\b(prenot\w*|riserv\w*|blocc\w*)\b/i.test(head);
   const deskKw = /\b(postazion\w*|scrivania|scrivanie)\b/i.test(text);
   const wantsBooking = bookingKw ? true : deskKw && !wantsNote;
 

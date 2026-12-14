@@ -10,9 +10,8 @@ import { fmtEUR } from "@/lib/jarvis/format";
 import { takePendingPrompt } from "@/lib/jarvis/controllers/pending-prompt";
 import { collectBubbles, countUserMessages } from "@/lib/jarvis/models/chat-model";
 import { cn } from "@/lib/utils";
-import { ActionSidePane } from "./action-side-pane";
+import { ActionSidePane, type WindowEntry } from "./action-side-pane";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
-import type { WindowEntry } from "./chat-windows";
 import { Composer } from "./composer";
 import { PromptPill } from "./prompt-pill";
 import { SUGGESTIONS } from "./suggestions";
@@ -24,13 +23,15 @@ const TOTAL_FIN = financeFrameForTags(ALL_TAG_IDS);
 
 /*
   Schermata dell'amministratore (Design 1A · Split-Pane Persistente):
-  quattro chat separate per area nella barra laterale; le azioni eseguite
+  quattro chat separate per area nella barra laterale; attesa indipendente
+  per area (pendingByArea) e allegati inoltrati dalla mappa. Le azioni eseguite
   si aprono nel pannello destro a tab senza coprire la cronologia, e il
   pannello collassa automaticamente quando non ci sono schede aperte.
 */
 export function ChatApp() {
-  const { messagesByArea, hydrated, pending, send, patchBubble, resetDemo } = useChat();
+  const { messagesByArea, hydrated, pendingByArea, send, patchBubble, resetDemo } = useChat();
   const [area, setArea] = useState<Area>("soldi");
+  const pending = pendingByArea[area];
   const messages = useMemo(() => messagesByArea[area] ?? [], [messagesByArea, area]);
   const [draft, setDraft] = useState("");
   const [windows, setWindows] = useState<WindowEntry[]>([]);
@@ -38,7 +39,7 @@ export function ChatApp() {
   const slotRef = useRef(0);
   const { theme } = useTheme();
 
-  /* Domanda lasciata dalla barra della mappa: parte appena la cronologia è pronta. */
+  /* Domanda lasciata dalla barra della mappa (testo + eventuali allegati): parte appena la cronologia è pronta. */
   const pickedUp = useRef(false);
   useEffect(() => {
     if (!hydrated || pickedUp.current) return;
@@ -47,7 +48,7 @@ export function ChatApp() {
     if (!p) return;
     const raf = requestAnimationFrame(() => {
       setArea(p.area);
-      void send(p.text, p.area, []);
+      void send(p.text, p.area, p.files ?? []);
     });
     return () => cancelAnimationFrame(raf);
   }, [hydrated, send]);
@@ -55,7 +56,7 @@ export function ChatApp() {
   const counts = useMemo(() => countUserMessages(messagesByArea), [messagesByArea]);
   const allBubbles = useMemo(() => collectBubbles(messagesByArea), [messagesByArea]);
 
-  const openBubble = useCallback((bubble: Bubble, origin: DOMRect | null) => {
+  const openBubble = useCallback((bubble: Bubble, origin: DOMRect | null = null) => {
     setWindows((ws) => {
       const existing = ws.find((w) => w.bubble.id === bubble.id);
       if (existing) return ws;

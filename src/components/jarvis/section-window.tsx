@@ -20,13 +20,21 @@ import { ALL_TAG_IDS, type TagId } from "@/lib/jarvis/data";
   schermo.
 */
 
-export function windowMeta(id: string): WindowMeta {
+function buildWindowMeta(id: string): WindowMeta {
   const m = SECTION_META[id];
   return {
     title: m?.label ?? id,
     group: m && m.group !== "Nucleo" ? m.group : undefined,
     icon: m?.icon ?? FolderKanban,
   };
+}
+
+/* Un oggetto per id, sempre lo stesso: le cornici memoizzate non si ridisegnano per un meta "nuovo". */
+const metaCache = new Map<string, WindowMeta>();
+export function windowMeta(id: string): WindowMeta {
+  let m = metaCache.get(id);
+  if (!m) metaCache.set(id, (m = buildWindowMeta(id)));
+  return m;
 }
 
 export const SectionWindowBody = memo(function SectionWindowBody({
@@ -40,8 +48,8 @@ export const SectionWindowBody = memo(function SectionWindowBody({
   const meta = SECTION_META[id];
   const entry = SECTIONS[id];
   return (
-    <div className="@container flex flex-col gap-3 p-4">
-      {meta?.desc && <p className="max-w-[62ch] text-[12.5px] leading-relaxed text-[var(--jv-text-dim)]">{meta.desc}</p>}
+    <div data-subscreen className="@container flex flex-col gap-3 p-4">
+      {meta?.desc && <p className="max-w-[62ch] text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">{meta.desc}</p>}
       {entry?.tagFilter && <TagFilterBar active={tags} onChange={setTags} />}
       {entry ? <entry.Component tags={tags} onNavigate={onNavigate} /> : null}
     </div>

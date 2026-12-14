@@ -24,7 +24,7 @@ export interface SectionProps {
 
 /* ── Struttura ──────────────────────────────────────────────────────── */
 
-export const TITLE_CLS = "font-display text-[15px] font-semibold tracking-tight text-[var(--jv-ink)]";
+export const TITLE_CLS = "font-display text-[17.5px] font-semibold tracking-tight text-[var(--jv-ink)]";
 
 export function Page({ children }: { children: ReactNode }) {
   return <div className="flex min-w-0 flex-col gap-6">{children}</div>;
@@ -92,20 +92,20 @@ export function Kpi({
       </p>
       <p
         className={cn(
-          "jv-num text-[clamp(1.05rem,1.6vw,1.35rem)] font-semibold leading-tight",
+          "jv-num text-[clamp(1.2rem,1.85vw,1.55rem)] font-semibold leading-tight",
           tone === "warn" ? "text-[var(--jv-amber-ink)]" : "text-[var(--jv-ink)]",
         )}
       >
         {value}
       </p>
-      {sub && <p className="text-[11.5px] leading-snug text-[var(--jv-text-dim)]">{sub}</p>}
+      {sub && <p className="text-[13.5px] leading-snug text-[var(--jv-text-dim)]">{sub}</p>}
     </div>
   );
 }
 
 /* ── Righe ──────────────────────────────────────────────────────────── */
 
-export const ROW_CLS = "rounded-md bg-[var(--jv-inset)] px-3 py-2.5";
+export const ROW_CLS = "jv-row rounded-md bg-[var(--jv-inset)] px-3 py-2.5";
 
 export function Row({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn(ROW_CLS, className)}>{children}</div>;
@@ -115,7 +115,7 @@ export function Row({ children, className }: { children: ReactNode; className?: 
 export function RowText({ title, sub, className }: { title: ReactNode; sub?: ReactNode; className?: string }) {
   return (
     <span className={cn("block min-w-0 flex-1 basis-40 leading-snug", className)}>
-      <span className="block text-[12.5px] font-medium text-[var(--jv-ink)]">{title}</span>
+      <span className="block text-[14.5px] font-medium text-[var(--jv-ink)]">{title}</span>
       {sub && <span className="jv-label mt-0.5 block">{sub}</span>}
     </span>
   );
@@ -166,7 +166,13 @@ export function TagChip({ tags, className }: { tags: readonly TagId[]; className
         const tag = PERIMETER_TAGS.find((p) => p.id === t);
         if (!tag) return null;
         return (
-          <span key={t} title={tag.label} className="jv-label flex items-center gap-1 whitespace-nowrap">
+          <span
+            key={t}
+            data-tag={t}
+            title={tag.label}
+            className="jv-label flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5"
+            style={{ background: `color-mix(in oklab, ${tag.color} 16%, transparent)` }}
+          >
             <span className="h-1.5 w-1.5 rounded-full ring-1 ring-[color-mix(in_oklab,var(--jv-ink)_30%,transparent)]" style={{ background: tag.color }} aria-hidden />
             {tag.short}
           </span>
@@ -184,7 +190,7 @@ export type StatusTone = "info" | "warn" | "muted" | "done" | "live";
 export function Status({ tone, children, className }: { tone: StatusTone; children: ReactNode; className?: string }) {
   const variant = tone === "info" ? "cobalt" : tone === "warn" || tone === "live" ? "amber" : "neutral";
   return (
-    <Badge variant={variant} className={cn("px-2 py-0.5 text-[11px]", className)}>
+    <Badge variant={variant} className={cn("px-2 py-0.5 text-[13px]", className)}>
       {tone === "warn" && <TriangleAlert aria-hidden />}
       {tone === "done" && <CheckCircle2 aria-hidden />}
       {tone === "live" && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current motion-safe:animate-pulse" />}
@@ -269,7 +275,7 @@ export function SegmentBar({
       </div>
       <ul className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1">
         {parts.map((p) => (
-          <li key={p.id} className="flex items-center gap-3 text-[12px]">
+          <li key={p.id} className="flex items-center gap-3 text-[14px]">
             <span className="flex min-w-0 items-center gap-2 text-[var(--jv-text-dim)]">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: BAR_COLOR[p.tone] }} aria-hidden />
               <span className="truncate">{p.label}</span>
@@ -284,7 +290,7 @@ export function SegmentBar({
 
 /* ── Azioni ─────────────────────────────────────────────────────────── */
 
-const ACTION_CLS = "h-7 gap-1.5 px-2.5 text-[12px] font-medium";
+const ACTION_CLS = "h-7 gap-1.5 px-2.5 text-[14px] font-medium";
 
 export function Action({
   children,
@@ -334,14 +340,14 @@ export function NavCard({
       className="neu-raised group flex h-full w-full min-w-0 flex-col items-start gap-1 rounded-lg border border-[var(--jv-border)] bg-[var(--jv-surface)] p-3 text-left outline-none transition-colors hover:border-[var(--jv-cobalt)]/50 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
     >
       <span className="flex w-full items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
+        <span className="flex items-center gap-1.5 text-[14.5px] font-semibold text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
           <Icon className="h-3.5 w-3.5" aria-hidden />
           {title}
         </span>
         {badge}
       </span>
-      <span className="jv-num text-[16px] font-semibold leading-tight text-[var(--jv-ink)]">{value}</span>
-      <span className="text-[11.5px] leading-snug text-[var(--jv-text-dim)]">{sub}</span>
+      <span className="jv-num text-[18.5px] font-semibold leading-tight text-[var(--jv-ink)]">{value}</span>
+      <span className="text-[13.5px] leading-snug text-[var(--jv-text-dim)]">{sub}</span>
     </button>
   );
 }

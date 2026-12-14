@@ -14,28 +14,38 @@ import {
   type RatioId,
   type Size,
 } from "./geometry";
-import type { LayoutItem } from "./layouts-storage";
 import { reducer, initialState } from "./state";
-import { readLayouts, writeLayouts, type SavedLayout } from "./layouts-storage";
+import { DEFAULT_LAYOUTS_KEY, readLayouts, writeLayouts, type LayoutItem, type SavedLayout } from "./layouts-storage";
 
 /* ── Hook: stato delle finestre + azioni stabili ────────────────────── */
 
-export function useWindowManager(bounds: Size) {
+export interface WindowManagerOptions {
+  /** Chiave localStorage delle disposizioni: mappa e chat tengono le loro. */
+  layoutsKey?: string;
+  /** Finestre che si possono ancora aprire: una disposizione salvata salta le altre. */
+  accepts?: (id: string) => boolean;
+}
+
+export function useWindowManager(bounds: Size, { layoutsKey = DEFAULT_LAYOUTS_KEY, accepts }: WindowManagerOptions = {}) {
   const [state, dispatch] = useReducer(reducer, initialState);
-  const [layouts, setLayouts] = useState<SavedLayout[]>([]);
+  const [layouts, setLayoutsState] = useState<SavedLayout[]>([]);
 
   /* Le azioni leggono le misure correnti da un ref, così restano stabili. */
   const boundsRef = useRef<Size>(bounds);
   const stateRef = useRef(state);
+  const layoutsRef = useRef(layouts);
+  const optsRef = useRef({ layoutsKey, accepts });
   useEffect(() => {
     boundsRef.current = bounds;
     stateRef.current = state;
+    layoutsRef.current = layouts;
+    optsRef.current = { layoutsKey, accepts };
   });
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => setLayouts(readLayouts()));
+    const raf = requestAnimationFrame(() => setLayoutsState(readLayouts(layoutsKey)));
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [layoutsKey]);
 
   /* Cambio di misura della scena (es. si apre l'assistente): le finestre rientrano. */
   useEffect(() => {
@@ -46,6 +56,12 @@ export function useWindowManager(bounds: Size) {
     const b = (): Size => {
       const cur = boundsRef.current;
       return cur.w > 0 && cur.h > 0 ? cur : { w: 1000, h: 700 };
+    };
+    /* Il salvataggio sta fuori dall'aggiornamento di stato, che deve restare puro. */
+    const setLayouts = (next: SavedLayout[]) => {
+      layoutsRef.current = next;
+      setLayoutsState(next);
+      writeLayouts(next, optsRef.current.layoutsKey);
     };
     return {
       open: (id: string) => dispatch({ type: "open", id, bounds: b() }),
@@ -73,19 +89,14 @@ export function useWindowManager(bounds: Size) {
             maximized: w.maximized,
           }));
         const layout: SavedLayout = { id: Date.now().toString(36), name: name.trim(), items };
-        setLayouts((prev) => {
-          const next = [...prev, layout];
-          writeLayouts(next);
-          return next;
-        });
+        setLayouts([...layoutsRef.current, layout]);
       },
-      applyLayout: (layout: SavedLayout) => dispatch({ type: "applyLayout", layout, bounds: b() }),
-      deleteLayout: (id: string) =>
-        setLayouts((prev) => {
-          const next = prev.filter((l) => l.id !== id);
-          writeLayouts(next);
-          return next;
-        }),
+      applyLayout: (layout: SavedLayout) => {
+        const ok = optsRef.current.accepts;
+        const items = ok ? layout.items.filter((it) => ok(it.id)) : layout.items;
+        dispatch({ type: "applyLayout", layout: { ...layout, items }, bounds: b() });
+      },
+      deleteLayout: (id: string) => setLayouts(layoutsRef.current.filter((l) => l.id !== id)),
     };
   }, []);
 

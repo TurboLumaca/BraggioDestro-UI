@@ -1,8 +1,10 @@
 import type { TagId } from "@/lib/jarvis/data";
+import { at, atWorkday, fromToday, monthly, shortDay } from "./scenario";
 
 /*
   Progetti · dati fittizi. Il progetto con la scheda dedicata è Monitor
-  Braggio 2.0 (kickoff 21/11/2026, vedi le note dell'archivio video).
+  Braggio 2.0 (kickoff dodici giorni prima dello scenario, vedi le note
+  dell'archivio video). Le date seguono la data vera (scenario.ts).
 */
 
 export type Health = "nei-tempi" | "da-seguire" | "fermo";
@@ -29,7 +31,7 @@ export const PROJECTS: Project[] = [
     tags: ["GENIO", "LBC"],
     progress: 42,
     health: "nei-tempi",
-    nextMilestone: { label: "Design della dashboard", date: "12/12/2026" },
+    nextMilestone: { label: "Design della dashboard", date: at("12/12/2026") },
     section: "monitor-braggio",
   },
   {
@@ -40,7 +42,7 @@ export const PROJECTS: Project[] = [
     tags: ["GENIO", "LBC"],
     progress: 85,
     health: "da-seguire",
-    nextMilestone: { label: "Coda sotto i 5 video", date: "19/12/2026" },
+    nextMilestone: { label: "Coda sotto i 5 video", date: at("19/12/2026") },
   },
   {
     id: "PR-3",
@@ -50,17 +52,17 @@ export const PROJECTS: Project[] = [
     tags: ["GENIO"],
     progress: 30,
     health: "nei-tempi",
-    nextMilestone: { label: "Bozza condivisa con i tutor", date: "15/12/2026" },
+    nextMilestone: { label: "Bozza condivisa con i tutor", date: at("15/12/2026") },
   },
   {
     id: "PR-4",
     name: "Chiusura contabile 2026",
-    summary: "Riconciliazione dei saldi, F24 di dicembre, compenso amministratore e dividendi LBC.",
+    summary: "Riconciliazione dei saldi, F24 di fine anno, compenso amministratore e dividendi LBC.",
     owner: "Luca Braggion",
     tags: ["GENIO", "LBC", "PIVA"],
     progress: 55,
     health: "nei-tempi",
-    nextMilestone: { label: "F24 del 16/12 pagati", date: "16/12/2026" },
+    nextMilestone: { label: `F24 del ${shortDay(monthly(16))} pagati`, date: monthly(16) },
   },
 ];
 
@@ -74,13 +76,16 @@ export interface Milestone {
   detail: string;
 }
 
+/** Revisione del design della dashboard. */
+export const MONITOR_REVIEW = atWorkday("09/12/2026");
+
 export const MONITOR_MILESTONES: Milestone[] = [
-  { id: "MS-1", label: "Kickoff", date: "21/11/2026", state: "fatto", detail: "Obiettivi e perimetro approvati dall'Owner." },
-  { id: "MS-2", label: "API di monitoraggio", date: "28/11/2026", state: "fatto", detail: "Servizi, NAS, backup, coda video e UPS esposti in sola lettura." },
-  { id: "MS-3", label: "Design della dashboard", date: "12/12/2026", state: "in-corso", detail: "Bozza della pagina di stato, revisione il 09/12 alle 11:00." },
-  { id: "MS-4", label: "Interfaccia per l'Owner", date: "19/12/2026", state: "pianificato", detail: "Pagina di stato dentro JARVIS, riservata all'Owner." },
-  { id: "MS-5", label: "Avvisi Telegram", date: "09/01/2027", state: "pianificato", detail: "Servizio fermo o spazio libero sotto il 10%." },
-  { id: "MS-6", label: "Collaudo", date: "23/01/2027", state: "pianificato", detail: "Prova con interruzione simulata di un servizio." },
+  { id: "MS-1", label: "Kickoff", date: at("21/11/2026"), state: "fatto", detail: "Obiettivi e perimetro approvati dall'Owner." },
+  { id: "MS-2", label: "API di monitoraggio", date: at("28/11/2026"), state: "fatto", detail: "Servizi, NAS, backup, coda video e UPS esposti in sola lettura." },
+  { id: "MS-3", label: "Design della dashboard", date: at("12/12/2026"), state: "in-corso", detail: `Bozza della pagina di stato, revisione il ${shortDay(MONITOR_REVIEW)} alle 11:00.` },
+  { id: "MS-4", label: "Interfaccia per l'Owner", date: at("19/12/2026"), state: "pianificato", detail: "Pagina di stato dentro JARVIS, riservata all'Owner." },
+  { id: "MS-5", label: "Avvisi Telegram", date: at("09/01/2027"), state: "pianificato", detail: "Servizio fermo o spazio libero sotto il 10%." },
+  { id: "MS-6", label: "Collaudo", date: at("23/01/2027"), state: "pianificato", detail: "Prova con interruzione simulata di un servizio." },
 ];
 
 export interface ServiceStatus {
@@ -108,13 +113,6 @@ export const NAS_TREND = [
   3.66, 3.68, 3.7, 3.72, 3.75, 3.78, 3.8, 3.82, 3.84,
 ];
 
-/** Video elaborati al giorno nell'ultima settimana (27/11 → 03/12). */
-export const JOBS_WEEK = [
-  { day: "27", n: 4 },
-  { day: "28", n: 5 },
-  { day: "29", n: 1 },
-  { day: "30", n: 3 },
-  { day: "01", n: 7 },
-  { day: "02", n: 5 },
-  { day: "03", n: 6 },
-];
+/** Video elaborati al giorno negli ultimi sette giorni, oggi compreso. */
+const JOBS_PER_DAY = [4, 5, 1, 3, 7, 5, 6];
+export const JOBS_WEEK = JOBS_PER_DAY.map((n, i) => ({ date: fromToday(i - 6), day: fromToday(i - 6).slice(0, 2), n }));

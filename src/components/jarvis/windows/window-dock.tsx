@@ -40,11 +40,11 @@ export function Dock({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 16 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="neu-raised pointer-events-auto absolute bottom-2.5 left-1/2 z-[100000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
+      className="neu-raised pointer-events-auto absolute inset-y-0 right-3 my-auto h-fit max-h-[calc(100%-1.5rem)] z-[100000] flex w-44 flex-col items-stretch gap-1 overflow-y-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
       role="toolbar"
       aria-label="Finestre aperte e disposizioni"
     >
@@ -54,17 +54,17 @@ export function Dock({
         aria-pressed={allMinimized}
         onClick={() => api.minimizeAll()}
         className={cn(
-          "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+          "flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
           allMinimized
             ? "bg-[var(--jv-cobalt)] text-[var(--jv-on-accent)]"
             : "text-[var(--jv-ink)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)]",
         )}
       >
         <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="hidden sm:inline">Mostra Mappa</span>
+        <span className="truncate">Mostra Mappa</span>
       </button>
 
-      <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--jv-border)]" aria-hidden />
+      <span className="my-0.5 h-px w-full shrink-0 bg-[var(--jv-border)]" aria-hidden />
 
       {wins.map((w) => {
         const m = getMeta(w.id);
@@ -84,7 +84,7 @@ export function Dock({
             onClick={() => (isTop ? api.minimize(w.id) : api.focus(w.id))}
             aria-pressed={isTop}
             className={cn(
-              "relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+              "relative flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
               isTop
                 ? "bg-[var(--jv-cobalt)] text-[var(--jv-on-accent)]"
                 : w.minimized
@@ -101,17 +101,17 @@ export function Dock({
         );
       })}
 
-      <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--jv-border)]" aria-hidden />
+      <span className="my-0.5 h-px w-full shrink-0 bg-[var(--jv-border)]" aria-hidden />
 
       <button
         type="button"
         title="Affianca le finestre visibili senza sovrapposizioni"
         disabled={visibleCount < 2}
         onClick={() => api.tile()}
-        className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+        className="flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
       >
         <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="hidden sm:inline">Affianca</span>
+        <span className="truncate">Affianca</span>
       </button>
 
       <Popover open={open} onOpenChange={setOpen}>
@@ -120,13 +120,13 @@ export function Dock({
             type="button"
             aria-label="Disposizioni delle finestre"
             title="Disposizioni delle finestre"
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+            className="flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
           >
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
             <span className="hidden sm:inline">Disposizioni</span>
           </button>
         </PopoverTrigger>
-        <PopoverContent side="top" align="end" className="w-72 p-3">
+        <PopoverContent side="left" align="end" className="w-72 p-3">
           <div className="flex gap-2">
             <Button
               type="button"

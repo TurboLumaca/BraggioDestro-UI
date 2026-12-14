@@ -36,7 +36,7 @@ export function TagFilterBar({
         size="sm"
         onClick={() => onChange(ALL_TAG_IDS)}
         disabled={allOn}
-        className="h-auto p-0 py-1 text-[12px] font-medium text-[var(--jv-cobalt)] underline decoration-[var(--jv-cobalt)]/40 underline-offset-4 hover:decoration-[var(--jv-cobalt)] disabled:opacity-100 data-[all=true]:font-semibold data-[all=true]:text-[var(--jv-ink)] data-[all=true]:no-underline"
+        className="h-auto p-0 py-1 text-[14px] font-medium text-[var(--jv-cobalt)] underline decoration-[var(--jv-cobalt)]/40 underline-offset-4 hover:decoration-[var(--jv-cobalt)] disabled:opacity-100 data-[all=true]:font-semibold data-[all=true]:text-[var(--jv-ink)] data-[all=true]:no-underline"
         data-all={allOn}
       >
         Tutti i perimetri
@@ -49,18 +49,20 @@ export function TagFilterBar({
           onChange(next.length === 0 ? ALL_TAG_IDS : (next as TagId[]));
         }}
         aria-label="Filtro perimetri"
-        className="flex-wrap gap-x-1"
+        className="flex-wrap gap-1.5"
       >
         {PERIMETER_TAGS.map((tag) => (
           <Tooltip key={tag.id}>
             <TooltipTrigger asChild>
               <ToggleGroupItem
                 value={tag.id}
+                data-tag={tag.id}
+                style={{ "--tag": tag.color } as React.CSSProperties}
                 aria-label={tag.label}
-                className="group/tag h-auto flex-none gap-1.5 rounded-md px-2 py-1 text-[12px] font-normal text-[var(--jv-text-faint)] hover:bg-transparent hover:text-[var(--jv-text-dim)] data-[state=on]:bg-transparent data-[state=on]:font-medium data-[state=on]:text-[var(--jv-ink)]"
+                className="jv-tag group/tag h-auto flex-none gap-1.5 rounded-full px-3 py-1 text-[14px] font-normal text-[var(--jv-text-faint)] hover:text-[var(--jv-text-dim)] aria-pressed:font-semibold aria-pressed:text-[var(--jv-ink)]"
               >
                 <span
-                  className="h-2 w-2 rounded-full border transition-colors group-data-[state=off]/tag:!bg-transparent"
+                  className="h-2 w-2 rounded-full border transition-colors group-aria-[pressed=false]/tag:!bg-transparent"
                   style={{ borderColor: tag.color, background: tag.color }}
                   aria-hidden
                 />

@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { memo, useRef, useState } from "react";
 import {
   Pin,
   PinOff,
@@ -86,7 +86,7 @@ function NavSubBadge({
   );
 }
 
-export function Sidebar({ active, onSelect }: SidebarProps) {
+function SidebarBase({ active, onSelect }: SidebarProps) {
   /* Scorrimento: al passaggio del mouse la barra si apre e si richiude da
      sola. Il bottone la fissa aperta; ricliccandolo torna a scorrere. */
   const [pinned, setPinned] = useState(false);
@@ -453,3 +453,6 @@ export function MobileSidebar({
     </Sheet>
   );
 }
+
+/* memo: non si ridisegna mentre si spostano le finestre della mappa. */
+export const Sidebar = memo(SidebarBase);

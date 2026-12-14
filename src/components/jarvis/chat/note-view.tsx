@@ -28,9 +28,11 @@ const HOURS = Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }, (_, i) => D
 export function NoteView({
   bubble,
   onChanged,
+  className,
 }: {
-  bubble: NoteBubble;
+  bubble: Pick<NoteBubble, "meetingId" | "noteId">;
   onChanged: (patch: { removed: boolean }) => void;
+  className?: string;
 }) {
   const [meetingId, setMeetingId] = useState(bubble.meetingId);
   const note = meetingId === bubble.meetingId ? `&note=${encodeURIComponent(bubble.noteId)}` : "";
@@ -75,7 +77,7 @@ export function NoteView({
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]">
+    <div className={cn("grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)]", className)}>
       {/* Giornata */}
       <section aria-label="Giornata">
         <h3 className="jv-label mb-2">Giornata, {fmtDateHuman(meeting.date)}</h3>

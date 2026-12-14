@@ -4,15 +4,15 @@ import { ArrowDownRight, ArrowUpRight, Landmark, Scale, Upload, Wallet } from "l
 import { AreaSparkline } from "@/components/charts/sparkline";
 import {
   ENTITY_OF_TAG,
-  FINANCE_BY_ENTITY,
   PERIMETER_TAGS,
   SDI_INVOICES,
   financeFrameForTags,
   type SdiInvoice,
 } from "@/lib/jarvis/data";
 import { fmtEUR, fmtEURCompact, fmtEURSigned } from "@/lib/jarvis/format";
-import { daysUntil, parseIt, relDays } from "@/lib/jarvis/sections/scenario";
+import { daysUntil, parseIt, plusDays, relDays } from "@/lib/jarvis/sections/scenario";
 import { AnimatedNumber } from "@/components/jarvis/motion-primitives";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import {
   Action,
   Bar,
@@ -38,12 +38,8 @@ import {
 
 const ENTITY_TAG = (id: string) => PERIMETER_TAGS.find((t) => ENTITY_OF_TAG[t.id] === id)?.id ?? "GENIO";
 
-/** Scadenza di pagamento attesa per le fatture emesse (30 giorni). */
-const EXPECTED_PAYMENT: Record<string, string> = {
-  "FT-2026-119": "31/12/2026",
-  "FT-2026-118": "28/12/2026",
-  "FT-2026-114": "21/12/2026",
-};
+/** Pagamento atteso per le fatture emesse: 30 giorni dall'emissione. */
+const expectedPayment = (issued: string) => plusDays(issued, 30);
 const INVOICE_TAG: Record<string, "GENIO" | "LBC"> = {
   "FT-2026-119": "GENIO",
   "FT-2026-118": "GENIO",
@@ -60,9 +56,10 @@ const dueSort = (due: string) => (/^\d\d\/\d\d\/\d{4}$/.test(due) ? parseIt(due)
 
 export function Liquidita({ tags }: SectionProps) {
   const notify = useNotify();
-  const fin = financeFrameForTags(tags);
+  const paidF24 = useSectionActions((s) => s.paidF24);
+  const fin = financeFrameForTags(tags, paidF24);
   const activeTags = PERIMETER_TAGS.filter((t) => tags.includes(t.id));
-  const frames = activeTags.map((t) => FINANCE_BY_ENTITY[ENTITY_OF_TAG[t.id]]);
+  const frames = activeTags.map((t) => financeFrameForTags([t.id], paidF24));
 
   const outflows = frames
     .flatMap((f) => f.componentiUscite.map((c) => ({ ...c, tag: ENTITY_TAG(f.entityId), id: `${f.entityId}-${c.label}` })))
@@ -172,11 +169,11 @@ export function Liquidita({ tags }: SectionProps) {
           render={({ tag, frame }) => (
             <Row>
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--jv-ink)]">
+                <span className="flex items-center gap-2 text-[14.5px] font-semibold text-[var(--jv-ink)]">
                   <span className="h-2 w-2 rounded-full" style={{ background: tag.color }} aria-hidden />
                   {tag.label}
                 </span>
-                <span className="jv-num text-[13px] font-semibold text-[var(--jv-ink)]">
+                <span className="jv-num text-[15px] font-semibold text-[var(--jv-ink)]">
                   {fmtEUR(frame.margineLibero)}
                   <span className="jv-label ml-1.5 font-normal">margine</span>
                 </span>
@@ -210,10 +207,10 @@ export function Liquidita({ tags }: SectionProps) {
             const d = daysUntil(o.due);
             return (
               <Row className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="jv-num w-[3.2rem] shrink-0 text-[12.5px] font-semibold text-[var(--jv-ink)]">{o.due.slice(0, 5)}</span>
+                <span className="jv-num w-[3.2rem] shrink-0 text-[14.5px] font-semibold text-[var(--jv-ink)]">{o.due.slice(0, 5)}</span>
                 <RowText title={o.label} sub={relDays(d)} />
                 <TagChip tags={[o.tag]} />
-                <span className="jv-num ml-auto shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(o.amount)}</span>
+                <span className="jv-num ml-auto shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(o.amount)}</span>
               </Row>
             );
           }}
@@ -225,7 +222,7 @@ export function Liquidita({ tags }: SectionProps) {
             </p>
             <ul aria-label="Uscite senza data fissa" className="grid gap-x-6 gap-y-1 @xl:grid-cols-2">
               {undated.map((u) => (
-                <li key={u.id} className="flex items-baseline justify-between gap-3 text-[12.5px]">
+                <li key={u.id} className="flex items-baseline justify-between gap-3 text-[14.5px]">
                   <span className="flex min-w-0 items-center gap-2 text-[var(--jv-text-dim)]">
                     <span>{u.label}</span>
                     <TagChip tags={[u.tag]} />
@@ -262,10 +259,10 @@ export function Liquidita({ tags }: SectionProps) {
                       <span className="jv-num">{inv.id}</span>, {inv.subject}
                     </>
                   }
-                  sub={`Emessa il ${inv.issued}, pagamento atteso il ${EXPECTED_PAYMENT[inv.id]}`}
+                  sub={`Emessa il ${inv.issued}, pagamento atteso il ${expectedPayment(inv.issued)}`}
                 />
                 <Status tone={st.tone}>{st.label}</Status>
-                <span className="jv-num ml-auto shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(inv.amount)}</span>
+                <span className="jv-num ml-auto shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(inv.amount)}</span>
               </Row>
             );
           }}

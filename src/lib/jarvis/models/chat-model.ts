@@ -21,13 +21,15 @@ export interface ChatState {
   chats: ChatsByArea;
   /** La cronologia è stata letta dall'archivio (prima è vuota). */
   hydrated: boolean;
-  /** Una richiesta è in viaggio. */
-  pending: boolean;
+  /** Aree con una richiesta in viaggio: l'attesa si vede solo nella chat che l'ha mandata. */
+  pending: Record<Area, boolean>;
 }
 
 export const emptyChats = (): ChatsByArea => ({ soldi: [], collaboratori: [], riunioni: [], progetti: [] });
 
-export const initialChatState: ChatState = { chats: emptyChats(), hydrated: false, pending: false };
+const noPending = (): Record<Area, boolean> => ({ soldi: false, collaboratori: false, riunioni: false, progetti: false });
+
+export const initialChatState: ChatState = { chats: emptyChats(), hydrated: false, pending: noPending() };
 
 let uid = 0;
 export const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++uid}`;
@@ -66,8 +68,8 @@ export function withMessage(state: ChatState, message: ChatMessage): ChatState {
   return { ...state, chats: { ...state.chats, [message.area]: [...list, message] } };
 }
 
-export function withPending(state: ChatState, pending: boolean): ChatState {
-  return state.pending === pending ? state : { ...state, pending };
+export function withPending(state: ChatState, area: Area, pending: boolean): ChatState {
+  return state.pending[area] === pending ? state : { ...state, pending: { ...state.pending, [area]: pending } };
 }
 
 /** Aggiorna l'anteprima di una bolla dopo un'azione fatta nella sua vista. */

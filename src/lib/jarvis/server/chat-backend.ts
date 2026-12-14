@@ -3,10 +3,9 @@ import type { ChatRequest, ChatResponse, ToolStep, VideoSourceLink } from "@/lib
 
 /*
   CONTROLLER lato server. La route /api/chat valida la richiesta e la passa qui.
-  Di default inoltra la domanda al backend reale FastAPI di JARVIS
-  (http://127.0.0.1:8000/api/v1/assistant/chat) autenticandosi lato server come
-  OWNER, e traduce la risposta nel contratto ChatResponse della UI.
-  Se il backend non è raggiungibile, ripiega in modo trasparente su runAgent().
+  Se JARVIS_CHAT_URL è impostato usa quel gateway diretto; altrimenti inoltra
+  al backend reale FastAPI di JARVIS (http://127.0.0.1:8000/api/v1/assistant/chat)
+  e ripiega su runAgent() se offline.
 */
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -131,8 +130,8 @@ async function callFastApiAssistant(baseUrl: string, request: ChatRequest): Prom
   };
 }
 
-async function callCustomBackend(url: string, request: ChatRequest): Promise<ChatResponse> {
-  const token = process.env.JARVIS_BACKEND_TOKEN;
+async function callBackend(url: string, request: ChatRequest): Promise<ChatResponse> {
+  const token = process.env.JARVIS_CHAT_TOKEN ?? process.env.JARVIS_BACKEND_TOKEN;
   let res: Response;
   try {
     res = await fetch(`${url.replace(/\/$/, "")}/chat`, {
@@ -149,6 +148,9 @@ async function callCustomBackend(url: string, request: ChatRequest): Promise<Cha
 }
 
 export async function answerChat(request: ChatRequest): Promise<ChatResponse> {
+  const chatUrl = process.env.JARVIS_CHAT_URL;
+  if (chatUrl) return callBackend(chatUrl, request);
+
   const apiBase = process.env.JARVIS_API_BASE_URL ?? process.env.JARVIS_BACKEND_URL ?? DEFAULT_FASTAPI_BASE;
 
   /* Prima scelta: backend reale FastAPI (jarvis-alpha) con OpenRouter + FTS5 sulle 83 serate. */

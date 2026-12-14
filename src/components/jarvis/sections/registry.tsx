@@ -10,7 +10,7 @@ import { Riunioni } from "./riunioni";
 import { RiunioniFuture } from "./riunioni-future";
 import { RiunioniNote } from "./riunioni-note";
 import { Soldi } from "./soldi";
-import { Ufficio } from "./ufficio";
+import { Collaboratori, Postazioni, Ufficio } from "./ufficio";
 import type { SectionProps } from "./ui";
 
 /*
@@ -35,6 +35,9 @@ export const SECTIONS: Record<string, SectionEntry> = {
   fisco: { Component: Fisco, tagFilter: true },
   "costi-fissi": { Component: CostiFissi, tagFilter: true },
   rimborsi: { Component: Rimborsi, tagFilter: true },
+  /* Ufficio e collaboratori */
+  postazioni: { Component: Postazioni, tagFilter: true },
+  collaboratori: { Component: Collaboratori, tagFilter: true },
   /* Riunioni */
   "riunioni-future": { Component: RiunioniFuture, tagFilter: true },
   "riunioni-note": { Component: RiunioniNote, tagFilter: true },

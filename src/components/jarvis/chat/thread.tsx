@@ -126,7 +126,7 @@ function AssistantRow({
 }: {
   m: AssistantMessage;
   activeBubbleId?: string | null;
-  onOpenBubble: (b: Bubble, origin: DOMRect) => void;
+  onOpenBubble: (b: Bubble, origin?: DOMRect | null) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }) {
   const emerge = useEmerge();
@@ -294,7 +294,7 @@ export interface ThreadProps {
   pending: boolean;
   hydrated: boolean;
   activeBubbleId?: string | null;
-  onOpenBubble: (b: Bubble, origin: DOMRect) => void;
+  onOpenBubble: (b: Bubble, origin?: DOMRect | null) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }
 

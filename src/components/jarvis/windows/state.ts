@@ -59,8 +59,8 @@ export function reducer(s: State, a: Action): State {
       }
       /* La prima finestra si apre al centro, le successive a cascata. */
       const u = usable(a.bounds);
-      const w = Math.min(clamp(u.w * 0.52, 420, 760), u.w);
-      const h = Math.min(clamp(u.h * 0.72, 320, 620), u.h);
+      const w = Math.min(clamp(u.w * 0.58, 480, 860), u.w);
+      const h = Math.min(clamp(u.h * 0.8, 360, 700), u.h);
       const n = s.wins.length % 6;
       const rect = fitRect({ w, h, x: (u.w - w) / 2 + n * 30, y: (u.h - h) / 2 + n * 30 }, u);
       return {

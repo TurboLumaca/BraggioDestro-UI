@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
-import { applyOp, getBookingView, getNoteView, resetStore } from "@/lib/jarvis/chat/connectors";
+import { applyOp, getBookingView, getNoteView, listAgenda, listBookings, listMeetings, resetStore } from "@/lib/jarvis/chat/connectors";
 import type { GestionaleOp } from "@/lib/jarvis/chat/types";
 
 export const dynamic = "force-dynamic";
 
 /* GET /api/gestionale?kind=booking&id=… | kind=meeting-note&id=<riunione>&note=<nota>
-   Modello completo della vista che si apre ingrandendo una bolla. */
+   Modello completo della vista che si apre ingrandendo una bolla.
+   kind=bookings | meetings | agenda: elenchi per le schermate della mappa. */
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const kind = url.searchParams.get("kind");
   const id = url.searchParams.get("id") ?? "";
 
+  if (kind === "bookings") return NextResponse.json(listBookings());
+  if (kind === "meetings") return NextResponse.json(listMeetings());
+  if (kind === "agenda") return NextResponse.json(listAgenda());
   if (kind === "booking") {
     const view = getBookingView(id);
     return view
@@ -26,6 +30,9 @@ export async function GET(request: Request) {
   return NextResponse.json({ error: "Tipo di vista non valido." }, { status: 400 });
 }
 
+const isIsoDate = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const isMinute = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 24 * 60;
+
 function isOp(raw: unknown): raw is GestionaleOp {
   if (!raw || typeof raw !== "object") return false;
   const o = raw as Record<string, unknown>;
@@ -36,6 +43,21 @@ function isOp(raw: unknown): raw is GestionaleOp {
       return typeof o.meetingId === "string" && typeof o.text === "string" && o.text.length <= 2000;
     case "delete-note":
       return typeof o.noteId === "string";
+    case "book-desk":
+      return (
+        typeof o.roomId === "string" &&
+        typeof o.deskId === "string" &&
+        isIsoDate(o.date) &&
+        isMinute(o.start) &&
+        isMinute(o.end)
+      );
+    case "move-meeting":
+      return (
+        typeof o.meetingId === "string" &&
+        isIsoDate(o.date) &&
+        isMinute(o.start) &&
+        (o.place === undefined || (typeof o.place === "string" && o.place.length <= 80))
+      );
     default:
       return false;
   }

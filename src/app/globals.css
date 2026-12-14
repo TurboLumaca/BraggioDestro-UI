@@ -352,6 +352,24 @@
   font-weight: 500;
   color: var(--jv-text-faint);
 }
+/* Sottoschermate (finestre di sezione): testi più grandi del resto. */
+[data-subscreen] .jv-label {
+  font-size: 0.85rem;
+}
+/* Perimetri: il filtro attivo prende il colore del suo pallino; quello spento resta neutro.
+   Le sottoschermate mostrano il perimetro con una striscia a sinistra della riga. */
+[data-subscreen] .jv-tag.jv-tag[aria-pressed="false"] {
+  background: transparent;
+  box-shadow: none;
+}
+[data-subscreen] .jv-tag.jv-tag[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--tag) 20%, var(--jv-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tag) 70%, transparent);
+}
+[data-subscreen] .jv-row:has([data-tag="LBC"]) { box-shadow: inset 3px 0 0 #94A3B8; }
+[data-subscreen] .jv-row:has([data-tag="GENIO"]) { box-shadow: inset 3px 0 0 #1D5CD6; }
+[data-subscreen] .jv-row:has([data-tag="PIVA"]) { box-shadow: inset 3px 0 0 #242830; }
+[data-subscreen] .jv-row:has([data-tag="PRIVATO"]) { box-shadow: inset 3px 0 0 #F59E0B; }
 .jv-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

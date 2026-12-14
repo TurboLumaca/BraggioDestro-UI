@@ -10,7 +10,12 @@ import { cn } from "@/lib/utils";
 import { BookingView } from "./booking-view";
 import { bubbleHeading } from "./bubble-card";
 import { NoteView } from "./note-view";
-import type { WindowEntry } from "./chat-windows";
+
+export interface WindowEntry {
+  bubble: Bubble;
+  origin: DOMRect | null;
+  slot: number;
+}
 
 const MAP_TARGET_BY_AREA: Record<Area, string> = {
   soldi: "soldi",

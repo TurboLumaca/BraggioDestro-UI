@@ -7,15 +7,19 @@ export type Size = { w: number; h: number };
 
 export const MIN_W = 300;
 export const MIN_H = 220;
-export const DOCK_SPACE = 60; /* striscia in basso lasciata libera alla dock */
+export const DOCK_SPACE = 188; /* colonna a destra lasciata libera alla dock (w-44 + right-3, window-dock.tsx) */
 export const COMPACT_BELOW = 640; /* sotto questa larghezza: una finestra a pieno schermo */
 export const KEEP_VISIBLE = 96; /* porzione di barra che deve restare raggiungibile */
 export const TITLEBAR_H = 40;
 
 export const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
-/* Area utile: la scena meno la striscia della dock. */
-export const usable = (b: Size): Size => ({ w: b.w, h: Math.max(b.h - DOCK_SPACE, MIN_H) });
+/* Area utile: la scena meno la colonna della dock a destra. In modalità
+   compatta la finestra occupa tutta la scena e la dock le sta sopra. */
+export const usable = (b: Size): Size => ({
+  w: b.w < COMPACT_BELOW ? b.w : Math.max(b.w - DOCK_SPACE, MIN_W),
+  h: b.h,
+});
 
 export function fitRect(r: Rect, b: Size): Rect {
   const w = Math.min(r.w, b.w);

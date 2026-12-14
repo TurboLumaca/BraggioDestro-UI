@@ -1,5 +1,7 @@
 import type { Area, ChatMessage } from "./types";
 import { fmtDateHuman, fmtMinutes, fmtRange, isoDate } from "./time";
+import { SDI_INVOICES } from "@/lib/jarvis/data";
+import { PROJECTS } from "@/lib/jarvis/sections/progetti";
 
 /*
   Interazioni precedenti mostrate al primo accesso, così la chat unica non
@@ -17,6 +19,9 @@ function at(offsetDays: number, h: number, min: number): string {
 export function seedHistory(): ChatMessage[] {
   const yesterday = isoDate(-1);
   const sentAt = new Date(at(-1, 12, 0));
+  /* I messaggi sono di ieri: testo e passi parlano del giorno com'era allora («oggi»). */
+  const sentDay = fmtDateHuman(yesterday, sentAt);
+  const monitor = PROJECTS.find((p) => p.id === "PR-1")!;
 
   return [
     {
@@ -39,9 +44,9 @@ export function seedHistory(): ChatMessage[] {
         "Le 3 bolle si aprono tutte insieme con «Apri tutte».",
       ].join("\n"),
       steps: [
-        { tool: "prenota_postazione", label: "Prenotazione postazione", status: "ok", detail: `Sala rossa, R2, ieri, ${fmtRange(660, 750)}` },
-        { tool: "prenota_postazione", label: "Prenotazione postazione", status: "ok", detail: `Stanzetta grigia, G1, ieri, ${fmtRange(540, 630)}` },
-        { tool: "aggiungi_nota_riunione", label: "Nota sulla riunione", status: "ok", detail: `Riunione con lo Studio Russo, ieri, ${fmtRange(690, 750)}` },
+        { tool: "prenota_postazione", label: "Prenotazione postazione", status: "ok", detail: `Sala rossa, R2, ${sentDay}, ${fmtRange(660, 750)}` },
+        { tool: "prenota_postazione", label: "Prenotazione postazione", status: "ok", detail: `Stanzetta grigia, G1, ${sentDay}, ${fmtRange(540, 630)}` },
+        { tool: "aggiungi_nota_riunione", label: "Nota sulla riunione", status: "ok", detail: `Riunione con lo Studio Russo, ${sentDay}, ${fmtRange(690, 750)}` },
       ],
       bubbles: [
         {
@@ -89,7 +94,7 @@ export function seedHistory(): ChatMessage[] {
       role: "assistant",
       area: "soldi",
       text:
-        "La fattura FT-2026-119 (860,00 €, emessa il 01/12/2026) risulta in invio al Sistema di Interscambio. Non è ancora stata accettata.\nFonte: fatture SDI recenti.",
+        `La fattura FT-2026-119 (860,00 €, emessa il ${SDI_INVOICES.find((i) => i.id === "FT-2026-119")!.issued}) risulta in invio al Sistema di Interscambio. Non è ancora stata accettata.\nFonte: fatture SDI recenti.`,
       steps: [],
       bubbles: [],
       at: at(-1, 8, 41),
@@ -139,13 +144,13 @@ export function seedHistory(): ChatMessage[] {
       id: "seed-a3",
       role: "assistant",
       area: "riunioni",
-      text: `Ho aggiunto la nota alla riunione «Revisione Monitor Braggio 2.0» (oggi, ${fmtRange(990, 1050)}).`,
+      text: `Ho aggiunto la nota alla riunione «Revisione Monitor Braggio 2.0» (${sentDay}, ${fmtRange(990, 1050)}).`,
       steps: [
         {
           tool: "aggiungi_nota_riunione",
           label: "Nota sulla riunione",
           status: "ok",
-          detail: `Revisione Monitor Braggio 2.0, oggi, ${fmtRange(990, 1050)}`,
+          detail: `Revisione Monitor Braggio 2.0, ${sentDay}, ${fmtRange(990, 1050)}`,
         },
       ],
       bubbles: [
@@ -179,7 +184,7 @@ export function seedHistory(): ChatMessage[] {
       id: "seed-a4",
       role: "assistant",
       area: "progetti",
-      text: "Il progetto «Monitor Braggio 2.0» è all'85%: restano da chiudere due verifiche operative con Elena Bartoloni prima del passaggio in produzione.",
+      text: `Il progetto «${monitor.name}» è al ${monitor.progress}%: le API di monitoraggio sono pronte e il design della dashboard è in revisione. L'interfaccia parte dopo l'approvazione.`,
       steps: [],
       bubbles: [],
       at: at(-1, 18, 10),

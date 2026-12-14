@@ -1,4 +1,5 @@
 import type { TagId } from "@/lib/jarvis/data";
+import { at } from "@/lib/jarvis/sections/scenario";
 
 /*
   Archivio video · dati fittizi del mockup (ALPHA).
@@ -95,7 +96,7 @@ export const ARCHIVE_VIDEOS: ArchiveVideo[] = [
        trascritto. Con la pipeline Faster-Whisper arriveranno quelli veri. */
     id: "VID-PROVA",
     title: "Prova lettore · registrazione schermo",
-    date: "01/03/2026",
+    date: at("01/03/2026"),
     duration: 9,
     source: "File di prova",
     tags: ["GENIO"],
@@ -127,7 +128,7 @@ export const ARCHIVE_VIDEOS: ArchiveVideo[] = [
   {
     id: "VID-STAFF",
     title: "Staff mensile",
-    date: "28/11/2026",
+    date: at("28/11/2026"),
     duration: 2300,
     source: "Zoom A",
     tags: ["GENIO"],
@@ -187,7 +188,7 @@ export const ARCHIVE_VIDEOS: ArchiveVideo[] = [
   {
     id: "VID-KICKOFF",
     title: "Kickoff Monitor Braggio 2.0",
-    date: "21/11/2026",
+    date: at("21/11/2026"),
     duration: 3130,
     source: "Studio",
     tags: ["GENIO", "LBC"],
@@ -215,7 +216,7 @@ export const ARCHIVE_VIDEOS: ArchiveVideo[] = [
   {
     id: "V-1",
     title: "Metodo di studio, scuola media",
-    date: "01/12/2026",
+    date: at("01/12/2026"),
     duration: 3120,
     source: "Zoom",
     tags: ["GENIO"],
@@ -236,7 +237,7 @@ export const ARCHIVE_VIDEOS: ArchiveVideo[] = [
   {
     id: "V-2",
     title: "Corso fisica, onda e suono",
-    date: "30/11/2026",
+    date: at("30/11/2026"),
     duration: 2280,
     source: "Archivio NAS",
     tags: ["GENIO"],
@@ -255,7 +256,7 @@ export const ARCHIVE_VIDEOS: ArchiveVideo[] = [
   {
     id: "V-3",
     title: "QBR LBC, novembre",
-    date: "03/12/2026",
+    date: at("03/12/2026"),
     duration: 3660,
     source: "Caricato oggi",
     tags: ["LBC"],
@@ -288,22 +289,22 @@ function archiveClip(
 }
 
 ARCHIVE_VIDEOS.push(
-  archiveClip("VID-ZOOM-MAT", "Matematica, analisi 4ª superiore", "26/11/2026", 3540, "Zoom B", ["GENIO"], ["luca", "maria"],
+  archiveClip("VID-ZOOM-MAT", "Matematica, analisi 4ª superiore", at("26/11/2026"), 3540, "Zoom B", ["GENIO"], ["luca", "maria"],
     [{ t: 0, title: "Ripasso dei limiti" }, { t: 1200, title: "Derivate: esercizi guidati" }, { t: 2700, title: "Domande finali" }],
     [seg(0, "maria", "Ripartiamo dai limiti notevoli, poi passiamo alle derivate."), seg(1200, "maria", "Proviamo la regola del quoziente su tre esercizi."), seg(2700, "luca", "Se avete dubbi scrivete nella chat, rispondo entro sera.")]),
-  archiveClip("VID-FISICA-1", "Fisica applicata, ripetizione", "25/11/2026", 3300, "Zoom A", ["GENIO"], ["maria", "piero"],
+  archiveClip("VID-FISICA-1", "Fisica applicata, ripetizione", at("25/11/2026"), 3300, "Zoom A", ["GENIO"], ["maria", "piero"],
     [{ t: 0, title: "Cinematica" }, { t: 1500, title: "Dinamica" }],
     [seg(0, "maria", "Oggi rivediamo il moto uniformemente accelerato."), seg(1500, "piero", "Passiamo ai tre principi della dinamica con un esempio reale.")]),
-  archiveClip("VID-METODO", "Metodo di studio, ciclo base", "24/11/2026", 2700, "Postazione 3", ["GENIO"], ["piero"],
+  archiveClip("VID-METODO", "Metodo di studio, ciclo base", at("24/11/2026"), 2700, "Sala rossa, R3", ["GENIO"], ["piero"],
     [{ t: 0, title: "Pianificare la settimana" }, { t: 1300, title: "Pause e ripasso" }],
     [seg(0, "piero", "Il metodo parte da un piano: poche attività, chiare, a orari fissi."), seg(1300, "piero", "Il ripasso funziona se distanziato, non se compresso la sera prima.")]),
-  archiveClip("VID-LBC-OKR", "LBC · obiettivi del trimestre", "20/11/2026", 1980, "Studio", ["LBC"], ["luca", "antonio"],
+  archiveClip("VID-LBC-OKR", "LBC · obiettivi del trimestre", at("20/11/2026"), 1980, "Studio", ["LBC"], ["luca", "antonio"],
     [{ t: 0, title: "Risultati del trimestre" }, { t: 900, title: "Obiettivi di gennaio" }],
     [seg(0, "luca", "Il catalogo video è in linea, il margine è sopra la previsione."), seg(900, "antonio", "Per gennaio propongo tre obiettivi misurabili.")]),
-  archiveClip("VID-COLLAB", "Colloquio nuova tutor di matematica", "18/11/2026", 2400, "Zoom A", ["GENIO"], ["luca", "elena"],
+  archiveClip("VID-COLLAB", "Colloquio nuova tutor di matematica", at("18/11/2026"), 2400, "Zoom A", ["GENIO"], ["luca", "elena"],
     [{ t: 0, title: "Presentazione" }, { t: 1100, title: "Lezione di prova" }],
     [seg(0, "elena", "Insegno da otto anni, soprattutto a studenti delle superiori."), seg(1100, "luca", "Facciamo una lezione di prova di venti minuti, poi decidiamo.")]),
-  archiveClip("VID-FISCO", "Scadenze fiscali di dicembre", "12/11/2026", 1500, "Studio", ["PIVA"], ["luca", "antonio"],
+  archiveClip("VID-FISCO", "Scadenze fiscali di dicembre", at("12/11/2026"), 1500, "Studio", ["PIVA"], ["luca", "antonio"],
     [{ t: 0, title: "F24 in scadenza" }, { t: 800, title: "Ritenute dei tutor" }],
     [seg(0, "antonio", "Il 16 dicembre abbiamo gli F24, il totale è già riconciliato."), seg(800, "luca", "Le ritenute dei tutor le preparo con il commercialista.")]),
 );
@@ -337,17 +338,17 @@ function socialClip(
 }
 
 export const SOCIAL_VIDEOS: ArchiveVideo[] = [
-  socialClip("SOC-1", "Come organizzare lo studio in una settimana", "03/12/2026", 58, ["GENIO"],
+  socialClip("SOC-1", "Come organizzare lo studio in una settimana", at("03/12/2026"), 58, ["GENIO"],
     { platform: "Instagram", status: "pubblicato", views: 12430 }, "Tre mosse semplici per pianificare lo studio senza ansia."),
-  socialClip("SOC-2", "Un giorno in studio con i tutor", "28/11/2026", 74, ["GENIO"],
+  socialClip("SOC-2", "Un giorno in studio con i tutor", at("28/11/2026"), 74, ["GENIO"],
     { platform: "TikTok", status: "pubblicato", views: 8920 }, "Dietro le quinte: aule, tutor e quel caffè delle nove."),
-  socialClip("SOC-3", "Perché abbiamo cambiato il metodo di ripasso", "21/11/2026", 312, ["GENIO"],
+  socialClip("SOC-3", "Perché abbiamo cambiato il metodo di ripasso", at("21/11/2026"), 312, ["GENIO"],
     { platform: "YouTube", status: "pubblicato", views: 3180 }, "Abbiamo spostato il ripasso dalla sera prima a tre sessioni distanziate."),
-  socialClip("SOC-4", "Trimestre LBC in 90 secondi", "09/12/2026", 92, ["LBC"],
-    { platform: "LinkedIn", status: "in-revisione", planned: "14/12/2026" }, "Numeri e risultati del trimestre, in un minuto e mezzo."),
-  socialClip("SOC-5", "Open day di gennaio · teaser", "10/12/2026", 41, ["GENIO"],
+  socialClip("SOC-4", "Trimestre LBC in 90 secondi", at("09/12/2026"), 92, ["LBC"],
+    { platform: "LinkedIn", status: "in-revisione", planned: at("14/12/2026") }, "Numeri e risultati del trimestre, in un minuto e mezzo."),
+  socialClip("SOC-5", "Open day di gennaio · teaser", at("10/12/2026"), 41, ["GENIO"],
     { platform: "Instagram", status: "bozza", planned: "da definire" }, "Porte aperte il 17 gennaio: vieni a vedere le aule."),
-  socialClip("SOC-6", "Tutor di matematica: le domande più frequenti", "05/12/2026", 205, ["GENIO"],
+  socialClip("SOC-6", "Tutor di matematica: le domande più frequenti", at("05/12/2026"), 205, ["GENIO"],
     { platform: "YouTube", status: "bozza", planned: "da definire" }, "Le cinque domande che ci fanno più spesso, con risposta."),
 ];
 

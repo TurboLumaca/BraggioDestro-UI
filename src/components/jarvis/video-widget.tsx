@@ -35,7 +35,7 @@ function StorageBar({ used, total }: { used: number; total: number }) {
         <p className="jv-label">
           Registrazioni Zoom sul NAS
         </p>
-        <p className="jv-num text-[12px] text-[var(--jv-ink)]">
+        <p className="jv-num text-[14px] text-[var(--jv-ink)]">
           {used.toLocaleString("it-IT", { minimumFractionDigits: 2 })} / {total} TB
         </p>
       </div>
@@ -60,7 +60,7 @@ function JobRow({ job, index }: { job: VideoJob; index: number }) {
       className="flex items-center gap-3 rounded-md bg-[var(--jv-inset)] px-3 py-2"
     >
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12.5px] font-medium text-[var(--jv-ink)]">{job.title}</p>
+        <p className="truncate text-[14.5px] font-medium text-[var(--jv-ink)]">{job.title}</p>
         <p className="jv-label mt-0.5 truncate">{job.meta}</p>
         <Progress
           value={shown}
@@ -70,13 +70,13 @@ function JobRow({ job, index }: { job: VideoJob; index: number }) {
         />
       </div>
       <span
-        className="jv-num shrink-0 text-[11px]"
+        className="jv-num shrink-0 text-[13px]"
         style={{ color: meta.ink }}
       >
         {job.stage === "coda" ? "—" : fmtPct(job.progress)}
       </span>
       <span
-        className="shrink-0 rounded-full px-2 py-1 text-[10.5px] font-semibold"
+        className="shrink-0 rounded-full px-2 py-1 text-[12.5px] font-semibold"
         style={{ background: "color-mix(in oklab, " + meta.color + " 14%, transparent)", color: meta.ink }}
       >
         {meta.label}
@@ -96,7 +96,7 @@ export function VideoWidget() {
       className="jv-section"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-[15px] font-semibold tracking-tight text-[var(--jv-ink)]">
+        <h2 className="font-display text-[17.5px] font-semibold tracking-tight text-[var(--jv-ink)]">
           Pipeline video sul NAS
         </h2>
         <p className="jv-label">
@@ -112,7 +112,7 @@ export function VideoWidget() {
           <div>
             <div className="flex items-baseline justify-between">
               <p className="jv-label">Catalogazione AI</p>
-              <p className="jv-num text-[12px] text-[var(--jv-ink)]">
+              <p className="jv-num text-[14px] text-[var(--jv-ink)]">
                 {fmtNum(vp.catalogati)} / {fmtNum(vp.totaleVideo)} video
               </p>
             </div>
@@ -131,14 +131,14 @@ export function VideoWidget() {
           >
             <span className="flex items-center gap-2.5">
                             <span>
-                <span className="block text-[13px] font-semibold text-[var(--jv-amber-ink)]">
+                <span className="block text-[15px] font-semibold text-[var(--jv-amber-ink)]">
                   {vp.youtubeInAttesa} video pronti per YouTube
                 </span>
                 <span className="jv-label mt-0.5">Titolo, descrizione e capitoli sono pronti. Serve la tua conferma.</span>
               </span>
             </span>
             <span className="flex shrink-0 flex-col items-end leading-tight">
-              <span className="jv-num text-[15px] font-bold text-[var(--jv-amber-ink)]">{fmtNum(vp.youtubeMese)}</span>
+              <span className="jv-num text-[17.5px] font-bold text-[var(--jv-amber-ink)]">{fmtNum(vp.youtubeMese)}</span>
               <span className="jv-label">pubblicati nel mese</span>
             </span>
           </button>

@@ -58,9 +58,7 @@ export function matchEntries(value: string, search: string, keywords?: string[])
   return words.every((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(hay)) ? 1 : 0.5;
 }
 
-const NAV_TARGETS: Record<string, string> = Object.fromEntries(
-  ALL_SECTIONS.map((s) => [s.label, s.id]),
-);
+
 
 export function CommandPalette({
   open,
@@ -99,10 +97,9 @@ export function CommandPalette({
   }, [open, search]);
 
   const run = (entry: CommandEntry) => {
-    const target = NAV_TARGETS[entry.label];
     onOpenChange(false);
-    if (target) {
-      onNavigate?.(target);
+    if (entry.target) {
+      onNavigate?.(entry.target);
       return;
     }
     toast({

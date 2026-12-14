@@ -158,7 +158,7 @@ function Equalizer({ active }: { active: boolean }) {
 function Caption({ caption }: { caption: { speaker: TeamMember; text: string } | null }) {
   if (!caption) return null;
   return (
-    <p className="absolute inset-x-6 bottom-3 mx-auto w-fit max-w-[90%] rounded-md bg-black/75 px-3 py-1.5 text-center text-[12.5px] leading-snug text-white">
+    <p className="absolute inset-x-6 bottom-3 mx-auto w-fit max-w-[90%] rounded-md bg-black/75 px-3 py-1.5 text-center text-[14.5px] leading-snug text-white">
       <span className="mr-1.5 font-semibold text-[var(--jv-amber-light)]">{caption.speaker.name.split(" ")[0]}:</span>
       {caption.text}
     </p>
@@ -263,7 +263,7 @@ function CallStage({
               )}
             >
               <PersonAvatar member={m} size={46} />
-              <span className="absolute bottom-1.5 left-2 flex items-center gap-1.5 rounded bg-black/40 px-1.5 py-0.5 text-[10.5px] font-medium text-white">
+              <span className="absolute bottom-1.5 left-2 flex items-center gap-1.5 rounded bg-black/40 px-1.5 py-0.5 text-[12.5px] font-medium text-white">
                 {speaking && <Equalizer active={playing} />}
                 {m.name}
               </span>
@@ -272,10 +272,10 @@ function CallStage({
         })}
       </div>
 
-      <span className="absolute left-3 top-2.5 rounded bg-black/35 px-2 py-0.5 text-[10.5px] font-medium text-white/90">
+      <span className="absolute left-3 top-2.5 rounded bg-black/35 px-2 py-0.5 text-[12.5px] font-medium text-white/90">
         Registrazione · {video.source}
       </span>
-      <span className="absolute right-3 top-2.5 rounded bg-black/35 px-2 py-0.5 text-[10px] text-white/70">
+      <span className="absolute right-3 top-2.5 rounded bg-black/35 px-2 py-0.5 text-[12px] text-white/70">
         Anteprima simulata
       </span>
 
@@ -389,7 +389,7 @@ function Composer({
         }}
         onKeyDown={onKeyDown}
         onClick={(e) => detect(text, e.currentTarget.selectionStart)}
-        className="min-h-[64px] resize-none text-[13px]"
+        className="min-h-[64px] resize-none text-[15px]"
       />
 
       {query && matches.length > 0 && (
@@ -414,8 +414,8 @@ function Composer({
               >
                 <PersonAvatar member={m} size={24} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[12.5px] font-medium text-[var(--jv-ink)]">{m.name}</span>
-                  <span className="block truncate text-[11px] text-[var(--jv-text-faint)]">{m.role}</span>
+                  <span className="block truncate text-[14.5px] font-medium text-[var(--jv-ink)]">{m.name}</span>
+                  <span className="block truncate text-[13px] text-[var(--jv-text-faint)]">{m.role}</span>
                 </span>
               </button>
             </li>
@@ -429,7 +429,7 @@ function Composer({
             type="button"
             onClick={onClearAnchor}
             title="Togli l'aggancio al minuto"
-            className="jv-num flex items-center gap-1 rounded-full bg-[var(--jv-ice-soft)] px-2 py-1 text-[11px] font-medium text-[var(--jv-cobalt)] outline-none hover:bg-[var(--jv-slate)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+            className="jv-num flex items-center gap-1 rounded-full bg-[var(--jv-ice-soft)] px-2 py-1 text-[13px] font-medium text-[var(--jv-cobalt)] outline-none hover:bg-[var(--jv-slate)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
           >
             <Clock className="h-3 w-3" aria-hidden />
             al minuto {fmtClock(anchor)} ✕
@@ -438,11 +438,11 @@ function Composer({
         <span className="jv-label hidden @sm:inline">Scrivi @ per taggare un collega · Ctrl+Invio per inviare</span>
         <div className="ml-auto flex gap-2">
           {onCancel && (
-            <Button type="button" variant="ghost" size="sm" onClick={onCancel} className="text-[12px]">
+            <Button type="button" variant="ghost" size="sm" onClick={onCancel} className="text-[14px]">
               Annulla
             </Button>
           )}
-          <Button type="button" size="sm" disabled={!text.trim()} onClick={submit} className="text-[12px]">
+          <Button type="button" size="sm" disabled={!text.trim()} onClick={submit} className="text-[14px]">
             {submitLabel}
           </Button>
         </div>
@@ -470,18 +470,18 @@ function CommentItem({
     <li className="flex gap-2.5">
       <PersonAvatar member={author} size={isReply ? 26 : 32} />
       <div className="min-w-0 flex-1">
-        <p className="flex flex-wrap items-baseline gap-x-2 text-[12.5px]">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-[14.5px]">
           <span className="font-semibold text-[var(--jv-ink)]">{author.name}</span>
-          <span className="text-[11px] text-[var(--jv-text-faint)]">{author.role}</span>
-          <span className="text-[11px] text-[var(--jv-text-faint)]">· {comment.when}</span>
+          <span className="text-[13px] text-[var(--jv-text-faint)]">{author.role}</span>
+          <span className="text-[13px] text-[var(--jv-text-faint)]">· {comment.when}</span>
         </p>
-        <p className="mt-1 whitespace-pre-wrap break-words text-[13px] leading-relaxed text-[var(--jv-ink)]">
+        <p className="mt-1 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-[var(--jv-ink)]">
           {comment.at != null && (
             <button
               type="button"
               onClick={() => onSeek(comment.at!)}
               title="Vai a questo punto del video"
-              className="jv-num mr-1.5 rounded bg-[var(--jv-ice-soft)] px-1.5 py-px text-[11.5px] font-medium text-[var(--jv-cobalt)] outline-none hover:bg-[var(--jv-slate)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+              className="jv-num mr-1.5 rounded bg-[var(--jv-ice-soft)] px-1.5 py-px text-[13.5px] font-medium text-[var(--jv-cobalt)] outline-none hover:bg-[var(--jv-slate)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
             >
               {fmtClock(comment.at)}
             </button>
@@ -492,7 +492,7 @@ function CommentItem({
           <button
             type="button"
             onClick={() => setReplying(true)}
-            className="mt-1 text-[11.5px] font-medium text-[var(--jv-text-dim)] outline-none hover:text-[var(--jv-cobalt)] focus-visible:underline"
+            className="mt-1 text-[13.5px] font-medium text-[var(--jv-text-dim)] outline-none hover:text-[var(--jv-cobalt)] focus-visible:underline"
           >
             Rispondi
           </button>
@@ -775,7 +775,7 @@ function WatchView({
             <PlayerButton label="Video successivo" onClick={onNext} disabled={!hasNext}>
               <SkipForward className="h-4 w-4" aria-hidden />
             </PlayerButton>
-            <span className="jv-num ml-2 text-[12px] text-white/85">
+            <span className="jv-num ml-2 text-[14px] text-white/85">
               {fmtClock(time)} / {fmtClock(duration)}
             </span>
 
@@ -793,7 +793,7 @@ function WatchView({
                 aria-label={`Velocità di riproduzione: ${rate}×. Clic per cambiarla`}
                 title="Velocità di riproduzione"
                 onClick={() => setRate((r) => RATES[(RATES.indexOf(r as (typeof RATES)[number]) + 1) % RATES.length])}
-                className="flex h-8 items-center gap-1 rounded-md px-2 text-[12px] font-medium text-white/85 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60"
+                className="flex h-8 items-center gap-1 rounded-md px-2 text-[14px] font-medium text-white/85 outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <Gauge className="h-4 w-4" aria-hidden />
                 <span className="jv-num">{rate}×</span>
@@ -809,7 +809,7 @@ function WatchView({
       {/* titolo e dati */}
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
         <div className="min-w-0">
-          <h3 className="font-display text-[18px] font-semibold leading-tight tracking-tight text-[var(--jv-ink)]">
+          <h3 className="font-display text-[20px] font-semibold leading-tight tracking-tight text-[var(--jv-ink)]">
             {video.title}
           </h3>
           <p className="jv-label mt-1">
@@ -818,13 +818,13 @@ function WatchView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {tagInfo.map((t) => (
-            <span key={t.id} className="flex items-center gap-1.5 text-[12px] text-[var(--jv-text-dim)]">
+            <span key={t.id} className="flex items-center gap-1.5 text-[14px] text-[var(--jv-text-dim)]">
               <span className="h-2 w-2 rounded-full" style={{ background: t.color }} aria-hidden />
               {t.short}
             </span>
           ))}
           {video.stage !== "pronto" && (
-            <Badge variant="secondary" className="text-[11px]">
+            <Badge variant="secondary" className="text-[13px]">
               {STAGE_LABEL[video.stage]}
               {video.stage !== "coda" ? ` ${video.progress}%` : ""}
             </Badge>
@@ -840,7 +840,7 @@ function WatchView({
                 description: `Scaricato ${filename} con riepilogo e trascrizione.`,
               });
             }}
-            className="h-7 gap-1.5 px-2.5 text-[11.5px]"
+            className="h-7 gap-1.5 px-2.5 text-[13.5px]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             Esporta .txt WhatsApp
@@ -889,7 +889,7 @@ function WatchView({
                 toast({ title: "Copia non riuscita", description: "Usa Esporta .txt WhatsApp." });
               }
             }}
-            className="h-7 gap-1 px-2 text-[11.5px]"
+            className="h-7 gap-1 px-2 text-[13.5px]"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden />
             Copia
@@ -909,7 +909,7 @@ function WatchView({
             <TabsTrigger
               key={v}
               value={v}
-              className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-3 py-2 text-[13px] text-[var(--jv-text-dim)] shadow-none data-[state=active]:border-[var(--jv-cobalt)] data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-[var(--jv-cobalt)] data-[state=active]:shadow-none"
+              className="h-auto flex-none rounded-none border-0 border-b-2 border-transparent px-3 py-2 text-[15px] text-[var(--jv-text-dim)] shadow-none data-[state=active]:border-[var(--jv-cobalt)] data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-[var(--jv-cobalt)] data-[state=active]:shadow-none"
             >
               {label}
             </TabsTrigger>
@@ -927,7 +927,7 @@ function WatchView({
           ) : (
             <>
               {transcriptReach != null && (
-                <p className="mb-2 rounded-md bg-[var(--jv-orange-soft)] px-3 py-2 text-[12.5px] text-[var(--jv-amber-ink)]">
+                <p className="mb-2 rounded-md bg-[var(--jv-orange-soft)] px-3 py-2 text-[14.5px] text-[var(--jv-amber-ink)]">
                   Trascrizione in corso ({video.progress}%): disponibile fino a {fmtClock(transcriptReach)}.
                 </p>
               )}
@@ -939,11 +939,11 @@ function WatchView({
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cerca nella trascrizione (o doppio click su una parola)"
                     aria-label="Cerca nella trascrizione"
-                    className={cn("h-8 pl-8 text-[12.5px]", search.trim() ? "pr-24" : "")}
+                    className={cn("h-8 pl-8 text-[14.5px]", search.trim() ? "pr-24" : "")}
                   />
                   {search.trim() && (
                     <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
-                      <span className="rounded bg-[var(--jv-orange-soft)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--jv-amber-ink)]">
+                      <span className="rounded bg-[var(--jv-orange-soft)] px-1.5 py-0.5 text-[12.5px] font-medium text-[var(--jv-amber-ink)]">
                         {filtered.length} {filtered.length === 1 ? "passaggio" : "passaggi"}
                       </span>
                       <button
@@ -963,7 +963,7 @@ function WatchView({
                   aria-pressed={follow}
                   onClick={() => setFollow((v) => !v)}
                   className={cn(
-                    "rounded-md px-2.5 py-1.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+                    "rounded-md px-2.5 py-1.5 text-[14px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
                     follow
                       ? "bg-[var(--jv-ice-soft)] text-[var(--jv-cobalt)]"
                       : "text-[var(--jv-text-faint)] hover:bg-[var(--jv-inset)]",
@@ -974,7 +974,7 @@ function WatchView({
               </div>
               <ul ref={listRef} className="relative max-h-[320px] overflow-y-auto pr-1" aria-label="Trascrizione">
                 {filtered.length === 0 && (
-                  <li className="px-2 py-3 text-[13px] text-[var(--jv-text-dim)]">Nessun passaggio corrisponde alla ricerca.</li>
+                  <li className="px-2 py-3 text-[15px] text-[var(--jv-text-dim)]">Nessun passaggio corrisponde alla ricerca.</li>
                 )}
                 {filtered.map(({ s, i }) => {
                   const m = memberById(s.speaker);
@@ -992,12 +992,12 @@ function WatchView({
                         type="button"
                         onClick={() => seek(s.t)}
                         title="Vai a questo punto"
-                        className="jv-num mt-px h-fit shrink-0 rounded px-1 py-0.5 text-[11.5px] font-medium text-[var(--jv-cobalt)] outline-none hover:bg-[var(--jv-slate)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+                        className="jv-num mt-px h-fit shrink-0 rounded px-1 py-0.5 text-[13.5px] font-medium text-[var(--jv-cobalt)] outline-none hover:bg-[var(--jv-slate)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
                       >
                         {fmtClock(s.t)}
                       </button>
                       <p
-                        className="min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--jv-ink)]"
+                        className="min-w-0 flex-1 text-[15px] leading-relaxed text-[var(--jv-ink)]"
                         onDoubleClick={() => {
                           const sel = typeof window !== "undefined" ? window.getSelection()?.toString() || "" : "";
                           const word = extractSelectedWord(sel);
@@ -1061,7 +1061,7 @@ function WatchView({
             </div>
           </div>
           {comments.length === 0 ? (
-            <p className="mt-4 text-[13px] text-[var(--jv-text-dim)]">
+            <p className="mt-4 text-[15px] text-[var(--jv-text-dim)]">
               Nessun commento. Scrivi il primo e tagga un collega con @.
             </p>
           ) : (
@@ -1075,7 +1075,7 @@ function WatchView({
 
         <TabsContent value="capitoli" className="pt-3">
           {video.chapters.length === 0 ? (
-            <p className="rounded-md bg-[var(--jv-inset)] px-3 py-4 text-[13px] text-[var(--jv-text-dim)]">
+            <p className="rounded-md bg-[var(--jv-inset)] px-3 py-4 text-[15px] text-[var(--jv-text-dim)]">
               {video.stage === "catalogazione"
                 ? `Capitoli in preparazione: catalogazione AI al ${video.progress}%.`
                 : "I capitoli compariranno dopo la trascrizione e la catalogazione AI."}
@@ -1095,8 +1095,8 @@ function WatchView({
                         current ? "bg-[var(--jv-ice-soft)]" : "hover:bg-[var(--jv-inset)]",
                       )}
                     >
-                      <span className="jv-num w-12 shrink-0 text-[11.5px] font-medium text-[var(--jv-cobalt)]">{fmtClock(c.t)}</span>
-                      <span className={cn("text-[13px]", current ? "font-semibold text-[var(--jv-ink)]" : "text-[var(--jv-ink)]")}>
+                      <span className="jv-num w-12 shrink-0 text-[13.5px] font-medium text-[var(--jv-cobalt)]">{fmtClock(c.t)}</span>
+                      <span className={cn("text-[15px]", current ? "font-semibold text-[var(--jv-ink)]" : "text-[var(--jv-ink)]")}>
                         {c.title}
                       </span>
                     </button>
@@ -1156,7 +1156,7 @@ function VideoAskPanel({
           placeholder="Fai una domanda specifica su questo video…"
           aria-label="Fai una domanda su questo video"
           disabled={loading}
-          className="h-9 text-[13px]"
+          className="h-9 text-[15px]"
         />
         <Button type="submit" size="sm" disabled={loading || !question.trim()} className="h-9 gap-1.5 px-3">
           <Send className="h-3.5 w-3.5" aria-hidden />
@@ -1171,7 +1171,7 @@ function VideoAskPanel({
               key={s}
               type="button"
               onClick={() => void ask(s)}
-              className="rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-2.5 py-1 text-[11.5px] text-[var(--jv-text-dim)] transition-colors hover:border-[var(--jv-cobalt)] hover:text-[var(--jv-cobalt)]"
+              className="rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-2.5 py-1 text-[13.5px] text-[var(--jv-text-dim)] transition-colors hover:border-[var(--jv-cobalt)] hover:text-[var(--jv-cobalt)]"
             >
               {s}
             </button>
@@ -1230,7 +1230,7 @@ function VideoAskPanel({
                       type="button"
                       onClick={() => onSeek(c.start_sec)}
                       title={c.quote}
-                      className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2 py-1 text-left text-[11.5px] transition-colors hover:border-[var(--jv-cobalt)]"
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2 py-1 text-left text-[13.5px] transition-colors hover:border-[var(--jv-cobalt)]"
                     >
                       <span className="jv-num shrink-0 font-semibold text-[var(--jv-cobalt)]">{c.timecode}</span>
                       <span className="truncate text-[var(--jv-text-dim)]">{c.quote}</span>
@@ -1300,7 +1300,7 @@ function VideoThumb({ v, large = false }: { v: ArchiveVideo; large?: boolean }) 
     >
       {v.poster && <img src={v.poster} alt="" className="absolute inset-0 h-full w-full object-cover" />}
       <Play className={cn("relative text-white/85 drop-shadow", large ? "h-8 w-8" : "h-5 w-5")} aria-hidden />
-      <span className="jv-num absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-px text-[11px] text-white">
+      <span className="jv-num absolute bottom-1.5 right-1.5 rounded bg-black/70 px-1.5 py-px text-[13px] text-white">
         {fmtClock(v.duration)}
       </span>
     </span>
@@ -1383,17 +1383,16 @@ function VideoRow({ v, comments, onOpen }: { v: ArchiveVideo; comments: number; 
 
 type Filter = { id: string; label: string; test: (v: ArchiveVideo) => boolean };
 
-const VIDEO_FILTERS: Filter[] = [
-  { id: "tutti", label: "Tutti", test: () => true },
-  { id: "pronti", label: "Pronti", test: (v) => v.stage === "pronto" },
-  { id: "lavorazione", label: "In elaborazione", test: (v) => v.stage !== "pronto" },
-];
+/* Nessun filtro di stato per i video: la ricerca basta. */
+const VIDEO_FILTERS: Filter[] = [{ id: "tutti", label: "Tutti", test: () => true }];
 const SOCIAL_FILTERS: Filter[] = [
   { id: "tutti", label: "Tutti", test: () => true },
   { id: "pubblicato", label: "Pubblicati", test: (v) => v.social?.status === "pubblicato" },
   { id: "in-revisione", label: "In revisione", test: (v) => v.social?.status === "in-revisione" },
   { id: "bozza", label: "Bozze", test: (v) => v.social?.status === "bozza" },
 ];
+
+const NO_HITS: BackendVideoSearchHit[] = [];
 
 /* Home di una raccolta: ricerca, filtri e griglia di schede. */
 function Browse({
@@ -1413,26 +1412,26 @@ function Browse({
 }) {
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("tutti");
-  const [transcriptHits, setTranscriptHits] = useState<BackendVideoSearchHit[]>([]);
+  const [hitsFor, setHitsFor] = useState<{ q: string; hits: BackendVideoSearchHit[] }>({ q: "", hits: [] });
   const filter = filters.find((f) => f.id === filterId) ?? filters[0];
   const q = query.trim().toLowerCase();
+  const searchTranscripts = !!backendOnline && q.length >= 2;
+  // Risultati validi solo per la ricerca corrente: niente reset dentro l'effetto.
+  const transcriptHits = searchTranscripts && hitsFor.q === q ? hitsFor.hits : NO_HITS;
 
   useEffect(() => {
-    if (!backendOnline || q.length < 2) {
-      setTranscriptHits([]);
-      return;
-    }
+    if (!searchTranscripts) return;
     let cancelled = false;
     const t = setTimeout(() => {
       void searchBackendTranscripts(q).then((hits) => {
-        if (!cancelled) setTranscriptHits(hits);
+        if (!cancelled) setHitsFor({ q, hits });
       });
     }, 220);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [backendOnline, q]);
+  }, [searchTranscripts, q]);
 
   const hitVideoIds = useMemo(() => new Set(transcriptHits.map((h) => h.video_id)), [transcriptHits]);
 
@@ -1446,17 +1445,18 @@ function Browse({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-[200px] flex-1 @[620px]:max-w-sm">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="relative w-full max-w-md">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--jv-text-faint)]" aria-hidden />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={backendOnline ? "Cerca titolo, fonte o trascrizione" : "Cerca per titolo o fonte"}
             aria-label={`Cerca tra ${label}`}
-            className="h-9 pl-8 text-[13px]"
+            className="h-9 pl-8 text-[15px]"
           />
         </div>
+        {filters.length > 1 && (
         <div role="group" aria-label="Filtra per stato" className="flex flex-wrap gap-1.5">
           {filters.map((f) => {
             const on = f.id === filterId;
@@ -1467,23 +1467,24 @@ function Browse({
                 aria-pressed={on}
                 onClick={() => setFilterId(f.id)}
                 className={cn(
-                  "rounded-full border px-3 py-1 text-[12.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+                  "rounded-full border px-3 py-1 text-[14.5px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
                   on
                     ? "border-[var(--jv-cobalt)] bg-[var(--jv-cobalt)] text-[var(--jv-on-accent)]"
                     : "border-[var(--jv-border)] bg-[var(--jv-inset)] text-[var(--jv-text-dim)] hover:text-[var(--jv-cobalt)]",
                 )}
               >
                 {f.label}
-                <span className="jv-num ml-1.5 text-[11px] opacity-75">{videos.filter(f.test).length}</span>
+                <span className="jv-num ml-1.5 text-[13px] opacity-75">{videos.filter(f.test).length}</span>
               </button>
             );
           })}
         </div>
+        )}
       </div>
 
       {transcriptHits.length > 0 && (
         <div className="rounded-lg border border-[var(--jv-border)] bg-[var(--jv-inset)] p-2.5">
-          <p className="mb-1.5 text-[11.5px] font-medium text-[var(--jv-text-dim)]">
+          <p className="mb-1.5 text-[13.5px] font-medium text-[var(--jv-text-dim)]">
             Trovato nelle trascrizioni ({transcriptHits.length})
           </p>
           <ul className="flex flex-col gap-1">
@@ -1492,7 +1493,7 @@ function Browse({
                 <button
                   type="button"
                   onClick={() => onOpen(hit.video_id)}
-                  className="flex w-full items-baseline gap-2 rounded-md px-2 py-1 text-left text-[12px] hover:bg-[var(--jv-surface)]"
+                  className="flex w-full items-baseline gap-2 rounded-md px-2 py-1 text-left text-[14px] hover:bg-[var(--jv-surface)]"
                 >
                   <span className="jv-num shrink-0 font-medium text-[var(--jv-cobalt)]">{hit.timecode}</span>
                   <span className="shrink-0 font-medium text-[var(--jv-ink)]">{hit.title}</span>
@@ -1516,7 +1517,7 @@ function Browse({
       )}
 
       {shown.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-6 text-center text-[13px] text-[var(--jv-text-dim)]">
+        <p className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-6 text-center text-[15px] text-[var(--jv-text-dim)]">
           Nessun video corrisponde alla ricerca.
         </p>
       ) : (
@@ -1591,7 +1592,7 @@ function IngestVideoDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" size="sm" variant="outline" disabled={disabled} className="gap-1.5 text-[12px]">
+        <Button type="button" size="sm" variant="outline" disabled={disabled} className="gap-1.5 text-[14px]">
           <Upload className="h-3.5 w-3.5" aria-hidden />
           Cataloga video
         </Button>
@@ -1605,7 +1606,7 @@ function IngestVideoDialog({
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
-            <label htmlFor="vid-topic" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+            <label htmlFor="vid-topic" className="text-[14px] font-medium text-[var(--jv-text-dim)]">
               Titolo / Argomento
             </label>
             <Input
@@ -1618,14 +1619,14 @@ function IngestVideoDialog({
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <div className="flex flex-col gap-1">
-              <label htmlFor="vid-cat" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+              <label htmlFor="vid-cat" className="text-[14px] font-medium text-[var(--jv-text-dim)]">
                 Categoria
               </label>
               <select
                 id="vid-cat"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="h-9 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 text-[13px] text-[var(--jv-ink)]"
+                className="h-9 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 text-[15px] text-[var(--jv-ink)]"
               >
                 <option value="Riunione Operativa">Riunione Operativa</option>
                 <option value="Lezione">Lezione</option>
@@ -1634,14 +1635,14 @@ function IngestVideoDialog({
               </select>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="vid-ent" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+              <label htmlFor="vid-ent" className="text-[14px] font-medium text-[var(--jv-text-dim)]">
                 Perimetro
               </label>
               <select
                 id="vid-ent"
                 value={entityCode}
                 onChange={(e) => setEntityCode(e.target.value)}
-                className="h-9 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 text-[13px] text-[var(--jv-ink)]"
+                className="h-9 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 text-[15px] text-[var(--jv-ink)]"
               >
                 <option value="GENIO_SRL">Genio Studio Lab</option>
                 <option value="LBC_HOLDING">LBC (Holding)</option>
@@ -1651,7 +1652,7 @@ function IngestVideoDialog({
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="vid-part" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+            <label htmlFor="vid-part" className="text-[14px] font-medium text-[var(--jv-text-dim)]">
               Partecipanti (opzionale)
             </label>
             <Input
@@ -1662,7 +1663,7 @@ function IngestVideoDialog({
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label htmlFor="vid-file" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+            <label htmlFor="vid-file" className="text-[14px] font-medium text-[var(--jv-text-dim)]">
               File video/audio (opzionale: .mp4, .mov, .m4a, .mp3)
             </label>
             <Input
@@ -1752,21 +1753,18 @@ export function VideoArchive() {
       <Tabs value={view} onValueChange={changeView} className="gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <TabsList className="h-auto w-fit rounded-md bg-[var(--jv-inset)] p-1">
-            <TabsTrigger value="video" className="px-3 py-1.5 text-[12.5px]">
+            <TabsTrigger value="video" className="px-3 py-1.5 text-[14.5px]">
               Video
             </TabsTrigger>
-            <TabsTrigger value="social" className="px-3 py-1.5 text-[12.5px]">
+            <TabsTrigger value="social" className="px-3 py-1.5 text-[14.5px]">
               Video social
             </TabsTrigger>
-            <TabsTrigger value="pipeline" className="px-3 py-1.5 text-[12.5px]">
+            <TabsTrigger value="pipeline" className="px-3 py-1.5 text-[14.5px]">
               Pipeline NAS
             </TabsTrigger>
           </TabsList>
 
           <div className="flex items-center gap-2">
-            <Badge variant={backendOnline ? "neutral" : "outline"} className="text-[11px]">
-              {backendOnline ? "Catalogo live · JARVIS" : "Modalità offline"}
-            </Badge>
             <IngestVideoDialog
               disabled={!backendOnline}
               onCreated={(created) => {
@@ -1815,7 +1813,7 @@ export function VideoArchive() {
 
                   {/* Seconda colonna: uguale per ogni video aperto, anche per quelli social. */}
                   <aside aria-label="Altri video" className="min-w-0">
-                    <h3 className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--jv-text-dim)]">
+                    <h3 className="mb-2 flex items-center gap-1.5 text-[14px] font-semibold text-[var(--jv-text-dim)]">
                       <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                       {tab === "social" ? "Video social" : "Archivio"} · {list.length} video
                     </h3>
@@ -1838,7 +1836,7 @@ export function VideoArchive() {
                                 <VideoThumb v={v} />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="line-clamp-2 text-[12.5px] font-medium leading-snug text-[var(--jv-ink)]">
+                                <span className="line-clamp-2 text-[14.5px] font-medium leading-snug text-[var(--jv-ink)]">
                                   {v.title}
                                 </span>
                                 <span className="jv-label mt-0.5 block">
@@ -1846,12 +1844,12 @@ export function VideoArchive() {
                                   {n > 0 ? ` · ${n} commenti` : ""}
                                 </span>
                                 {v.social ? (
-                                  <span className="mt-0.5 block text-[11px] font-medium text-[var(--jv-text-dim)]">
+                                  <span className="mt-0.5 block text-[13px] font-medium text-[var(--jv-text-dim)]">
                                     {SOCIAL_STATUS_LABEL[v.social.status]} · {v.social.platform}
                                   </span>
                                 ) : (
                                   v.stage !== "pronto" && (
-                                    <span className="mt-0.5 block text-[11px] font-medium text-[var(--jv-amber-ink)]">
+                                    <span className="mt-0.5 block text-[13px] font-medium text-[var(--jv-amber-ink)]">
                                       {STAGE_LABEL[v.stage]}
                                       {v.stage !== "coda" ? ` ${v.progress}%` : ""}
                                     </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useSectionActions } from "@/lib/jarvis/sections/actions-store";
 import { CalendarClock, CreditCard, Repeat, ShieldCheck } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fmtEUR } from "@/lib/jarvis/format";
@@ -38,7 +38,7 @@ import {
 */
 
 const TABS_LIST = "h-auto w-full flex-wrap justify-start gap-1";
-const TAB = "flex-none px-3 py-1.5 text-[12.5px]";
+const TAB = "flex-none px-3 py-1.5 text-[14.5px]";
 
 const dueTone = (days: number) => (days <= 30 ? ("warn" as const) : ("muted" as const));
 const dueLabel = (days: number) => (days < 0 ? "Scaduto" : days <= 30 ? "In scadenza" : "A posto");
@@ -47,7 +47,11 @@ const nextYear = (d: string) => `${d.slice(0, 6)}${Number(d.slice(6)) + 1}`;
 
 export function CostiFissi({ tags }: SectionProps) {
   const notify = useNotify();
-  const [renewed, setRenewed] = useState<ReadonlySet<string>>(new Set());
+  const renewed = useSectionActions((s) => s.renewedPolicies);
+  const renewPolicy = useSectionActions((s) => s.renewPolicy);
+  /* Compenso amministratore: pagato o no. Il bottone cambia con lo stato, così si vede il comportamento. */
+  const adminPaid = useSectionActions((s) => s.adminPaid);
+  const setAdminPaid = useSectionActions((s) => s.setAdminPaid);
 
   const rents = RENTS.filter((r) => hasActiveTag([r.tag], tags));
   const policies = POLICIES.filter((p) => hasActiveTag([p.tag], tags));
@@ -119,14 +123,33 @@ export function CostiFissi({ tags }: SectionProps) {
         {adminOn && (
           <Row className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <RowText
-              title="Compenso amministratore, dicembre"
+              title={`Compenso amministratore, ${ADMIN_FEE.month}`}
               sub={`Genio verso P.IVA, maturato, da saldare entro il ${ADMIN_FEE.due}`}
             />
-            <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(ADMIN_FEE.amount)}</span>
-            <Status tone="info">{ADMIN_FEE.state}</Status>
-            <Action onClick={() => notify("Saldo registrato dall'estratto conto", "Il compenso passa a Saldato quando il bonifico compare tra i movimenti.")}>
-              Registra saldo
-            </Action>
+            <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(ADMIN_FEE.amount)}</span>
+            <Status tone={adminPaid ? "done" : "info"}>{adminPaid ? "Saldato" : ADMIN_FEE.state}</Status>
+            {adminPaid ? (
+              <Action
+                aria-label="Annulla il saldo del compenso amministratore"
+                onClick={() => {
+                  setAdminPaid(false);
+                  notify("Saldo annullato", `Il compenso torna da saldare entro il ${ADMIN_FEE.due}.`);
+                }}
+              >
+                Annulla saldo
+              </Action>
+            ) : (
+              <Action
+                primary
+                aria-label="Segna pagato il compenso amministratore"
+                onClick={() => {
+                  setAdminPaid(true);
+                  notify("Compenso amministratore segnato come pagato", "Stato aggiornato a Saldato.");
+                }}
+              >
+                Segna pagato
+              </Action>
+            )}
           </Row>
         )}
       </Panel>
@@ -155,7 +178,7 @@ export function CostiFissi({ tags }: SectionProps) {
                       sub={`Addebito il ${r.next}, ${relDays(d)}. Contratto fino al ${r.contractEnd}, rivalutazione ${r.revaluation}`}
                     />
                     <TagChip tags={[r.tag]} />
-                    <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(r.amount)}</span>
+                    <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(r.amount)}</span>
                     <Status tone={dueTone(d)}>{dueLabel(d)}</Status>
                   </Row>
                 );
@@ -179,7 +202,7 @@ export function CostiFissi({ tags }: SectionProps) {
                       title={p.name}
                       sub={`Scade il ${expires}, ${relDays(d)}. ${done ? "Avvisi riabilitati" : p.alerts}`}
                     />
-                    <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">
+                    <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">
                       {fmtEUR(p.premium)}
                       <span className="jv-label ml-1 font-normal">{p.period}</span>
                     </span>
@@ -188,7 +211,7 @@ export function CostiFissi({ tags }: SectionProps) {
                       <Action
                         aria-label={`Segna rinnovata la polizza ${p.name}`}
                         onClick={() => {
-                          setRenewed((s) => new Set(s).add(p.id));
+                          renewPolicy(p.id);
                           notify(`Polizza ${p.name} rinnovata`, `Nuova scadenza ${nextYear(p.expires)}, avvisi a 30, 15 e 3 giorni riabilitati.`);
                         }}
                       >
@@ -217,7 +240,7 @@ export function CostiFissi({ tags }: SectionProps) {
                     sub={s.active ? `Rinnovo il ${s.renewal}, ${relDays(daysUntil(s.renewal))}` : s.renewal}
                   />
                   <TagChip tags={[s.tag]} />
-                  <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">
+                  <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">
                     {fmtEUR(s.amount)}
                     <span className="jv-label ml-1 font-normal">{s.cycle === "mensile" ? "al mese" : "l'anno"}</span>
                   </span>
@@ -243,7 +266,7 @@ export function CostiFissi({ tags }: SectionProps) {
                   <Row className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <RowText title={u.name} sub={`${u.installment}${u.note ? `, ${u.note.toLowerCase()}` : ""}. Scadenza ${u.next}, ${relDays(d)}`} />
                     <TagChip tags={[u.tag]} />
-                    <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(u.amount)}</span>
+                    <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(u.amount)}</span>
                     <Status tone={d <= 30 ? "info" : "muted"}>Da pagare</Status>
                   </Row>
                 );
