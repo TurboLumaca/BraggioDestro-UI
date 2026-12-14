@@ -70,12 +70,13 @@ export function BookingView({
   };
 
   return (
-    <div className={cn("grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]", className)}>
+    <div className={cn("@container", className)}>
+     <div className="grid gap-5 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
       <div className="space-y-5">
         {/* Piantina */}
         <section aria-label={`Piantina, ${room.name}`}>
           <h3 className="jv-label mb-2">Piantina, {room.name}</h3>
-          <div className="relative mx-auto aspect-[4/3] w-full max-w-[480px] overflow-hidden rounded-2xl bg-[var(--jv-inset)]">
+          <div className="relative mx-auto aspect-[4/3] w-full max-w-[400px] overflow-hidden rounded-2xl bg-[var(--jv-inset)]">
             <div className="absolute inset-3 rounded-xl border border-dashed border-[var(--jv-chrome)]" aria-hidden />
             {room.desks.map((d) => {
               const mine = d.id === booking.deskId;
@@ -89,8 +90,8 @@ export function BookingView({
                   {mine && !cancelled && (
                     <motion.span
                       aria-hidden
-                      className="absolute -inset-2 rounded-2xl border-2 border-[var(--jv-signal)]"
-                      animate={{ opacity: [0.7, 0, 0.7], scale: [1, 1.12, 1] }}
+                      className="absolute -inset-1.5 rounded-2xl border-2 border-[var(--jv-signal)]"
+                      animate={{ opacity: [0.7, 0, 0.7], scale: [1, 1.05, 1] }}
                       transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
                     />
                   )}
@@ -227,6 +228,7 @@ export function BookingView({
           </div>
         </div>
       </section>
+     </div>
     </div>
   );
 }

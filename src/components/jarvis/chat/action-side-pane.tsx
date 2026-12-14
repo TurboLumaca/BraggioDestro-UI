@@ -74,64 +74,43 @@ export function ActionSidePane({
   const body = (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Barra tab delle schede aperte */}
-      <div className="shrink-0 border-b border-[var(--jv-border)] px-4 pt-3 pb-2.5">
-        <div className="flex items-center gap-2">
-          <div
-            role="tablist"
-            aria-label="Schede operative aperte"
-            className="neu-inset flex min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-xl bg-[var(--jv-inset)] p-1"
-          >
-            {windows.map((w) => {
-              const b = resolve(w.bubble);
-              const h = bubbleHeading(b);
-              const isActive = b.id === activeBubble.id;
-              return (
-                <div
-                  key={b.id}
-                  role="tab"
-                  aria-selected={isActive}
-                  className={cn(
-                    "group flex min-w-0 max-w-[210px] shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-semibold transition-colors",
-                    isActive
-                      ? "neu-raised bg-[var(--jv-surface)] text-[var(--jv-cobalt)]"
-                      : "text-[var(--jv-text-dim)] hover:text-[var(--jv-ink)]",
-                  )}
+      <div className="shrink-0 border-b border-[var(--jv-border)] px-3.5 pt-2 pb-1.5">
+        <div role="tablist" aria-label="Schede operative aperte" className="flex items-stretch gap-2.5 overflow-x-auto p-1.5">
+          {windows.map((w) => {
+            const b = resolve(w.bubble);
+            const h = bubbleHeading(b);
+            const isActive = b.id === activeBubble.id;
+            return (
+              <div
+                key={b.id}
+                role="tab"
+                aria-selected={isActive}
+                title={`${h.title} · ${h.meta}`}
+                className={cn(
+                  "flex min-w-[118px] flex-1 basis-0 items-center gap-1 rounded-xl py-1.5 pr-1.5 pl-2.5 text-[12px] leading-tight font-semibold transition",
+                  isActive
+                    ? "bg-[var(--jv-signal)] text-[var(--jv-on-accent)] shadow-md"
+                    : "neu-raised border border-[var(--jv-border)] bg-[var(--jv-surface)] text-[var(--jv-text-dim)] hover:-translate-y-0.5 hover:text-[var(--jv-ink)]",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelect(b.id)}
+                  className="min-w-0 flex-1 cursor-pointer self-stretch text-left outline-none focus-visible:underline"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onSelect(b.id)}
-                    className="min-w-0 flex-1 truncate text-left outline-none focus-visible:underline"
-                    title={h.title}
-                  >
-                    {h.title}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onClose(b.id);
-                    }}
-                    aria-label={`Chiudi ${h.title}`}
-                    className="rounded p-0.5 text-[var(--jv-text-faint)] outline-none transition-colors hover:bg-[var(--jv-slate)] hover:text-[var(--jv-ink)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
-                  >
-                    <X className="size-3" aria-hidden />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-          {windows.length > 1 && (
-            <Button
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={onCloseAll}
-              className="shrink-0 text-[11.5px]"
-              aria-label="Chiudi tutte le schede"
-            >
-              Chiudi tutte
-            </Button>
-          )}
+                  <span className="line-clamp-2">{h.title}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onClose(b.id)}
+                  aria-label={`Chiudi ${h.title}`}
+                  className="shrink-0 cursor-pointer rounded p-0.5 opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current"
+                >
+                  <X className="size-3" aria-hidden />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -170,9 +149,16 @@ export function ActionSidePane({
 
       {/* Footer ponte verso Mappa */}
       <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--jv-border)] px-5 py-3">
-        <span className="text-[11.5px] text-[var(--jv-text-faint)]">
-          {windows.length === 1 ? "1 scheda aperta" : `${windows.length} schede aperte`}
-        </span>
+        <div className="flex items-center gap-2.5">
+          <span className="text-[11.5px] text-[var(--jv-text-faint)]">
+            {windows.length === 1 ? "1 scheda aperta" : `${windows.length} schede aperte`}
+          </span>
+          {windows.length > 1 && (
+            <Button type="button" size="sm" variant="ghost" onClick={onCloseAll} className="text-[11.5px]">
+              Chiudi tutte
+            </Button>
+          )}
+        </div>
         <Link
           href={`/mappa?open=${mapTarget}`}
           className="neu-raised inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12px] font-semibold text-[var(--jv-cobalt)] outline-none transition-colors hover:text-[var(--jv-cobalt-bright)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"

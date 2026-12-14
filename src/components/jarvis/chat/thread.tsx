@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Check, File as FileIcon, Film, LayoutPanelLeft, X } from "lucide-react";
+import { AlertTriangle, Armchair, ArrowRight, Check, File as FileIcon, Film, LayoutPanelLeft, NotebookPen, X } from "lucide-react";
 import { BrandMark } from "../brand";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "./theme";
@@ -180,7 +180,7 @@ function AssistantRow({
                   data-orb-id={b.id}
                   onClick={(e) => onOpenBubble(b, e.currentTarget.getBoundingClientRect())}
                   className={cn(
-                    "neu-raised group flex w-full items-center justify-between gap-3 rounded-xl border-l-[3px] px-3.5 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
+                    "neu-raised group flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border-l-[3px] px-3.5 py-2.5 text-left outline-none transition hover:-translate-y-0.5 hover:brightness-[1.03] active:translate-y-0 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
                     isActive
                       ? "border-l-[var(--jv-cobalt)] bg-[var(--jv-ice-soft)]"
                       : dead
@@ -188,6 +188,9 @@ function AssistantRow({
                         : "border-l-[var(--jv-cobalt)]/55 bg-[var(--jv-surface)] hover:border-l-[var(--jv-cobalt)]",
                   )}
                 >
+                  <span className="neu-raised flex size-8 shrink-0 items-center justify-center rounded-lg text-[var(--jv-cobalt)]" aria-hidden>
+                    {b.kind === "booking" ? <Armchair className="size-4" /> : <NotebookPen className="size-4" />}
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13px] font-semibold text-[var(--jv-ink)]">
                       {h.title}
@@ -196,8 +199,15 @@ function AssistantRow({
                       {h.kind} · {h.meta}
                     </span>
                   </span>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[var(--jv-cobalt)]">
-                    {isActive ? "In vista" : "Apri scheda"}
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-semibold transition-colors",
+                      isActive
+                        ? "neu-inset bg-[var(--jv-inset)] text-[var(--jv-cobalt)]"
+                        : "bg-[var(--jv-signal)] text-[var(--jv-on-accent)] group-hover:brightness-125",
+                    )}
+                  >
+                    {isActive ? "In vista" : "Apri"}
                     <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
                   </span>
                 </button>
