@@ -43,6 +43,7 @@ import {
   ingestNewVideo,
   loadBackendArchiveVideos,
   loadBackendVideoDetailCached,
+  notifyVideoArchiveCount,
   searchBackendTranscripts,
 } from "@/lib/jarvis/controllers/video-controller";
 import type { BackendVideoSearchHit, VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
@@ -1649,7 +1650,11 @@ export function VideoArchive() {
             <IngestVideoDialog
               disabled={!backendOnline}
               onCreated={(created) => {
-                setRawArchive((prev) => [created, ...prev.filter((v) => v.id !== created.id)]);
+                setRawArchive((prev) => {
+                  const next = [created, ...prev.filter((v) => v.id !== created.id)];
+                  notifyVideoArchiveCount(next.length);
+                  return next;
+                });
                 setView("video");
                 setCurrentId(created.id);
               }}

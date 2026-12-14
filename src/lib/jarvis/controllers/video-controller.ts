@@ -144,29 +144,63 @@ export function adaptBackendVideo(
 
 const backendItemsCache = new Map<string, BackendVideoItem>();
 const backendDetailsCache = new Map<string, BackendVideoDetail>();
+let liveArchiveCount = ARCHIVE_VIDEOS.length;
+const countListeners = new Set<() => void>();
+let pendingArchiveLoad: Promise<{
+  videos: ArchiveVideo[];
+  backendOnline: boolean;
+  workerPaused: boolean;
+}> | null = null;
+
+export function getVideoArchiveCount(): number {
+  return liveArchiveCount;
+}
+
+export function subscribeVideoArchiveCount(listener: () => void): () => void {
+  countListeners.add(listener);
+  return () => {
+    countListeners.delete(listener);
+  };
+}
+
+export function notifyVideoArchiveCount(count: number): void {
+  if (count === liveArchiveCount) return;
+  liveArchiveCount = count;
+  for (const fn of countListeners) {
+    fn();
+  }
+}
 
 export async function loadBackendArchiveVideos(): Promise<{
   videos: ArchiveVideo[];
   backendOnline: boolean;
   workerPaused: boolean;
 }> {
-  try {
-    /* Lazy loading: 1 sola richiesta leggera all'apertura (invece di 86 chiamate parallele). */
-    const { items, worker_paused } = await videoGateway.listVideos();
-    backendItemsCache.clear();
-    const lightweight = items.map((item) => {
-      backendItemsCache.set(item.id, item);
-      const cachedDetail = backendDetailsCache.get(item.id) ?? null;
-      return adaptBackendVideo(item, cachedDetail);
-    });
+  if (pendingArchiveLoad) return pendingArchiveLoad;
+  pendingArchiveLoad = (async () => {
+    try {
+      /* Lazy loading: 1 sola richiesta leggera all'apertura (invece di 86 chiamate parallele). */
+      const { items, worker_paused } = await videoGateway.listVideos();
+      backendItemsCache.clear();
+      const lightweight = items.map((item) => {
+        backendItemsCache.set(item.id, item);
+        const cachedDetail = backendDetailsCache.get(item.id) ?? null;
+        return adaptBackendVideo(item, cachedDetail);
+      });
 
-    /* Uniamo i video reali del backend (in testa) con la clip di prova locale di Nikita. */
-    const seen = new Set(lightweight.map((v) => v.id));
-    const merged = [...lightweight, ...ARCHIVE_VIDEOS.filter((v) => !seen.has(v.id))];
-    return { videos: merged, backendOnline: true, workerPaused: worker_paused };
-  } catch {
-    return { videos: ARCHIVE_VIDEOS, backendOnline: false, workerPaused: false };
-  }
+      /* Uniamo i video reali del backend (in testa) con la clip di prova locale di Nikita. */
+      const seen = new Set(lightweight.map((v) => v.id));
+      const merged = [...lightweight, ...ARCHIVE_VIDEOS.filter((v) => !seen.has(v.id))];
+      notifyVideoArchiveCount(merged.length);
+      return { videos: merged, backendOnline: true, workerPaused: worker_paused };
+    } catch {
+      notifyVideoArchiveCount(ARCHIVE_VIDEOS.length);
+      return { videos: ARCHIVE_VIDEOS, backendOnline: false, workerPaused: false };
+    } finally {
+      pendingArchiveLoad = null;
+    }
+  })();
+  return pendingArchiveLoad;
 }
 
 export async function loadBackendVideoDetailCached(videoId: string): Promise<ArchiveVideo | null> {

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/sheet";
 import { NAV_TREE, type NavItem } from "@/lib/jarvis/data";
 import { cn } from "@/lib/utils";
+import { useLiveNavBadge } from "@/lib/jarvis/hooks/use-video-count";
 import { staggerContainer, staggerItem } from "./motion-primitives";
 import { ThemeMenu } from "./chat/theme-menu";
 import { SECTION_ICONS, SUB_ICONS } from "./nav-icons";
@@ -61,6 +62,16 @@ function Tip({
       <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent side={side}>{label}</TooltipContent>
     </Tooltip>
+  );
+}
+
+function NavSubBadge({ id, badge, badgeTone }: { id: string; badge?: string; badgeTone?: "attenzione" | "neutro" }) {
+  const display = useLiveNavBadge(id, badge);
+  if (!display) return null;
+  return (
+    <span className={cn("jv-num rounded-full px-1.5 py-px text-[10px] leading-4", badgeClasses(badgeTone))}>
+      {display}
+    </span>
   );
 }
 
@@ -143,11 +154,7 @@ export function Sidebar({ active, onSelect }: SidebarProps) {
                       aria-hidden
                     />
                     <span className="flex-1 whitespace-nowrap text-left">{sub.label}</span>
-                    {sub.badge && (
-                      <span className={cn("jv-num rounded-full px-1.5 py-px text-[10px] leading-4", badgeClasses(sub.badgeTone))}>
-                        {sub.badge}
-                      </span>
-                    )}
+                    <NavSubBadge id={sub.id} badge={sub.badge} badgeTone={sub.badgeTone} />
                   </button>
                 </li>
               );
@@ -419,11 +426,7 @@ export function MobileSidebar({
                                 aria-hidden
                               />
                               <span className="flex-1 text-left">{sub.label}</span>
-                              {sub.badge && (
-                                <span className={cn("jv-num rounded-full px-1.5 py-px text-[10px] leading-4", badgeClasses(sub.badgeTone))}>
-                                  {sub.badge}
-                                </span>
-                              )}
+                              <NavSubBadge id={sub.id} badge={sub.badge} badgeTone={sub.badgeTone} />
                             </button>
                           </li>
                         );

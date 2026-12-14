@@ -23,6 +23,7 @@ import { SUB_ICONS } from "./nav-icons";
 import { NAV_TREE, NAV_PARENT_OF } from "@/lib/jarvis/data";
 import { fmtDate, fmtWeekday, greeting } from "@/lib/jarvis/format";
 import { cn } from "@/lib/utils";
+import { useLiveNavBadge } from "@/lib/jarvis/hooks/use-video-count";
 
 /*
   ── Navigazione orbitale ("schermata unica esplorabile") ────────────────
@@ -189,6 +190,7 @@ function SectorChip({
   tone: "main" | "sub";
 }) {
   const Icon = sector.icon;
+  const displayBadge = useLiveNavBadge(sector.id, sector.badge);
   return (
     <div
       className="pointer-events-auto absolute z-10"
@@ -221,7 +223,7 @@ function SectorChip({
       >
         <Icon className="h-3 w-3 shrink-0" aria-hidden />
         <span>{sector.label}</span>
-        {sector.badge && (
+        {displayBadge && (
           <span
             className={cn(
               "jv-num rounded-full px-1.5 py-px text-[9.5px] leading-4",
@@ -230,7 +232,7 @@ function SectorChip({
                 : "bg-[var(--jv-slate)] text-[var(--jv-text-dim)]",
             )}
           >
-            {sector.badge}
+            {displayBadge}
           </span>
         )}
       </motion.button>
