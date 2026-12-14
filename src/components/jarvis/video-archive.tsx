@@ -1305,6 +1305,8 @@ const SOCIAL_FILTERS: Filter[] = [
   { id: "bozza", label: "Bozze", test: (v) => v.social?.status === "bozza" },
 ];
 
+const NO_HITS: BackendVideoSearchHit[] = [];
+
 /* Home di una raccolta: ricerca, filtri e griglia di schede. */
 function Browse({
   videos,
@@ -1323,26 +1325,26 @@ function Browse({
 }) {
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("tutti");
-  const [transcriptHits, setTranscriptHits] = useState<BackendVideoSearchHit[]>([]);
+  const [hitsFor, setHitsFor] = useState<{ q: string; hits: BackendVideoSearchHit[] }>({ q: "", hits: [] });
   const filter = filters.find((f) => f.id === filterId) ?? filters[0];
   const q = query.trim().toLowerCase();
+  const searchTranscripts = !!backendOnline && q.length >= 2;
+  // Risultati validi solo per la ricerca corrente: niente reset dentro l'effetto.
+  const transcriptHits = searchTranscripts && hitsFor.q === q ? hitsFor.hits : NO_HITS;
 
   useEffect(() => {
-    if (!backendOnline || q.length < 2) {
-      setTranscriptHits([]);
-      return;
-    }
+    if (!searchTranscripts) return;
     let cancelled = false;
     const t = setTimeout(() => {
       void searchBackendTranscripts(q).then((hits) => {
-        if (!cancelled) setTranscriptHits(hits);
+        if (!cancelled) setHitsFor({ q, hits });
       });
     }, 220);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [backendOnline, q]);
+  }, [searchTranscripts, q]);
 
   const hitVideoIds = useMemo(() => new Set(transcriptHits.map((h) => h.video_id)), [transcriptHits]);
 
