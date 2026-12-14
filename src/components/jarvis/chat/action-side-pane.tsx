@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +24,19 @@ const MAP_TARGET_BY_AREA: Record<Area, string> = {
   riunioni: "riunioni",
   progetti: "progetti",
 };
+
+/* Il Sheet di Radix va in un portale fuori dal contenitore "lg:hidden":
+   la classe non lo nasconde, quindi su desktop si apriva sopra il pannello.
+   Si monta solo sotto i 1024 px. */
+const NARROW = "(max-width: 1023px)";
+function subscribeNarrow(cb: () => void) {
+  const mq = window.matchMedia(NARROW);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+function useNarrow() {
+  return useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+}
 
 export interface ActionSidePaneProps {
   windows: WindowEntry[];
@@ -49,6 +63,7 @@ export function ActionSidePane({
   onCloseAll,
   onPatch,
 }: ActionSidePaneProps) {
+  const narrow = useNarrow();
   if (windows.length === 0) return null;
 
   const activeEntry = windows.find((w) => w.bubble.id === activeId) ?? windows[windows.length - 1];
@@ -180,7 +195,7 @@ export function ActionSidePane({
       </aside>
 
       {/* Mobile / Tablet (<1024px): Sheet */}
-      <div className="lg:hidden">
+      {narrow && (
         <Sheet open={windows.length > 0} onOpenChange={(open) => !open && onCloseAll()}>
           <SheetContent side="right" className="flex w-full max-w-[460px] flex-col p-0 sm:max-w-[460px]">
             <SheetHeader className="sr-only">
@@ -189,7 +204,7 @@ export function ActionSidePane({
             {body}
           </SheetContent>
         </Sheet>
-      </div>
+      )}
     </>
   );
 }
