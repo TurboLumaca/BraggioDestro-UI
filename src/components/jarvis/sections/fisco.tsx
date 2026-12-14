@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CalendarClock, Download, FileCheck2, Percent, Receipt } from "lucide-react";
 import { fmtEUR } from "@/lib/jarvis/format";
+import { liveApi } from "@/lib/jarvis/gateways/live-api";
 import {
   DECEMBER_MARKS,
   F24_REGISTER,
@@ -44,6 +45,22 @@ const STATE_META: Record<F24State, { label: string; tone: "warn" | "info" | "mut
 export function Fisco({ tags }: SectionProps) {
   const notify = useNotify();
   const [paid, setPaid] = useState<ReadonlySet<string>>(new Set());
+  const [liveF24Count, setLiveF24Count] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void liveApi.getF24List().then((items) => {
+      if (!active || !items) return;
+      setLiveF24Count(items.length);
+      const paidIds = new Set(items.filter((i) => i.paid).map((i) => i.id));
+      if (paidIds.size > 0) {
+        setPaid((prev) => new Set([...prev, ...paidIds]));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const rows = F24_REGISTER.filter((f) => hasActiveTag([f.tag], tags)).sort(
     (a, b) => Number(!!a.paidOn) - Number(!!b.paidOn) || daysUntil(a.due) - daysUntil(b.due),
@@ -60,7 +77,13 @@ export function Fisco({ tags }: SectionProps) {
 
   const markPaid = (id: string, title: string) => {
     setPaid((p) => new Set(p).add(id));
-    notify(`${title} segnato come pagato`, "JARVIS lo registra soltanto: il versamento resta a tuo carico.");
+    void liveApi.payF24(id);
+    notify(
+      `${title} segnato come pagato`,
+      liveF24Count !== null
+        ? "Salvato nel registro JARVIS: il versamento resta a tuo carico."
+        : "JARVIS lo registra soltanto: il versamento resta a tuo carico.",
+    );
   };
 
   return (

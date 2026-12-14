@@ -13,6 +13,7 @@ import { WindowLayer, useElementSize, useWindowManager } from "@/components/jarv
 import { CommandPalette } from "@/components/jarvis/command-palette";
 import { useWheelFront } from "@/components/jarvis/use-wheel-front";
 import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
+import { setPendingVideoTarget } from "@/lib/jarvis/controllers/video-controller";
 
 /*
   ── JARVIS · Home "Nucleo orbitale" (mockup interattivo, ALPHA) ─────────
@@ -73,6 +74,21 @@ function JarvisMap() {
     },
     [api],
   );
+
+  /* Deep-link da Chat Principale o link esterni: /mappa?open=archivio-video&video=<id>&t=<sec> */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const openParam = params.get("open");
+    const videoParam = params.get("video");
+    const tParam = Number.parseInt(params.get("t") ?? "0", 10);
+    if (videoParam) {
+      setPendingVideoTarget({ videoId: videoParam, startSec: Number.isFinite(tParam) && tParam > 0 ? tParam : 0 });
+      openWindow("archivio-video");
+    } else if (openParam && NAV_PARENT_OF[openParam]) {
+      openWindow(openParam);
+    }
+  }, [openWindow]);
 
   /* Scorciatoie globali: Ctrl+K palette · Esc chiude la finestra in primo
      piano, senza finestre riporta al nucleo */

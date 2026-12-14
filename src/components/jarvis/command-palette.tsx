@@ -1,6 +1,7 @@
 "use client";
 
-import { Compass, Film, Receipt, UserRound, Zap, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Compass, Film, Receipt, Search, UserRound, Zap, type LucideIcon } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -12,15 +13,18 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { COMMANDS, type CommandEntry } from "@/lib/jarvis/data";
+import {
+  searchBackendTranscripts,
+  setPendingVideoTarget,
+} from "@/lib/jarvis/controllers/video-controller";
+import type { BackendVideoSearchHit } from "@/lib/jarvis/gateways/video-gateway";
 import { useToast } from "@/hooks/use-toast";
 
 /*
-  Ricerca globale (Ctrl+K / Cmd+K), costruita su cmdk tramite i componenti
-  shadcn/ui: azioni, navigazione, contatti, fatture SDI, metadati e
-  trascrizioni dell'archivio video in un solo elenco filtrabile.
-  Il filtro di cmdk lavora su `value` e `keywords`: il valore è unico
-  (gruppo + voce), la descrizione e le parole chiave aiutano la ricerca
-  senza finire nel testo che l'utente legge.
+  Ricerca globale (Ctrl+K / Cmd+K):
+  - Navigazione immediata verso tutte le 12 sezioni/sotto-sezioni di /mappa.
+  - Ricerca live FTS5 su tutte le 83 serate dell'Archivio Video (con salto diretto al minuto esatto).
+  - Azioni rapide, contatti e fatture.
 */
 
 const GROUPS: Array<{ name: string; icon: LucideIcon }> = [
@@ -28,14 +32,23 @@ const GROUPS: Array<{ name: string; icon: LucideIcon }> = [
   { name: "Navigazione", icon: Compass },
   { name: "Contatti", icon: UserRound },
   { name: "Fatture SDI", icon: Receipt },
-  { name: "Archivio video", icon: Film },
 ];
 
-/* cmdk di default confronta in modo fuzzy e fa uscire risultati lontani
-   ("fisica" trovava "Ufficio e collaboratori"). Qui ogni parola cercata deve
-   comparire come testo nella voce o nelle sue parole chiave, senza badare a
-   maiuscole e accenti. Il valore restituito ordina anche le corrispondenze:
-   inizio di parola prima, poi il resto. */
+const ALL_SECTIONS: Array<{ id: string; label: string; hint: string; keywords: string }> = [
+  { id: "soldi", label: "Vai a Soldi", hint: "Panoramica cassa, uscite e F24", keywords: "finanza cassa soldi" },
+  { id: "liquidita", label: "Vai a Liquidità", hint: "Saldi conti e margine libero reale", keywords: "liquidita conti saldo margine sdi" },
+  { id: "fisco", label: "Vai a Fisco e F24", hint: "Scadenze F24 e ritenute d'acconto", keywords: "fisco f24 tasse imposte ritenute" },
+  { id: "costi-fissi", label: "Vai a Costi fissi", hint: "Affitti, polizze, abbonamenti e utenze", keywords: "costi fissi affitti polizze utenze" },
+  { id: "rimborsi", label: "Vai a Rimborsi", hint: "Nota spese mensile e rimborsi collaboratori", keywords: "rimborsi nota spese trasferte" },
+  { id: "ufficio", label: "Vai a Ufficio e collaboratori", hint: "Postazioni, aule e contatti segreteria", keywords: "ufficio collaboratori sale postazioni tutor" },
+  { id: "riunioni", label: "Vai a Riunioni", hint: "Agenda di oggi, note e archivio video", keywords: "riunioni agenda calendario" },
+  { id: "riunioni-future", label: "Vai a Riunioni future", hint: "Prossimi incontri e conflitti orario", keywords: "riunioni future calendario appuntamenti" },
+  { id: "riunioni-note", label: "Vai a Note riunioni", hint: "Decisioni, azioni e compiti estratti", keywords: "note riunioni azioni compiti verbali" },
+  { id: "archivio-video", label: "Vai a Archivio video", hint: "83 serate con trascrizioni FTS5, AI QA e Dispense PDF", keywords: "video serate academy trascrizioni pdf dispensa" },
+  { id: "progetti", label: "Vai a Progetti", hint: "Lavori in corso e avanzamento", keywords: "progetti milestone avanzamento" },
+  { id: "monitor-braggio", label: "Vai a Monitor Braggio", hint: "Stato servizi, disco, AI e database", keywords: "monitor stato sistema disco database ai" },
+];
+
 const fold = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function matchEntries(value: string, search: string, keywords?: string[]) {
   const hay = fold(`${value} ${(keywords ?? []).join(" ")}`);
@@ -45,13 +58,9 @@ export function matchEntries(value: string, search: string, keywords?: string[])
   return words.every((w) => new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(hay)) ? 1 : 0.5;
 }
 
-/* Le voci di navigazione pilotano la scena orbitale (tuffo nel settore). */
-const NAV_TARGETS: Record<string, string> = {
-  "Vai a Soldi": "soldi",
-  "Vai a Ufficio e collaboratori": "ufficio",
-  "Vai a Riunioni": "riunioni",
-  "Vai a Progetti": "progetti",
-};
+const NAV_TARGETS: Record<string, string> = Object.fromEntries(
+  ALL_SECTIONS.map((s) => [s.label, s.id]),
+);
 
 export function CommandPalette({
   open,
@@ -63,6 +72,31 @@ export function CommandPalette({
   onNavigate?: (id: string) => void;
 }) {
   const { toast } = useToast();
+  const [search, setSearch] = useState("");
+  const [ftsHits, setFtsHits] = useState<BackendVideoSearchHit[]>([]);
+  const [searchingFts, setSearchingFts] = useState(false);
+
+  useEffect(() => {
+    const q = search.trim();
+    if (!open || q.length < 2) {
+      setFtsHits([]);
+      setSearchingFts(false);
+      return;
+    }
+    let cancelled = false;
+    setSearchingFts(true);
+    const timer = setTimeout(() => {
+      void searchBackendTranscripts(q).then((hits) => {
+        if (cancelled) return;
+        setFtsHits(hits.slice(0, 6));
+        setSearchingFts(false);
+      });
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [open, search]);
 
   const run = (entry: CommandEntry) => {
     const target = NAV_TARGETS[entry.label];
@@ -72,29 +106,91 @@ export function CommandPalette({
       return;
     }
     toast({
-      title: `Mockup: "${entry.label}"`,
-      description: `Nel mockup l'azione è simulata (${entry.hint}). Sarà collegata negli sprint successivi.`,
+      title: entry.label,
+      description: entry.hint,
     });
   };
 
   return (
     <CommandDialog
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={(v) => {
+        onOpenChange(v);
+        if (!v) setSearch("");
+      }}
       filter={matchEntries}
       title="Ricerca globale JARVIS"
-      description="Cerca tra azioni, contatti, fatture e archivio video"
-      className="top-[12%] max-w-[640px] translate-y-0 border-[var(--jv-border)] bg-[var(--popover)] shadow-[0_30px_80px_-30px_rgba(11,59,140,0.45)]"
+      description="Cerca tra sezioni, trascrizioni delle 83 serate, contatti e fatture"
+      className="top-[12%] max-w-[660px] translate-y-0 border-[var(--jv-border)] bg-[var(--popover)] shadow-[0_30px_80px_-30px_rgba(11,59,140,0.45)]"
     >
-      <CommandInput placeholder="Cerca fatture, contatti, postazioni, video e trascrizioni" />
-      <CommandList className="max-h-[420px]">
-        <CommandEmpty>Nessun risultato. Prova con un nome, un importo o un periodo.</CommandEmpty>
-        {GROUPS.map(({ name, icon: Icon }, i) => {
+      <CommandInput
+        value={search}
+        onValueChange={setSearch}
+        placeholder="Cerca sezioni, parole nelle 83 serate (FTS5), contatti, fatture…"
+      />
+      <CommandList className="max-h-[440px]">
+        <CommandEmpty>
+          {searchingFts ? "Ricerca nelle 83 serate in corso…" : "Nessun risultato. Prova con una parola chiave o una sezione."}
+        </CommandEmpty>
+
+        {ftsHits.length > 0 && (
+          <>
+            <CommandGroup heading="Trascrizioni 83 serate (FTS5 live)">
+              {ftsHits.map((hit, idx) => (
+                <CommandItem
+                  key={`${hit.video_id}-${hit.start_sec}-${idx}`}
+                  value={`fts ${search} ${hit.title} ${hit.text}`}
+                  keywords={[search, hit.title, hit.timecode]}
+                  onSelect={() => {
+                    onOpenChange(false);
+                    setPendingVideoTarget({ videoId: hit.video_id, startSec: hit.start_sec });
+                    onNavigate?.("archivio-video");
+                  }}
+                  className="gap-3 py-2 text-[13px]"
+                >
+                  <Film className="!h-4 !w-4 shrink-0 text-[var(--jv-cobalt)]" aria-hidden />
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium text-[var(--jv-ink)]">
+                      {hit.title} <span className="jv-num ml-1 text-[11px] text-[var(--jv-cobalt)]">{hit.timecode}</span>
+                    </span>
+                    <span className="jv-label truncate">{hit.text}</span>
+                  </div>
+                  <CommandShortcut>Apri</CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            <CommandSeparator />
+          </>
+        )}
+
+        <CommandGroup heading="Navigazione rapida (12 sezioni)">
+          {ALL_SECTIONS.map((sec) => (
+            <CommandItem
+              key={sec.id}
+              value={`Navigazione ${sec.label}`}
+              keywords={[sec.hint, ...sec.keywords.split(" ")]}
+              onSelect={() => {
+                onOpenChange(false);
+                onNavigate?.(sec.id);
+              }}
+              className="gap-3 py-2 text-[13px]"
+            >
+              <Compass className="!h-4 !w-4 shrink-0 text-[var(--jv-cobalt)]" aria-hidden />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate font-medium text-[var(--jv-ink)]">{sec.label}</span>
+                <span className="jv-label truncate">{sec.hint}</span>
+              </div>
+              <CommandShortcut>Apri</CommandShortcut>
+            </CommandItem>
+          ))}
+        </CommandGroup>
+
+        {GROUPS.filter((g) => g.name !== "Navigazione").map(({ name, icon: Icon }) => {
           const entries = COMMANDS.filter((c) => c.group === name);
           if (entries.length === 0) return null;
           return (
             <div key={name}>
-              {i > 0 && <CommandSeparator />}
+              <CommandSeparator />
               <CommandGroup heading={name}>
                 {entries.map((c) => (
                   <CommandItem
@@ -109,7 +205,6 @@ export function CommandPalette({
                       <span className="truncate font-medium text-[var(--jv-ink)]">{c.label}</span>
                       <span className="jv-label truncate">{c.hint}</span>
                     </div>
-                    {name === "Navigazione" && <CommandShortcut>Apri</CommandShortcut>}
                   </CommandItem>
                 ))}
               </CommandGroup>
@@ -118,18 +213,10 @@ export function CommandPalette({
         })}
       </CommandList>
       <div className="flex items-center gap-4 border-t border-[var(--jv-border)] px-4 py-2 text-[11.5px] text-[var(--jv-text-faint)]">
-        <span className="flex items-center gap-1.5">
-          <kbd className="jv-num rounded bg-[var(--jv-slate)] px-1.5 py-0.5 text-[10px] text-[var(--jv-text-dim)]">↑↓</kbd>
-          per scegliere
+        <span className="inline-flex items-center gap-1">
+          <Search className="h-3 w-3" aria-hidden /> FTS5 attivo su tutte le 83 serate
         </span>
-        <span className="flex items-center gap-1.5">
-          <kbd className="jv-num rounded bg-[var(--jv-slate)] px-1.5 py-0.5 text-[10px] text-[var(--jv-text-dim)]">↵</kbd>
-          per aprire
-        </span>
-        <span className="flex items-center gap-1.5">
-          <kbd className="jv-num rounded bg-[var(--jv-slate)] px-1.5 py-0.5 text-[10px] text-[var(--jv-text-dim)]">esc</kbd>
-          per chiudere
-        </span>
+        <span className="ml-auto">↑↓ sposta · ↵ apri · Esc chiudi</span>
       </div>
     </CommandDialog>
   );

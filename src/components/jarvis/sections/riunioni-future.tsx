@@ -29,7 +29,10 @@ import {
 
 const DAY_START = 9 * 60;
 const DAY_END = 18 * 60;
-const NOW = 11 * 60 + 20;
+const NOW = (() => {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+})();
 const minutes = (t: string) => {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileDown, HandCoins, Receipt, Undo2, Users } from "lucide-react";
+import { liveApi } from "@/lib/jarvis/gateways/live-api";
 import { cn } from "@/lib/utils";
 import { fmtEUR } from "@/lib/jarvis/format";
 import { COLLAB_CLAIMS, NOTA_SPESE_NOVEMBRE, NOTE_HISTORY } from "@/lib/jarvis/sections/soldi";
@@ -35,6 +36,22 @@ export function Rimborsi({ tags }: SectionProps) {
   const notify = useNotify();
   const [step, setStep] = useState<0 | 1 | 2>(0);
   const [paid, setPaid] = useState<ReadonlySet<string>>(new Set());
+  const [liveReportId, setLiveReportId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void liveApi.getExpenseReports().then((reports) => {
+      if (!active || !reports || reports.length === 0) return;
+      const latest = reports[0];
+      setLiveReportId(latest.id);
+      const st = (latest.status || "").toLowerCase();
+      if (st.includes("liquidat") || st.includes("settled")) setStep(2);
+      else if (st.includes("approv")) setStep(1);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const notaTotal = NOTA_SPESE_NOVEMBRE.reduce((s, e) => s + e.amount, 0);
   const claims = COLLAB_CLAIMS.filter((c) => hasActiveTag([c.tag], tags));

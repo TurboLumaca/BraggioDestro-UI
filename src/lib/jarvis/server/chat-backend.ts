@@ -1,5 +1,5 @@
 import { runAgent } from "@/lib/jarvis/chat/agent";
-import type { ChatRequest, ChatResponse, ToolStep } from "@/lib/jarvis/chat/types";
+import type { ChatRequest, ChatResponse, ToolStep, VideoSourceLink } from "@/lib/jarvis/chat/types";
 
 /*
   CONTROLLER lato server. La route /api/chat valida la richiesta e la passa qui.
@@ -77,6 +77,7 @@ async function callFastApiAssistant(baseUrl: string, request: ChatRequest): Prom
         model?: string;
         fonte?: string;
         tools_used?: string[];
+        sources?: Array<{ video_id?: string; title?: string; timecode?: string; start_sec?: number }>;
       } | null;
     };
     quota_warning?: string | null;
@@ -104,10 +105,29 @@ async function callFastApiAssistant(baseUrl: string, request: ChatRequest): Prom
     },
   ];
 
+  const parseTimecodeToSec = (tc: string | undefined): number => {
+    if (!tc) return 0;
+    const parts = tc.split(":").map((p) => Number.parseInt(p, 10));
+    if (parts.some((n) => Number.isNaN(n))) return 0;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return 0;
+  };
+
+  const videoLinks: VideoSourceLink[] = (meta.sources ?? [])
+    .filter((s): s is { video_id: string; title?: string; timecode?: string; start_sec?: number } => Boolean(s?.video_id))
+    .map((s) => ({
+      videoId: s.video_id,
+      title: s.title || s.video_id,
+      timecode: s.timecode || "00:00",
+      startSec: typeof s.start_sec === "number" && s.start_sec > 0 ? s.start_sec : parseTimecodeToSec(s.timecode),
+    }));
+
   return {
     reply: replyText,
     steps,
     bubbles: [],
+    videoLinks: videoLinks.length > 0 ? videoLinks : undefined,
   };
 }
 

@@ -4,6 +4,7 @@ import { CalendarClock, Clock, Film, ListChecks, NotebookText } from "lucide-rea
 import { MEETINGS_TODAY, VIDEO_PIPELINE } from "@/lib/jarvis/data";
 import { fmtNum } from "@/lib/jarvis/format";
 import { FUTURE_MEETINGS, MEETING_NOTES } from "@/lib/jarvis/sections/riunioni";
+import { useLiveNavBadge } from "@/lib/jarvis/hooks/use-video-count";
 import { Kpi, KpiGrid, NavCard, Page, Panel, Row, RowText, Status, TagChip, hasActiveTag, type SectionProps } from "./ui";
 
 /*
@@ -27,6 +28,12 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
   const toMove = today.filter((m) => m.state === "da-spostare").length + future.filter((m) => m.state === "da-spostare").length;
   const next = today.find((m) => m.state === "prossima");
   const vp = VIDEO_PIPELINE;
+  const liveVideoCount = useLiveNavBadge("archivio-video", String(vp.totaleVideo));
+  const todayLabel = new Date().toLocaleDateString("it-IT", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
 
   return (
     <Page>
@@ -39,10 +46,10 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
           sub={next ? next.title : "Per oggi non c'è altro"}
         />
         <Kpi tone={toMove ? "warn" : "default"} icon={ListChecks} label="Da spostare" value={toMove} sub={toMove ? "Scegli un orario libero" : "Nessun conflitto"} />
-        <Kpi icon={Film} label="Video in elaborazione" value={vp.inElaborazione} sub={`${vp.inCoda} in coda sul NAS`} />
+        <Kpi icon={Film} label="Serate in archivio" value={liveVideoCount ?? vp.totaleVideo} sub="Trascrizioni FTS5 pronte" />
       </KpiGrid>
 
-      <Panel title="Oggi" aside={<span>03/12/2026</span>}>
+      <Panel title="Oggi" aside={<span>{todayLabel}</span>}>
         <ul aria-label="Riunioni di oggi" className="grid gap-2">
           {today.map((m) => (
             <li key={m.id}>

@@ -40,7 +40,11 @@ import {
 const TABS_LIST = "h-auto w-full flex-wrap justify-start gap-1";
 const TAB = "flex-none px-3 py-1.5 text-[12.5px]";
 
-const NOW = 11 * 60 + 20;
+const getNowMinutes = () => {
+  const d = new Date();
+  return d.getHours() * 60 + d.getMinutes();
+};
+const NOW = getNowMinutes();
 const SPAN = DAY_RANGE.to - DAY_RANGE.from;
 const pos = (min: number) => `${(Math.min(Math.max(min, DAY_RANGE.from), DAY_RANGE.to) - DAY_RANGE.from) / SPAN * 100}%`;
 const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;

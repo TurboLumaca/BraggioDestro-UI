@@ -42,12 +42,14 @@ import {
 import {
   askVideoQuestion,
   buildWhatsAppExportText,
+  consumePendingVideoTarget,
   downloadWhatsAppTranscriptFile,
   ingestNewVideo,
   loadBackendArchiveVideos,
   loadBackendVideoDetailCached,
   notifyVideoArchiveCount,
   searchBackendTranscripts,
+  subscribePendingVideoTarget,
 } from "@/lib/jarvis/controllers/video-controller";
 import { videoGateway, type BackendVideoSearchHit, type VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
 import { Badge } from "@/components/ui/badge";
@@ -1697,9 +1699,20 @@ export function VideoArchive() {
       if (!alive) return;
       setRawArchive(videos);
       setBackendOnline(online);
+      const pending = consumePendingVideoTarget();
+      if (pending?.videoId && videos.some((v) => v.id === pending.videoId)) {
+        setView("video");
+        setCurrentId(pending.videoId);
+      }
+    });
+    const unsub = subscribePendingVideoTarget((target) => {
+      if (!alive || !target?.videoId) return;
+      setView("video");
+      setCurrentId(target.videoId);
     });
     return () => {
       alive = false;
+      unsub();
     };
   }, []);
 

@@ -152,6 +152,34 @@ let pendingArchiveLoad: Promise<{
   workerPaused: boolean;
 }> | null = null;
 
+export interface PendingVideoTarget {
+  videoId: string;
+  startSec?: number;
+}
+
+let pendingVideoTarget: PendingVideoTarget | null = null;
+const videoTargetListeners = new Set<(target: PendingVideoTarget) => void>();
+
+export function setPendingVideoTarget(target: PendingVideoTarget): void {
+  pendingVideoTarget = target;
+  for (const fn of videoTargetListeners) {
+    fn(target);
+  }
+}
+
+export function consumePendingVideoTarget(): PendingVideoTarget | null {
+  const cur = pendingVideoTarget;
+  pendingVideoTarget = null;
+  return cur;
+}
+
+export function subscribePendingVideoTarget(listener: (target: PendingVideoTarget) => void): () => void {
+  videoTargetListeners.add(listener);
+  return () => {
+    videoTargetListeners.delete(listener);
+  };
+}
+
 export function getVideoArchiveCount(): number {
   return liveArchiveCount;
 }

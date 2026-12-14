@@ -137,6 +137,13 @@ export interface UserMessage {
   at: string;
 }
 
+export interface VideoSourceLink {
+  videoId: string;
+  title: string;
+  timecode: string;
+  startSec: number;
+}
+
 export interface AssistantMessage {
   id: string;
   role: "assistant";
@@ -144,6 +151,7 @@ export interface AssistantMessage {
   area: Area;
   steps: ToolStep[];
   bubbles: Bubble[];
+  videoLinks?: VideoSourceLink[];
   activityLog?: boolean;
   at: string;
 }
@@ -162,6 +170,7 @@ export interface ChatResponse {
   reply: string;
   steps: ToolStep[];
   bubbles: Bubble[];
+  videoLinks?: VideoSourceLink[];
   activityLog?: boolean;
 }
 

@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArrowRight, Banknote, Landmark, Receipt, Repeat, Scale, Undo2 } from "lucide-react";
 import { DEADLINES, financeFrameForTags } from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
+import { liveApi } from "@/lib/jarvis/gateways/live-api";
 import { fixedCostsMonthly, openF24, reimbursementsPending } from "@/lib/jarvis/sections/soldi";
 import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
 import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps } from "./ui";
@@ -17,6 +19,24 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
   const f24 = openF24(tags);
   const fixed = fixedCostsMonthly(tags);
   const reimb = reimbursementsPending(tags);
+  const [liveMargine, setLiveMargine] = useState<number | null>(null);
+  const [liveSaldo, setLiveSaldo] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void liveApi.getRegia().then((regia) => {
+      if (!active || !regia?.consolidated) return;
+      if (typeof regia.consolidated.total_real_liquidity_cents === "number") {
+        setLiveMargine(Math.round(regia.consolidated.total_real_liquidity_cents / 100));
+      }
+      if (typeof regia.consolidated.total_cash_cents === "number") {
+        setLiveSaldo(Math.round(regia.consolidated.total_cash_cents / 100));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const dl = (id: string) => DEADLINES.find((d) => d.id === id);
   const nota = dl("DL-1");
   const f24Deadline = dl("DL-2");
@@ -40,10 +60,15 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
           tone="key"
           icon={Landmark}
           label="Margine libero reale"
-          value={fmtEUR(fin.margineLibero)}
-          sub="Saldo meno uscite certe, 30 giorni"
+          value={fmtEUR(tags.length === 4 && liveMargine !== null ? liveMargine : fin.margineLibero)}
+          sub={liveMargine !== null ? "Dato live consolidato" : "Saldo meno uscite certe, 30 giorni"}
         />
-        <Kpi icon={Banknote} label="Saldo conti" value={fmtEUR(fin.saldo)} sub={`Agg. ${fin.aggiornamento}`} />
+        <Kpi
+          icon={Banknote}
+          label="Saldo conti"
+          value={fmtEUR(tags.length === 4 && liveSaldo !== null ? liveSaldo : fin.saldo)}
+          sub={`Agg. ${fin.aggiornamento}`}
+        />
         <Kpi icon={Scale} label="Uscite certe" value={fmtEUR(fin.usciteCerte)} sub="Nei prossimi 30 giorni" />
         <Kpi icon={Receipt} label="F24 da versare" value={fmtEUR(f24.total)} sub={`${f24.items.length} versamenti, scadenza 16/12`} tone="warn" />
       </KpiGrid>

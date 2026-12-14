@@ -44,6 +44,7 @@ export function buildAssistantMessage(area: Area, response: ChatResponse): Assis
     text: response.reply,
     steps: response.steps,
     bubbles: response.bubbles,
+    videoLinks: response.videoLinks,
     activityLog: response.activityLog,
     at: new Date().toISOString(),
   };

@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
-import { AlertTriangle, Check, File as FileIcon, LayoutPanelLeft, X } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Check, File as FileIcon, Film, LayoutPanelLeft, X } from "lucide-react";
 import { animate, stagger, svg } from "animejs";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "./theme";
@@ -145,6 +146,23 @@ function AssistantRow({
           text={m.text}
           className="neu-msg space-y-2.5 text-[15px] leading-7 sm:text-[16px] text-[var(--jv-graphite)]"
         />
+        {m.videoLinks && m.videoLinks.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {m.videoLinks.map((vl, vi) => (
+              <Link
+                key={`${vl.videoId}-${vl.startSec}-${vi}`}
+                href={`/mappa?open=archivio-video&video=${encodeURIComponent(vl.videoId)}&t=${vl.startSec}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--jv-ink)] transition-colors hover:border-[var(--jv-cobalt)] hover:text-[var(--jv-cobalt)]"
+              >
+                <Film className="h-3.5 w-3.5 text-[var(--jv-cobalt)]" aria-hidden />
+                <span className="max-w-[260px] truncate">{vl.title}</span>
+                <span className="jv-num rounded bg-[var(--jv-inset)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--jv-cobalt)]">
+                  {vl.timecode}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
         {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
           <div className="flex flex-wrap gap-6 pt-3 pb-2 sm:gap-8">
