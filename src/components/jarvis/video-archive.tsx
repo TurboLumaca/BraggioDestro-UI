@@ -7,6 +7,8 @@ import {
   Captions,
   ChevronDown,
   Clock,
+  Copy,
+  Download,
   Gauge,
   Maximize2,
   MessageSquarePlus,
@@ -16,10 +18,33 @@ import {
   RotateCcw,
   RotateCw,
   Search,
+  Send,
   SkipBack,
   SkipForward,
+  Sparkles,
+  Upload,
   Eye,
+  X,
 } from "lucide-react";
+import { extractSelectedWord, splitHighlightMatches } from "@/lib/highlight-text";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  askVideoQuestion,
+  buildWhatsAppExportText,
+  downloadWhatsAppTranscriptFile,
+  ingestNewVideo,
+  loadBackendArchiveVideos,
+  searchBackendTranscripts,
+} from "@/lib/jarvis/controllers/video-controller";
+import type { BackendVideoSearchHit, VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -796,14 +821,51 @@ function WatchView({
               {video.stage !== "coda" ? ` ${video.progress}%` : ""}
             </Badge>
           )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              const filename = downloadWhatsAppTranscriptFile(video);
+              toast({
+                title: "File pronto per WhatsApp",
+                description: `Scaricato ${filename} con riepilogo e trascrizione.`,
+              });
+            }}
+            className="h-7 gap-1.5 px-2.5 text-[11.5px]"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            Esporta .txt WhatsApp
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(buildWhatsAppExportText(video));
+                toast({
+                  title: "Copiato per WhatsApp",
+                  description: "Riepilogo e trascrizione copiati negli appunti.",
+                });
+              } catch {
+                toast({ title: "Copia non riuscita", description: "Usa Esporta .txt WhatsApp." });
+              }
+            }}
+            className="h-7 gap-1 px-2 text-[11.5px]"
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden />
+            Copia
+          </Button>
         </div>
       </div>
 
-      {/* trascrizione · commenti · capitoli */}
+      {/* trascrizione · chiedi al video · commenti · capitoli */}
       <Tabs value={tab} onValueChange={setTab} className="mt-4">
         <TabsList className="h-auto w-fit rounded-none bg-transparent p-0">
           {[
             ["trascrizione", "Trascrizione"],
+            ["chiedi", "Chiedi al video"],
             ["commenti", `Commenti (${commentCount})`],
             ["capitoli", "Capitoli"],
           ].map(([v, label]) => (
@@ -836,10 +898,26 @@ function WatchView({
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cerca nella trascrizione"
+                    placeholder="Cerca nella trascrizione (o doppio click su una parola)"
                     aria-label="Cerca nella trascrizione"
-                    className="h-8 pl-8 text-[12.5px]"
+                    className={cn("h-8 pl-8 text-[12.5px]", search.trim() ? "pr-24" : "")}
                   />
+                  {search.trim() && (
+                    <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1">
+                      <span className="rounded bg-[var(--jv-orange-soft)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--jv-amber-ink)]">
+                        {filtered.length} {filtered.length === 1 ? "passaggio" : "passaggi"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSearch("")}
+                        aria-label="Pulisci ricerca"
+                        title="Pulisci ricerca"
+                        className="rounded p-0.5 text-[var(--jv-text-faint)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)]"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -879,11 +957,33 @@ function WatchView({
                       >
                         {fmtClock(s.t)}
                       </button>
-                      <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--jv-ink)]">
+                      <p
+                        className="min-w-0 flex-1 text-[13px] leading-relaxed text-[var(--jv-ink)]"
+                        onDoubleClick={() => {
+                          const sel = typeof window !== "undefined" ? window.getSelection()?.toString() || "" : "";
+                          const word = extractSelectedWord(sel);
+                          if (word.length >= 2) {
+                            setSearch(word);
+                          }
+                        }}
+                      >
                         <span className="mr-1.5 font-semibold" style={{ color: m.color }}>
                           {m.name.split(" ")[0]}
                         </span>
-                        {s.text}
+                        {search.trim()
+                          ? splitHighlightMatches(s.text, search).map((part, pIdx) =>
+                              part.match ? (
+                                <mark
+                                  key={pIdx}
+                                  className="rounded bg-amber-200/90 px-0.5 font-semibold text-amber-950"
+                                >
+                                  {part.text}
+                                </mark>
+                              ) : (
+                                <Fragment key={pIdx}>{part.text}</Fragment>
+                              ),
+                            )
+                          : s.text}
                       </p>
                       <button
                         type="button"
@@ -903,6 +1003,10 @@ function WatchView({
               </ul>
             </>
           )}
+        </TabsContent>
+
+        <TabsContent value="chiedi" className="pt-3">
+          <VideoAskPanel video={video} onSeek={seek} />
         </TabsContent>
 
         <TabsContent value="commenti" className="pt-3">
@@ -964,6 +1068,113 @@ function WatchView({
           )}
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
+
+function VideoAskPanel({
+  video,
+  onSeek,
+}: {
+  video: ArchiveVideo;
+  onSeek: (sec: number) => void;
+}) {
+  const [question, setQuestion] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [history, setHistory] = useState<VideoAskResponse[]>([]);
+
+  const suggestions = [
+    "Quali sono i 3 punti chiave di questa registrazione?",
+    "Ci sono scadenze, numeri o azioni da fare?",
+    "Prepara un breve messaggio WhatsApp di riepilogo per i partecipanti",
+  ];
+
+  const ask = async (qText: string) => {
+    const clean = qText.trim();
+    if (!clean || loading) return;
+    setLoading(true);
+    setQuestion("");
+    try {
+      const res = await askVideoQuestion(video, clean);
+      setHistory((prev) => [res, ...prev]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void ask(question);
+        }}
+        className="flex gap-2"
+      >
+        <Input
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Fai una domanda specifica su questo video…"
+          aria-label="Fai una domanda su questo video"
+          disabled={loading}
+          className="h-9 text-[13px]"
+        />
+        <Button type="submit" size="sm" disabled={loading || !question.trim()} className="h-9 gap-1.5 px-3">
+          <Send className="h-3.5 w-3.5" aria-hidden />
+          {loading ? "Analisi…" : "Chiedi"}
+        </Button>
+      </form>
+
+      {history.length === 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {suggestions.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => void ask(s)}
+              className="rounded-full border border-[var(--jv-border)] bg-[var(--jv-inset)] px-2.5 py-1 text-[11.5px] text-[var(--jv-text-dim)] transition-colors hover:border-[var(--jv-cobalt)] hover:text-[var(--jv-cobalt)]"
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {history.length > 0 && (
+        <ul className="flex max-h-[340px] flex-col gap-3 overflow-y-auto pr-1">
+          {history.map((item, idx) => (
+            <li
+              key={`${item.question}-${idx}`}
+              className="rounded-lg border border-[var(--jv-border)] bg-[var(--jv-inset)] p-3"
+            >
+              <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--jv-ink)]">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--jv-cobalt)]" aria-hidden />
+                {item.question}
+                <Badge variant="outline" className="ml-auto text-[10px]">
+                  {item.mode === "live" ? "AI live" : "Estratto trascrizione"}
+                </Badge>
+              </p>
+              <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--jv-ink)]">{item.answer}</p>
+              {item.citations.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {item.citations.map((c, ci) => (
+                    <button
+                      key={`${c.start_sec}-${ci}`}
+                      type="button"
+                      onClick={() => onSeek(c.start_sec)}
+                      title={c.quote}
+                      className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2 py-1 text-left text-[11.5px] transition-colors hover:border-[var(--jv-cobalt)]"
+                    >
+                      <span className="jv-num shrink-0 font-semibold text-[var(--jv-cobalt)]">{c.timecode}</span>
+                      <span className="truncate text-[var(--jv-text-dim)]">{c.quote}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -1104,19 +1315,46 @@ function Browse({
   commentCount,
   onOpen,
   label,
+  backendOnline = false,
 }: {
   videos: ArchiveVideo[];
   filters: Filter[];
   commentCount: (id: string) => number;
   onOpen: (id: string) => void;
   label: string;
+  backendOnline?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("tutti");
+  const [transcriptHits, setTranscriptHits] = useState<BackendVideoSearchHit[]>([]);
   const filter = filters.find((f) => f.id === filterId) ?? filters[0];
   const q = query.trim().toLowerCase();
+
+  useEffect(() => {
+    if (!backendOnline || q.length < 2) {
+      setTranscriptHits([]);
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(() => {
+      void searchBackendTranscripts(q).then((hits) => {
+        if (!cancelled) setTranscriptHits(hits);
+      });
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [backendOnline, q]);
+
+  const hitVideoIds = useMemo(() => new Set(transcriptHits.map((h) => h.video_id)), [transcriptHits]);
+
   const shown = videos.filter(
-    (v) => filter.test(v) && (!q || `${v.title} ${v.source} ${v.social?.platform ?? ""}`.toLowerCase().includes(q)),
+    (v) =>
+      filter.test(v) &&
+      (!q ||
+        `${v.title} ${v.source} ${v.social?.platform ?? ""}`.toLowerCase().includes(q) ||
+        hitVideoIds.has(v.id)),
   );
 
   return (
@@ -1127,7 +1365,7 @@ function Browse({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cerca per titolo o fonte"
+            placeholder={backendOnline ? "Cerca titolo, fonte o trascrizione" : "Cerca per titolo o fonte"}
             aria-label={`Cerca tra ${label}`}
             className="h-9 pl-8 text-[13px]"
           />
@@ -1156,6 +1394,29 @@ function Browse({
         </div>
       </div>
 
+      {transcriptHits.length > 0 && (
+        <div className="rounded-lg border border-[var(--jv-border)] bg-[var(--jv-inset)] p-2.5">
+          <p className="mb-1.5 text-[11.5px] font-medium text-[var(--jv-text-dim)]">
+            Trovato nelle trascrizioni ({transcriptHits.length})
+          </p>
+          <ul className="flex flex-col gap-1">
+            {transcriptHits.slice(0, 4).map((hit, idx) => (
+              <li key={`${hit.video_id}-${hit.start_sec}-${idx}`}>
+                <button
+                  type="button"
+                  onClick={() => onOpen(hit.video_id)}
+                  className="flex w-full items-baseline gap-2 rounded-md px-2 py-1 text-left text-[12px] hover:bg-[var(--jv-surface)]"
+                >
+                  <span className="jv-num shrink-0 font-medium text-[var(--jv-cobalt)]">{hit.timecode}</span>
+                  <span className="shrink-0 font-medium text-[var(--jv-ink)]">{hit.title}</span>
+                  <span className="truncate text-[var(--jv-text-dim)]">— {hit.text}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {shown.length === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-6 text-center text-[13px] text-[var(--jv-text-dim)]">
           Nessun video corrisponde alla ricerca.
@@ -1171,11 +1432,167 @@ function Browse({
   );
 }
 
+function IngestVideoDialog({
+  disabled,
+  onCreated,
+}: {
+  disabled: boolean;
+  onCreated: (v: ArchiveVideo) => void;
+}) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [topic, setTopic] = useState("");
+  const [category, setCategory] = useState("Riunione Operativa");
+  const [entityCode, setEntityCode] = useState("GENIO_SRL");
+  const [participants, setParticipants] = useState("Luca, Giulia");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topic.trim() || busy) return;
+    setBusy(true);
+    try {
+      const created = await ingestNewVideo({
+        topic: topic.trim(),
+        category,
+        entity_code: entityCode,
+        participants: participants.trim() || undefined,
+        file,
+      });
+      onCreated(created);
+      toast({ title: "Video catalogato", description: `${created.title} aggiunto all'archivio.` });
+      setTopic("");
+      setFile(null);
+      setOpen(false);
+    } catch {
+      toast({
+        title: "Errore catalogazione",
+        description: "Verifica che il backend JARVIS (porta 8000) sia attivo.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button type="button" size="sm" variant="outline" disabled={disabled} className="gap-1.5 text-[12px]">
+          <Upload className="h-3.5 w-3.5" aria-hidden />
+          Cataloga video
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Cataloga registrazione video</DialogTitle>
+          <DialogDescription>
+            Archivia e trascrive il video nel backend JARVIS (Zoom o file locale).
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="vid-topic" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+              Titolo / Argomento
+            </label>
+            <Input
+              id="vid-topic"
+              required
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Es. Riunione trimestrale Genio Rimini"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="flex flex-col gap-1">
+              <label htmlFor="vid-cat" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+                Categoria
+              </label>
+              <select
+                id="vid-cat"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="h-9 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 text-[13px] text-[var(--jv-ink)]"
+              >
+                <option value="Riunione Operativa">Riunione Operativa</option>
+                <option value="Lezione">Lezione</option>
+                <option value="Consulenza">Consulenza</option>
+                <option value="Direzione">Direzione</option>
+              </select>
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="vid-ent" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+                Perimetro
+              </label>
+              <select
+                id="vid-ent"
+                value={entityCode}
+                onChange={(e) => setEntityCode(e.target.value)}
+                className="h-9 rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] px-2.5 text-[13px] text-[var(--jv-ink)]"
+              >
+                <option value="GENIO_SRL">Genio Studio Lab</option>
+                <option value="LBC_HOLDING">LBC (Holding)</option>
+                <option value="PIVA_TITOLARE">P.IVA individuale</option>
+                <option value="PRIVATO">Privato</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="vid-part" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+              Partecipanti (opzionale)
+            </label>
+            <Input
+              id="vid-part"
+              value={participants}
+              onChange={(e) => setParticipants(e.target.value)}
+              placeholder="Luca, Antonio, Elena"
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="vid-file" className="text-[12px] font-medium text-[var(--jv-text-dim)]">
+              File video/audio (opzionale: .mp4, .mov, .m4a, .mp3)
+            </label>
+            <Input
+              id="vid-file"
+              type="file"
+              accept=".mp4,.mkv,.mov,.webm,.m4a,.mp3,.wav"
+              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            />
+          </div>
+          <DialogFooter className="mt-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Annulla
+            </Button>
+            <Button type="submit" disabled={busy || !topic.trim()}>
+              {busy ? "Catalogazione…" : "Avvia catalogazione"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function VideoArchive() {
   const [view, setView] = useState("video");
   /* null = griglia della raccolta; altrimenti il video aperto. */
   const [currentId, setCurrentId] = useState<string | null>(null);
-  const archive = useMemo(() => [...ARCHIVE_VIDEOS].sort(byDateDesc), []);
+  const [rawArchive, setRawArchive] = useState<ArchiveVideo[]>(ARCHIVE_VIDEOS);
+  const [backendOnline, setBackendOnline] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void loadBackendArchiveVideos().then(({ videos, backendOnline: online }) => {
+      if (!alive) return;
+      setRawArchive(videos);
+      setBackendOnline(online);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const archive = useMemo(() => [...rawArchive].sort(byDateDesc), [rawArchive]);
   const social = useMemo(() => [...SOCIAL_VIDEOS].sort(byDateDesc), []);
   /* I commenti vivono qui: passando da un video all'altro non si perdono. */
   const [commentsById, setCommentsById] = useState<Record<string, ArchiveComment[]>>(() =>
@@ -1196,17 +1613,33 @@ export function VideoArchive() {
   return (
     <section aria-label="Archivio video: registrazioni, video social e pipeline" className="@container">
       <Tabs value={view} onValueChange={changeView} className="gap-4">
-        <TabsList className="h-auto w-fit rounded-md bg-[var(--jv-inset)] p-1">
-          <TabsTrigger value="video" className="px-3 py-1.5 text-[12.5px]">
-            Video
-          </TabsTrigger>
-          <TabsTrigger value="social" className="px-3 py-1.5 text-[12.5px]">
-            Video social
-          </TabsTrigger>
-          <TabsTrigger value="pipeline" className="px-3 py-1.5 text-[12.5px]">
-            Pipeline NAS
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <TabsList className="h-auto w-fit rounded-md bg-[var(--jv-inset)] p-1">
+            <TabsTrigger value="video" className="px-3 py-1.5 text-[12.5px]">
+              Video
+            </TabsTrigger>
+            <TabsTrigger value="social" className="px-3 py-1.5 text-[12.5px]">
+              Video social
+            </TabsTrigger>
+            <TabsTrigger value="pipeline" className="px-3 py-1.5 text-[12.5px]">
+              Pipeline NAS
+            </TabsTrigger>
+          </TabsList>
+
+          <div className="flex items-center gap-2">
+            <Badge variant={backendOnline ? "neutral" : "outline"} className="text-[11px]">
+              {backendOnline ? "Catalogo live · JARVIS" : "Modalità offline"}
+            </Badge>
+            <IngestVideoDialog
+              disabled={!backendOnline}
+              onCreated={(created) => {
+                setRawArchive((prev) => [created, ...prev.filter((v) => v.id !== created.id)]);
+                setView("video");
+                setCurrentId(created.id);
+              }}
+            />
+          </div>
+        </div>
 
         {(["video", "social"] as const).map((tab) => (
           <TabsContent key={tab} value={tab}>
@@ -1217,6 +1650,7 @@ export function VideoArchive() {
                 commentCount={commentCount}
                 onOpen={setCurrentId}
                 label={tab === "social" ? "Video social" : "Video dell'archivio"}
+                backendOnline={tab === "video" && backendOnline}
               />
             ) : (
               <div className="flex flex-col gap-3">
