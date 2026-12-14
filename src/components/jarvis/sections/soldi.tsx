@@ -1,24 +1,38 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Banknote, Landmark, Receipt, Repeat, Scale, Undo2 } from "lucide-react";
-import { DEADLINES, financeFrameForTags } from "@/lib/jarvis/data";
+import { ArrowRight, Landmark, Receipt } from "lucide-react";
+import {
+  DEADLINES,
+  ENTITY_OF_TAG,
+  FINANCE_BY_ENTITY,
+  PERIMETER_TAGS,
+  financeFrameForTags,
+} from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
 import { liveApi } from "@/lib/jarvis/gateways/live-api";
-import { fixedCostsMonthly, openF24, reimbursementsPending } from "@/lib/jarvis/sections/soldi";
+import { openF24 } from "@/lib/jarvis/sections/soldi";
 import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
-import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps } from "./ui";
+import { cn } from "@/lib/utils";
+import { Page, Panel, Status, TagChip, type SectionProps } from "./ui";
+
+const SUB_TABS = [
+  { id: "soldi", label: "Panoramica" },
+  { id: "liquidita", label: "Liquidità" },
+  { id: "costi-fissi", label: "Costi fissi" },
+  { id: "fisco", label: "Fisco" },
+  { id: "rimborsi", label: "Rimborsi" },
+] as const;
 
 /*
-  Soldi: il quadro d'insieme prima delle quattro schermate. Cosa c'è in
-  cassa, cosa è già impegnato e cosa va fatto per primo.
+  Soldi (Design 2A · Hero Liquidità + Formula Visiva + Barra Perimetri):
+  tab persistenti in testa, Hero centrata sul Margine libero reale con formula
+  Saldo − Uscite certe e ripartizione proporzionale per perimetro, poi griglia
+  operativa a due colonne (Da fare adesso + Focus F24 in scadenza).
 */
-
 export function Soldi({ tags, onNavigate }: SectionProps) {
   const fin = financeFrameForTags(tags);
   const f24 = openF24(tags);
-  const fixed = fixedCostsMonthly(tags);
-  const reimb = reimbursementsPending(tags);
   const [liveMargine, setLiveMargine] = useState<number | null>(null);
   const [liveSaldo, setLiveSaldo] = useState<number | null>(null);
 
@@ -37,6 +51,20 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
       active = false;
     };
   }, []);
+
+  const margine = tags.length === 4 && liveMargine !== null ? liveMargine : fin.margineLibero;
+  const saldo = tags.length === 4 && liveSaldo !== null ? liveSaldo : fin.saldo;
+
+  const activePerimeters = PERIMETER_TAGS.filter((p) => tags.includes(p.id)).map((p) => {
+    const frame = FINANCE_BY_ENTITY[ENTITY_OF_TAG[p.id]];
+    return {
+      ...p,
+      saldo: frame.saldo,
+      margine: frame.margineLibero,
+    };
+  });
+  const totalPerimetersSaldo = activePerimeters.reduce((acc, p) => acc + p.saldo, 0);
+
   const dl = (id: string) => DEADLINES.find((d) => d.id === id);
   const nota = dl("DL-1");
   const f24Deadline = dl("DL-2");
@@ -44,10 +72,42 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
 
   /* Da fare, in ordine di urgenza. Ogni voce porta alla schermata dove si agisce. */
   const todo = [
-    nota && { id: "nota", title: "Approva la nota spese di novembre", amount: nota.amount, days: nota.daysLeft, tag: "GENIO" as const, target: "rimborsi", critical: true },
-    { id: "moto", title: "Rinnova la polizza Moto 1", amount: 180, days: daysUntil("14/12/2026"), tag: "PRIVATO" as const, target: "costi-fissi", critical: false },
-    rent && { id: "affitti", title: "Controlla che il conto privato copra gli affitti", amount: 1_850, days: rent.daysLeft, tag: "PRIVATO" as const, target: "liquidita", critical: false },
-    f24Deadline && { id: "f24", title: "Programma i versamenti F24 del 16/12", amount: f24.total, days: f24Deadline.daysLeft, tag: tags.includes("GENIO") ? ("GENIO" as const) : ("PIVA" as const), target: "fisco", critical: false },
+    nota && {
+      id: "nota",
+      title: "Approva la nota spese di novembre",
+      amount: nota.amount,
+      days: nota.daysLeft,
+      tag: "GENIO" as const,
+      target: "rimborsi",
+      critical: true,
+    },
+    {
+      id: "moto",
+      title: "Rinnova la polizza Moto 1",
+      amount: 180,
+      days: daysUntil("14/12/2026"),
+      tag: "PRIVATO" as const,
+      target: "costi-fissi",
+      critical: false,
+    },
+    rent && {
+      id: "affitti",
+      title: "Controlla che il conto privato copra gli affitti",
+      amount: 1_850,
+      days: rent.daysLeft,
+      tag: "PRIVATO" as const,
+      target: "liquidita",
+      critical: false,
+    },
+    f24Deadline && {
+      id: "f24",
+      title: "Programma i versamenti F24 del 16/12",
+      amount: f24.total,
+      days: f24Deadline.daysLeft,
+      tag: tags.includes("GENIO") ? ("GENIO" as const) : ("PIVA" as const),
+      target: "fisco",
+      critical: false,
+    },
   ]
     .filter((x): x is NonNullable<typeof x> => Boolean(x))
     .filter((x) => (x.id === "f24" ? f24.total > 0 : tags.includes(x.tag)))
@@ -55,93 +115,193 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
 
   return (
     <Page>
-      <KpiGrid>
-        <Kpi
-          tone="key"
-          icon={Landmark}
-          label="Margine libero reale"
-          value={fmtEUR(tags.length === 4 && liveMargine !== null ? liveMargine : fin.margineLibero)}
-          sub={liveMargine !== null ? "Dato live consolidato" : "Saldo meno uscite certe, 30 giorni"}
-        />
-        <Kpi
-          icon={Banknote}
-          label="Saldo conti"
-          value={fmtEUR(tags.length === 4 && liveSaldo !== null ? liveSaldo : fin.saldo)}
-          sub={`Agg. ${fin.aggiornamento}`}
-        />
-        <Kpi icon={Scale} label="Uscite certe" value={fmtEUR(fin.usciteCerte)} sub="Nei prossimi 30 giorni" />
-        <Kpi icon={Receipt} label="F24 da versare" value={fmtEUR(f24.total)} sub={`${f24.items.length} versamenti, scadenza 16/12`} tone="warn" />
-      </KpiGrid>
+      {/* Barra tab persistenti per le 4 sottosezioni di Soldi */}
+      <nav
+        aria-label="Sottosezioni di Soldi"
+        className="neu-inset flex flex-wrap items-center gap-1 rounded-xl bg-[var(--jv-inset)] p-1"
+      >
+        {SUB_TABS.map((t) => {
+          const isCurrent = t.id === "soldi";
+          return (
+            <button
+              key={t.id}
+              type="button"
+              aria-current={isCurrent ? "page" : undefined}
+              onClick={() => !isCurrent && onNavigate(t.id)}
+              className={cn(
+                "rounded-lg px-3 py-1.5 text-[12px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
+                isCurrent
+                  ? "neu-raised bg-[var(--jv-surface)] text-[var(--jv-cobalt)]"
+                  : "text-[var(--jv-text-dim)] hover:text-[var(--jv-ink)]",
+              )}
+            >
+              {t.label}
+            </button>
+          );
+        })}
+      </nav>
 
-      <Panel title="Da fare adesso" aside={<span>in ordine di scadenza</span>}>
-        <ul className="grid grid-cols-1 gap-2">
-          {todo.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => onNavigate(t.target)}
-                className="group flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-[var(--jv-inset)] px-3 py-2.5 text-left outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--jv-cobalt)_7%,var(--jv-inset))] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+      {/* Hero Liquidità + Formula Visiva + Ripartizione per Perimetro */}
+      <section
+        aria-label="Quadro liquidità"
+        className="neu-raised grid grid-cols-1 gap-5 rounded-2xl border border-[var(--jv-border)] bg-[var(--jv-surface)] p-4 @lg:grid-cols-[1.2fr_1fr] @lg:items-center @lg:p-5"
+      >
+        <div className="min-w-0">
+          <p className="jv-label flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--jv-cobalt)]">
+            <Landmark className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>Margine libero reale · 30 giorni</span>
+          </p>
+          <p className="font-display jv-num mt-1.5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight tracking-tight text-[var(--jv-ink)]">
+            {fmtEUR(margine)}
+          </p>
+          <p className="mt-1 text-[11.5px] text-[var(--jv-text-faint)]">
+            {liveMargine !== null && tags.length === 4
+              ? "Dato live consolidato"
+              : `Aggiornato ${fin.aggiornamento}`}
+          </p>
+
+          {/* Formula visiva */}
+          <div className="neu-inset jv-num mt-3.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl bg-[var(--jv-inset)] px-3.5 py-2.5 text-[12.5px] text-[var(--jv-text-dim)]">
+            <span>
+              Saldo conti <strong className="font-semibold text-[var(--jv-ink)]">{fmtEUR(saldo)}</strong>
+            </span>
+            <span aria-hidden className="font-bold text-[var(--jv-text-faint)]">−</span>
+            <span>
+              Uscite certe <strong className="font-semibold text-[var(--jv-ink)]">{fmtEUR(fin.usciteCerte)}</strong>
+            </span>
+            <span aria-hidden className="font-bold text-[var(--jv-text-faint)]">=</span>
+            <strong className="font-bold text-[var(--jv-cobalt)]">{fmtEUR(margine)}</strong>
+          </div>
+        </div>
+
+        {/* Ripartizione proporzionale per perimetro */}
+        <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-2 text-[12px]">
+            <span className="font-semibold text-[var(--jv-text-dim)]">Ripartizione per perimetro</span>
+            <span className="jv-num font-semibold text-[var(--jv-ink)]">{fmtEUR(totalPerimetersSaldo)}</span>
+          </div>
+
+          <div
+            className="neu-inset flex h-4 w-full gap-1 overflow-hidden rounded-full bg-[var(--jv-inset)] p-0.5"
+            role="img"
+            aria-label="Ripartizione del saldo tra i perimetri selezionati"
+          >
+            {activePerimeters.map((p) => {
+              const pct = totalPerimetersSaldo > 0 ? (p.saldo / totalPerimetersSaldo) * 100 : 0;
+              return (
+                <span
+                  key={p.id}
+                  style={{ width: `${Math.max(pct, 3)}%`, backgroundColor: p.color }}
+                  className="h-full rounded-full transition-all"
+                  title={`${p.short}: ${fmtEUR(p.saldo)}`}
+                />
+              );
+            })}
+          </div>
+
+          <ul className="grid grid-cols-1 gap-2 @sm:grid-cols-2">
+            {activePerimeters.map((p) => (
+              <li
+                key={p.id}
+                className="neu-raised flex items-center justify-between gap-2 rounded-xl bg-[var(--jv-inset)] px-3 py-2 text-[12px]"
               >
-                <span className="block min-w-0 flex-1 basis-44 leading-snug">
-                  <span className="block text-[12.5px] font-medium text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">{t.title}</span>
-                  <span className="jv-label mt-0.5 block">{relDays(t.days)}</span>
+                <span className="flex min-w-0 items-center gap-1.5 font-semibold text-[var(--jv-text-dim)]">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: p.color }} aria-hidden />
+                  <span className="truncate">{p.short}</span>
                 </span>
-                <TagChip tags={[t.tag]} />
-                <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(t.amount)}</span>
-                {t.critical && <Status tone="warn">Critica</Status>}
-                <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--jv-text-faint)] group-hover:text-[var(--jv-cobalt)]" aria-hidden />
-              </button>
-            </li>
-          ))}
-          {todo.length === 0 && (
-            <li className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-4 text-center">
-              <span className="jv-label">Niente da fare per i perimetri selezionati</span>
-            </li>
-          )}
-        </ul>
-      </Panel>
+                <span className="jv-num shrink-0 font-semibold text-[var(--jv-ink)]">{fmtEUR(p.saldo)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      <Panel title="Le quattro sezioni">
-        <ul className="grid grid-cols-1 gap-2.5 @sm:grid-cols-2">
-          <li>
-            <NavCard
-              icon={Banknote}
-              title="Liquidità"
-              value={fmtEUR(fin.margineLibero)}
-              sub={`di margine su ${fmtEUR(fin.saldo)} di saldo`}
-              onClick={() => onNavigate("liquidita")}
-            />
-          </li>
-          <li>
-            <NavCard
-              icon={Receipt}
-              title="Fisco"
-              value={fmtEUR(f24.total)}
-              sub={`${f24.items.length} F24 da pagare, il più vicino ${relDays(daysUntil("16/12/2026"))}`}
+      {/* Griglia operativa inferiore: Da fare adesso + Focus F24 */}
+      <div className="grid grid-cols-1 gap-5 @lg:grid-cols-[1.45fr_1fr] @lg:items-start">
+        <Panel title="Da fare adesso" aside={<span>in ordine di scadenza</span>}>
+          <ul className="grid grid-cols-1 gap-2">
+            {todo.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(t.target)}
+                  className="neu-raised group flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--jv-inset)] px-3.5 py-2.5 text-left outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--jv-cobalt)_7%,var(--jv-inset))] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+                >
+                  <span className="block min-w-0 flex-1 basis-40 leading-snug">
+                    <span className="block text-[12.5px] font-semibold text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
+                      {t.title}
+                    </span>
+                    <span className="jv-label mt-0.5 block">{relDays(t.days)}</span>
+                  </span>
+                  <TagChip tags={[t.tag]} />
+                  <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">
+                    {fmtEUR(t.amount)}
+                  </span>
+                  {t.critical && <Status tone="warn">Critica</Status>}
+                  <ArrowRight
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--jv-text-faint)] group-hover:text-[var(--jv-cobalt)]"
+                    aria-hidden
+                  />
+                </button>
+              </li>
+            ))}
+            {todo.length === 0 && (
+              <li className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-4 text-center">
+                <span className="jv-label">Niente da fare per i perimetri selezionati</span>
+              </li>
+            )}
+          </ul>
+        </Panel>
+
+        <Panel
+          title="Focus F24 in scadenza"
+          aside={<span>{f24.items.length > 0 ? "16/12/2026" : "Nessuna delega"}</span>}
+        >
+          <div className="neu-raised flex flex-col gap-3 rounded-2xl border border-[var(--jv-border)] bg-[var(--jv-surface)] p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="jv-num font-display text-[1.6rem] font-bold leading-none text-[var(--jv-amber-ink)]">
+                {fmtEUR(f24.total)}
+              </span>
+              <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--jv-text-faint)]">
+                <Receipt className="h-3.5 w-3.5" aria-hidden />
+                {f24.items.length} {f24.items.length === 1 ? "delega" : "deleghe"}
+              </span>
+            </div>
+
+            {f24.items.length > 0 ? (
+              <ul className="flex flex-col gap-1.5">
+                {f24.items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="neu-inset flex items-center justify-between gap-2 rounded-lg bg-[var(--jv-inset)] px-3 py-2 text-[12px]"
+                  >
+                    <span className="min-w-0 flex-1 truncate font-medium text-[var(--jv-ink)]">
+                      {item.title}
+                    </span>
+                    <TagChip tags={[item.tag]} />
+                    <span className="jv-num shrink-0 font-semibold text-[var(--jv-ink)]">
+                      {fmtEUR(item.amount)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="neu-inset rounded-lg bg-[var(--jv-inset)] px-3 py-3 text-center text-[12px] text-[var(--jv-text-faint)]">
+                Nessun F24 aperto nei perimetri selezionati.
+              </p>
+            )}
+
+            <button
+              type="button"
               onClick={() => onNavigate("fisco")}
-            />
-          </li>
-          <li>
-            <NavCard
-              icon={Repeat}
-              title="Costi fissi"
-              value={`${fmtEUR(fixed.total)} al mese`}
-              sub="Compenso, affitti, abbonamenti, polizze, TARI"
-              onClick={() => onNavigate("costi-fissi")}
-            />
-          </li>
-          <li>
-            <NavCard
-              icon={Undo2}
-              title="Rimborsi"
-              value={fmtEUR(reimb.total)}
-              sub={reimb.nota > 0 ? "Nota spese di novembre e collaboratori" : "Richieste dei collaboratori"}
-              badge={reimb.nota > 0 ? <Status tone="warn">Scade {relDays(nota?.daysLeft ?? 2)}</Status> : undefined}
-              onClick={() => onNavigate("rimborsi")}
-            />
-          </li>
-        </ul>
-      </Panel>
+              className="jv-btn-primary mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[12.5px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
+            >
+              <span>Apri sezione Fisco &amp; F24</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </div>
+        </Panel>
+      </div>
     </Page>
   );
 }

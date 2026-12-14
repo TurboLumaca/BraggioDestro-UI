@@ -135,10 +135,10 @@ interface NavSector {
 
 /* Sezioni principali: distribuite sui 4 quadranti dell'ellisse esterna */
 const MAIN_SECTORS: NavSector[] = [
-  { id: "riunioni", label: "Riunioni", icon: Video, mid: 0, start: -44, end: 44, desc: "Riunioni future, note e archivio video" },
-  { id: "soldi", label: "Soldi", icon: Wallet, mid: 90, start: 46, end: 134, desc: "Liquidità, fisco, costi fissi e rimborsi" },
-  { id: "ufficio", label: "Ufficio e collaboratori", icon: Users, mid: 180, start: 136, end: 224, desc: "Collaboratori, postazioni, contatti e agenda" },
-  { id: "progetti", label: "Progetti", icon: FolderKanban, mid: 270, start: 226, end: 314, desc: "Progetti attivi dello studio" },
+  { id: "riunioni", label: "Riunioni", icon: Video, mid: 0, start: -44, end: 44, desc: "Riunioni future, note e archivio video", badge: "2 oggi", badgeTone: "neutro" },
+  { id: "soldi", label: "Soldi", icon: Wallet, mid: 90, start: 46, end: 134, desc: "Liquidità, fisco, costi fissi e rimborsi", badge: "F24 16/12", badgeTone: "attenzione" },
+  { id: "ufficio", label: "Ufficio e collaboratori", icon: Users, mid: 180, start: 136, end: 224, desc: "Collaboratori, postazioni, contatti e agenda", badge: "3 sale", badgeTone: "neutro" },
+  { id: "progetti", label: "Progetti", icon: FolderKanban, mid: 270, start: 226, end: 314, desc: "Progetti attivi dello studio", badge: "85%", badgeTone: "neutro" },
 ];
 
 /* Sottocategorie di una sezione: settori equispaziati sull'anello interno.
@@ -384,6 +384,8 @@ export interface OrbitalNavProps {
   onNavigate: (id: string) => void;
   /* Apre la finestra di un settore su cui il puntatore si ferma con Option premuto. */
   onDwellOpen?: (id: string) => void;
+  onOpenPalette?: () => void;
+  onQuickPair?: (ids: string[]) => void;
   today: Date | null;
   /* Ruota portata davanti alle finestre (Option/Alt tenuto premuto): la scena torna a piena opacità. */
   front?: boolean;
@@ -391,7 +393,16 @@ export interface OrbitalNavProps {
 
 const DWELL_MS = 450;
 
-export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, onDwellOpen, today, front = false }: OrbitalNavProps) {
+export function OrbitalNav({
+  active,
+  openIds = NO_OPEN_IDS,
+  onNavigate,
+  onDwellOpen,
+  onOpenPalette,
+  onQuickPair,
+  today,
+  front = false,
+}: OrbitalNavProps) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -664,7 +675,7 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, onDwellO
                 transition={{ delay: 0.26, duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               >
                 {!dimmed && !focusedMain ? (
-                  <CoreSummary onNavigate={onNavigate} />
+                  <CoreSummary onNavigate={onNavigate} onOpenPalette={onOpenPalette} onQuickPair={onQuickPair} />
                 ) : (
                   <span
                     className={cn(

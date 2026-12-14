@@ -75,6 +75,20 @@ function JarvisMap() {
     [api],
   );
 
+  const openPair = useCallback(
+    (ids: string[]) => {
+      ids.forEach((id) => {
+        const parent = NAV_PARENT_OF[id];
+        if (parent) {
+          setActiveNav(parent);
+          api.open(id);
+        }
+      });
+      requestAnimationFrame(() => api.tile());
+    },
+    [api],
+  );
+
   /* Deep-link da Chat Principale o link esterni: /mappa?open=archivio-video&video=<id>&t=<sec> */
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -161,7 +175,16 @@ function JarvisMap() {
         {/* Scena orbitale: schermata unica, esplorazione tridimensionale */}
         <main ref={mainRef} className="relative isolate min-w-0 flex-1 overflow-hidden" aria-label="Area principale">
           <div className="absolute inset-0" style={{ zIndex: wheelFront ? 50 : 0 }} data-wheel-front={wheelFront ? "true" : "false"}>
-            <OrbitalNav active={activeNav} openIds={openIds} onNavigate={navigate} onDwellOpen={openWindow} today={today} front={wheelFront} />
+            <OrbitalNav
+              active={activeNav}
+              openIds={openIds}
+              onNavigate={navigate}
+              onDwellOpen={openWindow}
+              onOpenPalette={() => setPaletteOpen(true)}
+              onQuickPair={openPair}
+              today={today}
+              front={wheelFront}
+            />
           </div>
 
           {/* Desktop delle finestre: sopra l'ellisse, che resta il fondale. Il

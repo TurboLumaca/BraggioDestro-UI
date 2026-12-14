@@ -53,6 +53,7 @@ export function useWindowManager(bounds: Size) {
       close: (id: string) => dispatch({ type: "close", id }),
       closeAll: () => dispatch({ type: "closeAll" }),
       minimize: (id: string) => dispatch({ type: "minimize", id }),
+      minimizeAll: () => dispatch({ type: "minimizeAll" }),
       toggleMax: (id: string) => dispatch({ type: "toggleMax", id }),
       maximize: (id: string, restore: Rect) => dispatch({ type: "maximize", id, restore }),
       setRect: (id: string, rect: Rect) => dispatch({ type: "setRect", id, rect }),

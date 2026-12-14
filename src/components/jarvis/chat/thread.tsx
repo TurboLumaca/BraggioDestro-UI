@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
-import { AlertTriangle, Check, File as FileIcon, Film, LayoutPanelLeft, X } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, File as FileIcon, Film, LayoutPanelLeft, X } from "lucide-react";
 import { animate, stagger, svg } from "animejs";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "./theme";
@@ -18,7 +18,7 @@ import {
 } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
 import { ChatMarkdown } from "@/lib/render-markdown";
-import { BubbleOrb } from "./bubble-card";
+import { bubbleHeading, bubbleIsDead } from "./bubble-card";
 import { ChatActivityLog } from "./chat-activity-log";
 import { fmtSize } from "./composer";
 
@@ -120,10 +120,12 @@ function StepRow({ s }: { s: ToolStep }) {
 
 function AssistantRow({
   m,
+  activeBubbleId,
   onOpenBubble,
   onOpenAll,
 }: {
   m: AssistantMessage;
+  activeBubbleId?: string | null;
   onOpenBubble: (b: Bubble, origin: DOMRect) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }) {
@@ -165,16 +167,47 @@ function AssistantRow({
         )}
         {m.activityLog && <ChatActivityLog />}
         {m.bubbles.length > 0 && (
-          <div className="flex flex-wrap gap-6 pt-3 pb-2 sm:gap-8">
-            {m.bubbles.map((b, i) => (
-              <BubbleOrb key={b.id} bubble={b} seed={i + m.id.length} onOpen={onOpenBubble} />
-            ))}
+          <div className="flex flex-col gap-2.5 pt-1">
+            {m.bubbles.map((b) => {
+              const h = bubbleHeading(b);
+              const isActive = activeBubbleId === b.id;
+              const dead = bubbleIsDead(b);
+              return (
+                <button
+                  key={b.id}
+                  type="button"
+                  data-orb-id={b.id}
+                  onClick={(e) => onOpenBubble(b, e.currentTarget.getBoundingClientRect())}
+                  className={cn(
+                    "neu-raised group flex w-full items-center justify-between gap-3 rounded-xl border-l-[3px] px-3.5 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70",
+                    isActive
+                      ? "border-l-[var(--jv-cobalt)] bg-[var(--jv-ice-soft)]"
+                      : dead
+                        ? "border-l-[var(--jv-steel)] opacity-75"
+                        : "border-l-[var(--jv-cobalt)]/55 bg-[var(--jv-surface)] hover:border-l-[var(--jv-cobalt)]",
+                  )}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold text-[var(--jv-ink)]">
+                      {h.title}
+                    </span>
+                    <span className="jv-num mt-0.5 block truncate text-[11.5px] text-[var(--jv-text-faint)]">
+                      {h.kind} · {h.meta}
+                    </span>
+                  </span>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[var(--jv-cobalt)]">
+                    {isActive ? "In vista" : "Apri scheda"}
+                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </span>
+                </button>
+              );
+            })}
             {m.bubbles.length > 1 && (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="self-center"
+                className="self-start"
                 onClick={() => onOpenAll(m.bubbles)}
               >
                 <LayoutPanelLeft aria-hidden />
@@ -260,6 +293,7 @@ export interface ThreadProps {
   messages: ChatMessage[];
   pending: boolean;
   hydrated: boolean;
+  activeBubbleId?: string | null;
   onOpenBubble: (b: Bubble, origin: DOMRect) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }
@@ -268,7 +302,7 @@ export interface ThreadProps {
   Filo unico: tutte le conversazioni una dopo l'altra, con separatori di
   giorno e di area quando Luca cambia argomento dalla barra laterale.
 */
-export function Thread({ messages, pending, hydrated, onOpenBubble, onOpenAll }: ThreadProps) {
+export function Thread({ messages, pending, hydrated, activeBubbleId, onOpenBubble, onOpenAll }: ThreadProps) {
   const endRef = useRef<HTMLDivElement>(null);
   const first = useRef(true);
 
@@ -308,11 +342,20 @@ export function Thread({ messages, pending, hydrated, onOpenBubble, onOpenAll }:
             {m.role === "user" ? (
               <UserRow m={m} />
             ) : (
-              <AssistantRow m={m} onOpenBubble={onOpenBubble} onOpenAll={onOpenAll} />
+              <AssistantRow m={m} activeBubbleId={activeBubbleId} onOpenBubble={onOpenBubble} onOpenAll={onOpenAll} />
             )}
           </Fragment>
         );
       })}
+      {hydrated && messages.length === 0 && !pending && (
+        <div className="neu-inset mx-auto my-12 flex max-w-md flex-col items-center gap-2 rounded-2xl bg-[var(--jv-inset)] px-6 py-8 text-center">
+          <JarvisMark className="mt-0 size-9" />
+          <p className="font-display text-[15px] font-semibold text-[var(--jv-ink)]">Nessun messaggio in quest&apos;area</p>
+          <p className="text-[12.5px] leading-relaxed text-[var(--jv-text-faint)]">
+            Scrivi una richiesta qui sotto o scegli uno dei suggerimenti rapidi per iniziare.
+          </p>
+        </div>
+      )}
       {pending && <PendingRow />}
       <div ref={endRef} />
     </div>

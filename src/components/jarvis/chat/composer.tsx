@@ -236,7 +236,7 @@ export function Composer({
           className="block max-h-[160px] min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-[16px] leading-7 text-[var(--jv-ink)] outline-none placeholder:text-[var(--jv-text-faint)]"
         />
 
-        {onAreaChange ? (
+        {onAreaChange && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -263,11 +263,6 @@ export function Composer({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : (
-          <span className="neu-raised hidden h-8 shrink-0 items-center gap-1 rounded-full border border-[var(--jv-border)] px-3 text-[12px] font-medium text-[var(--jv-text-dim)] sm:inline-flex">
-            <span>{AREA_LABEL[area]}</span>
-            <ChevronDown className="size-3.5 opacity-60" aria-hidden />
-          </span>
         )}
 
         <Button

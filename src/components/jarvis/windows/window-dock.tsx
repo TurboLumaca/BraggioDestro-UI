@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Check, LayoutGrid, Trash2 } from "lucide-react";
+import { Check, Columns2, Compass, LayoutGrid, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -29,6 +29,8 @@ export function Dock({
 }) {
   const [name, setName] = useState("");
   const [open, setOpen] = useState(false);
+  const allMinimized = wins.length > 0 && wins.every((w) => w.minimized);
+  const visibleCount = wins.filter((w) => !w.minimized).length;
 
   const save = () => {
     const finalName = name.trim() || `Disposizione ${layouts.length + 1}`;
@@ -44,8 +46,26 @@ export function Dock({
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       className="neu-raised pointer-events-auto absolute bottom-2.5 left-1/2 z-[100000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
       role="toolbar"
-      aria-label="Finestre aperte"
+      aria-label="Finestre aperte e disposizioni"
     >
+      <button
+        type="button"
+        title="Mostra la mappa (minimizza le finestre aperte)"
+        aria-pressed={allMinimized}
+        onClick={() => api.minimizeAll()}
+        className={cn(
+          "flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+          allMinimized
+            ? "bg-[var(--jv-cobalt)] text-[var(--jv-on-accent)]"
+            : "text-[var(--jv-ink)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)]",
+        )}
+      >
+        <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="hidden sm:inline">Mostra Mappa</span>
+      </button>
+
+      <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--jv-border)]" aria-hidden />
+
       {wins.map((w) => {
         const m = getMeta(w.id);
         const Icon = m.icon;
@@ -54,28 +74,45 @@ export function Dock({
           <button
             key={w.id}
             type="button"
-            title={isTop ? `${m.title} · clic per minimizzare` : m.title}
+            title={
+              isTop
+                ? `${m.title} · clic per minimizzare`
+                : w.minimized
+                  ? `${m.title} (minimizzata) · clic per riaprire`
+                  : m.title
+            }
             onClick={() => (isTop ? api.minimize(w.id) : api.focus(w.id))}
             aria-pressed={isTop}
             className={cn(
               "relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
               isTop
-                ? "bg-[var(--jv-cobalt)] text-white"
+                ? "bg-[var(--jv-cobalt)] text-[var(--jv-on-accent)]"
                 : w.minimized
-                  ? "text-[var(--jv-text-faint)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)]"
+                  ? "text-[var(--jv-text-dim)] hover:bg-[var(--jv-inset)] hover:text-[var(--jv-ink)]"
                   : "text-[var(--jv-ink)] hover:bg-[var(--jv-inset)]",
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="max-w-[120px] truncate">{m.title}</span>
             {w.minimized && (
-              <span className="absolute bottom-0.5 left-1/2 h-0.5 w-3 -translate-x-1/2 rounded-full bg-[var(--jv-steel)]" aria-hidden />
+              <span className="hidden text-[10px] text-[var(--jv-text-faint)] md:inline">· min</span>
             )}
           </button>
         );
       })}
 
       <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--jv-border)]" aria-hidden />
+
+      <button
+        type="button"
+        title="Affianca le finestre visibili senza sovrapposizioni"
+        disabled={visibleCount < 2}
+        onClick={() => api.tile()}
+        className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+      >
+        <Columns2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="hidden sm:inline">Affianca</span>
+      </button>
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>

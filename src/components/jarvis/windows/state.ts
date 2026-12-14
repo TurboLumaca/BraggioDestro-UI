@@ -32,6 +32,7 @@ export type Action =
   | { type: "close"; id: string }
   | { type: "closeAll" }
   | { type: "minimize"; id: string }
+  | { type: "minimizeAll" }
   | { type: "toggleMax"; id: string }
   | { type: "maximize"; id: string; restore: Rect }
   | { type: "setRect"; id: string; rect: Rect }
@@ -80,6 +81,8 @@ export function reducer(s: State, a: Action): State {
       return { ...s, wins: [] };
     case "minimize":
       return { ...s, wins: s.wins.map((w) => (w.id === a.id ? { ...w, minimized: true } : w)) };
+    case "minimizeAll":
+      return { ...s, wins: s.wins.map((w) => ({ ...w, minimized: true })) };
     case "toggleMax": {
       const zTop = s.zTop + 1;
       return {
