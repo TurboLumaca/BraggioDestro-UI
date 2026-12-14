@@ -129,11 +129,10 @@ async function callCustomBackend(url: string, request: ChatRequest): Promise<Cha
 }
 
 export async function answerChat(request: ChatRequest): Promise<ChatResponse> {
-  const customBackend = process.env.JARVIS_BACKEND_URL;
-  if (customBackend) return callCustomBackend(customBackend, request);
+  const apiBase = process.env.JARVIS_API_BASE_URL ?? process.env.JARVIS_BACKEND_URL ?? DEFAULT_FASTAPI_BASE;
 
   /* Prima scelta: backend reale FastAPI (jarvis-alpha) con OpenRouter + FTS5 sulle 83 serate. */
-  const realReply = await callFastApiAssistant(DEFAULT_FASTAPI_BASE, request);
+  const realReply = await callFastApiAssistant(apiBase, request);
   if (realReply) return realReply;
 
   /* Fallback offline se il backend FastAPI non è acceso. */
