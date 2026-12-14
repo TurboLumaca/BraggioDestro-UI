@@ -12,7 +12,7 @@ import { SectionWindowBody, windowMeta } from "@/components/jarvis/section-windo
 import { WindowLayer, useElementSize, useWindowManager } from "@/components/jarvis/windows";
 import { CommandPalette } from "@/components/jarvis/command-palette";
 import { useWheelFront } from "@/components/jarvis/use-wheel-front";
-import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
+import { NAV_PARENT_OF, NAV_TREE, isComingSoon } from "@/lib/jarvis/data";
 
 /*
   ── JARVIS · Home "Nucleo orbitale" (mockup interattivo, ALPHA) ─────────
@@ -31,8 +31,8 @@ import { NAV_PARENT_OF, NAV_TREE } from "@/lib/jarvis/data";
     la porta in primo piano.
   Con le finestre aperte la ruota resta sullo sfondo; TENENDO PREMUTO Option
   (⌥, Alt fuori da Mac) passa davanti, le finestre si attenuano e sfocano, e
-  al rilascio tutto torna com'era (vedi use-wheel-front.ts). Sempre con
-  Option premuto, fermarsi un istante su un settore ne apre la finestra.
+  al rilascio tutto torna com'era (vedi use-wheel-front.ts). Con
+  Option premuto, un clic su un settore apre la sua finestra.
   I 4 perimetri (LBC, Genio, P.IVA, Privato) sono TAG: visione d'insieme
   di default, filtro opzionale nella barra di ogni finestra.
   Scenario dati: mercoledì 03/12/2026, vista OWNER, dati fittizi SRS.
@@ -61,18 +61,6 @@ function JarvisMap() {
     const raf = requestAnimationFrame(() => setToday(new Date()));
     return () => cancelAnimationFrame(raf);
   }, []);
-
-  /* Apertura per permanenza (Option premuto): apre sempre la finestra del
-     settore, anche quello di una macro area, senza chiudere l'anello. */
-  const openWindow = useCallback(
-    (id: string) => {
-      const parent = NAV_PARENT_OF[id];
-      if (!parent) return;
-      setActiveNav(parent);
-      api.open(id);
-    },
-    [api],
-  );
 
   /* Scorciatoie globali: Ctrl+K palette · Esc chiude la finestra in primo
      piano, senza finestre riporta al nucleo */
@@ -111,6 +99,8 @@ function JarvisMap() {
       }
       const parent = NAV_PARENT_OF[id];
       if (!parent) return;
+      /* Coming soon: la voce resta visibile ma non apre nulla. */
+      if (isComingSoon(id)) return;
       const isSub = parent !== id;
       const hasSubs = (NAV_TREE.find((s) => s.id === id)?.subs.length ?? 0) > 0;
       if (isSub || !hasSubs) {
@@ -145,15 +135,15 @@ function JarvisMap() {
         {/* Scena orbitale: schermata unica, esplorazione tridimensionale */}
         <main ref={mainRef} className="relative isolate min-w-0 flex-1 overflow-hidden" aria-label="Area principale">
           <div className="absolute inset-0" style={{ zIndex: wheelFront ? 50 : 0 }} data-wheel-front={wheelFront ? "true" : "false"}>
-            <OrbitalNav active={activeNav} openIds={openIds} onNavigate={navigate} onDwellOpen={openWindow} today={today} front={wheelFront} />
+            <OrbitalNav active={activeNav} openIds={openIds} onNavigate={navigate} today={today} front={wheelFront} />
           </div>
 
           {/* Desktop delle finestre: sopra l'ellisse, che resta il fondale. Il
               contenitore non intercetta i click: solo finestre e dock sì.
-              Con Option premuto le finestre si attenuano, sfocano e perdono colore. */}
+              Con Option premuto le finestre si sfocano leggermente ma restano riconoscibili. */}
           <div
             className="pointer-events-none absolute inset-0 z-20 transition-[opacity,filter] duration-200 motion-reduce:transition-none"
-            style={wheelFront ? { opacity: 0.24, filter: "blur(3px) saturate(0.5)" } : undefined}
+            style={wheelFront ? { opacity: 0.7, filter: "blur(2.5px) saturate(0.7)" } : undefined}
           >
             <WindowLayer
               wins={wins}
@@ -170,7 +160,7 @@ function JarvisMap() {
           <div
             aria-hidden
             className={cn(
-              "pointer-events-none absolute inset-0 z-40 bg-[color-mix(in_oklab,var(--jv-bg)_55%,transparent)] transition-opacity duration-200 motion-reduce:transition-none",
+              "pointer-events-none absolute inset-0 z-40 bg-[color-mix(in_oklab,var(--jv-bg)_35%,transparent)] transition-opacity duration-200 motion-reduce:transition-none",
               wheelFront ? "opacity-100" : "opacity-0",
             )}
           />
@@ -178,7 +168,7 @@ function JarvisMap() {
           {/* Suggerimento discreto: solo con finestre aperte. Il testo cambia con
               lo stato (non solo colore); lo stato è annunciato anche agli screen reader. */}
           {wins.length > 0 && (
-            <div className="pointer-events-none absolute bottom-3 right-3 z-[60] hidden md:block">
+            <div className="pointer-events-none absolute bottom-3 left-3 z-[60] hidden md:block">
               <p
                 className={cn(
                   "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium backdrop-blur-sm transition-colors duration-200 motion-reduce:transition-none",

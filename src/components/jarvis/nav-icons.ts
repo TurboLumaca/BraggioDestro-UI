@@ -1,4 +1,6 @@
 import {
+  Armchair,
+  Contact,
   Banknote,
   CalendarClock,
   Film,
@@ -31,4 +33,6 @@ export const SUB_ICONS: Record<string, LucideIcon> = {
   "riunioni-note": StickyNote,
   "archivio-video": Film,
   "monitor-braggio": MonitorDot,
+  postazioni: Armchair,
+  collaboratori: Contact,
 };

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { applyOp, getBookingView, getNoteView, resetStore } from "@/lib/jarvis/chat/connectors";
+import { applyOp, getBookingView, getNoteView, listBookings, listMeetings, resetStore } from "@/lib/jarvis/chat/connectors";
 import type { GestionaleOp } from "@/lib/jarvis/chat/types";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +11,8 @@ export async function GET(request: Request) {
   const kind = url.searchParams.get("kind");
   const id = url.searchParams.get("id") ?? "";
 
+  if (kind === "bookings") return NextResponse.json(listBookings());
+  if (kind === "meetings") return NextResponse.json(listMeetings());
   if (kind === "booking") {
     const view = getBookingView(id);
     return view

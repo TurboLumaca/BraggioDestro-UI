@@ -184,3 +184,9 @@ export type GestionaleOp =
   | { op: "cancel-booking"; bookingId: string }
   | { op: "add-note"; meetingId: string; text: string }
   | { op: "delete-note"; noteId: string };
+
+/* ── Elenchi per le schermate della mappa ──────────────────────────── */
+
+export type BookingListItem = Booking & { roomName: string; deskLabel: string };
+
+export type MeetingListItem = CalendarMeeting & { noteCount: number };

@@ -35,6 +35,9 @@ export const F24_REGISTER: F24Item[] = [
   { id: "F24-4", title: "F24 attività individuale", type: "Imposte", entity: "P.IVA", tag: "PIVA", period: "novembre 2026", amount: 900, due: "16/12/2026" },
   { id: "F24-5", title: "F24 IVA", type: "IVA", entity: "Genio", tag: "GENIO", period: "ottobre 2026", amount: 5_960, due: "16/11/2026", paidOn: "14/11/2026" },
   { id: "F24-6", title: "Ritenute collaboratori", type: "Ritenute", entity: "Genio", tag: "GENIO", period: "ottobre 2026", amount: 2_870, due: "16/11/2026", paidOn: "14/11/2026" },
+  { id: "F24-7", title: "F24 IVA", type: "IVA", entity: "Genio", tag: "GENIO", period: "settembre 2026", amount: 5_410, due: "16/10/2026", paidOn: "15/10/2026" },
+  { id: "F24-8", title: "Ritenute collaboratori", type: "Ritenute", entity: "Genio", tag: "GENIO", period: "settembre 2026", amount: 2_650, due: "16/10/2026", paidOn: "15/10/2026" },
+  { id: "F24-9", title: "F24 IVA", type: "IVA", entity: "Genio", tag: "GENIO", period: "agosto 2026", amount: 4_120, due: "16/09/2026", paidOn: "15/09/2026" },
 ];
 
 /** Stato calcolato come nella SRS 6.3: scaduto, in scadenza (entro 7 giorni), da pagare, pagato. */
@@ -57,20 +60,36 @@ export const RITENUTE = TUTORS.filter((t) => t.status === "attivo").map((t) => (
   ritenuta: Math.round(t.compenso * RITENUTA_RATE * 100) / 100,
 }));
 
-/** Altre scadenze di dicembre, per il calendario. */
+/** Scadenze di un mese, per il calendario del Fisco. */
 export interface CalendarMark {
   day: number;
   label: string;
   kind: "fisco" | "altro";
 }
 
-export const DECEMBER_MARKS: CalendarMark[] = [
+export const MONTH_NAMES = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+
+const DECEMBER_2026: CalendarMark[] = [
   { day: 5, label: "Nota spese novembre da approvare", kind: "altro" },
   { day: 15, label: "Affitti: Ufficio, Vicolo Gioia, Garage", kind: "altro" },
   { day: 16, label: "F24 IVA e contributi, ritenute, INPS, attività individuale", kind: "fisco" },
   { day: 20, label: "TARI, seconda rata", kind: "fisco" },
   { day: 31, label: "Compenso amministratore", kind: "altro" },
 ];
+
+/** month: 0-11. Dicembre 2026 è scritto a mano; negli altri mesi restano le ricorrenze e gli F24 del registro. */
+export function marksForMonth(year: number, month: number): CalendarMark[] {
+  if (year === 2026 && month === 11) return DECEMBER_2026;
+  const mm = String(month + 1).padStart(2, "0");
+  const due = F24_REGISTER.filter((f) => f.due.endsWith(`/${mm}/${year}`));
+  const marks: CalendarMark[] = [
+    { day: 5, label: `Nota spese ${MONTH_NAMES[(month + 11) % 12]} da approvare`, kind: "altro" },
+    { day: 15, label: "Affitti: Ufficio, Vicolo Gioia, Garage", kind: "altro" },
+  ];
+  if (due.length) marks.push({ day: Number(due[0].due.slice(0, 2)), label: due.map((f) => f.title).join(", "), kind: "fisco" });
+  if (year === 2027 && month === 0) marks.push({ day: 31, label: "TARI Ufficio, seconda rata", kind: "fisco" });
+  return marks;
+}
 
 /* ── Costi fissi (RF-1.3, 1.4, 1.5, 1.6) ────────────────────────────── */
 
@@ -212,8 +231,8 @@ export function fixedCostsMonthly(tags: TagId[]) {
 }
 
 /** F24 ancora da versare sui perimetri attivi. */
-export function openF24(tags: TagId[]) {
-  const open = F24_REGISTER.filter((f) => !f.paidOn && inTags(f.tag, tags));
+export function openF24(tags: TagId[], paidIds: Record<string, string> = {}) {
+  const open = F24_REGISTER.filter((f) => !f.paidOn && !paidIds[f.id] && inTags(f.tag, tags));
   return { items: open, total: open.reduce((s, f) => s + f.amount, 0) };
 }
 

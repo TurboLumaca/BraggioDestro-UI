@@ -22,13 +22,12 @@ const DESC: Record<string, string> = {
   riunioni: "Agenda di oggi, note delle riunioni e registrazioni.",
   progetti: "I lavori in corso, con responsabile, avanzamento e prossima tappa.",
   liquidita: "Saldo, uscite certe a 30 giorni e margine libero reale, sempre insieme.",
-  fisco: "F24, ritenute e scadenze: cosa va versato, quando e a che punto è.",
   "costi-fissi": "Affitti, polizze, abbonamenti e utenze, ridotti a un costo mensile.",
   rimborsi: "La nota spese del mese e i rimborsi ai collaboratori.",
   "riunioni-future": "Agenda di oggi e dei prossimi giorni, con i conflitti da risolvere.",
   "riunioni-note": "Decisioni, azioni e feedback estratti dalle trascrizioni.",
-  "archivio-video":
-    "Guarda le registrazioni, leggi le trascrizioni e commenta taggando i colleghi. Lo stato della pipeline sul NAS è nella scheda Pipeline.",
+  postazioni: "Postazioni e aule di oggi, con le prenotazioni.",
+  collaboratori: "Tutor, collaboratori e contatti di segreteria.",
   "monitor-braggio": "Stato dei servizi e avanzamento del progetto di monitoraggio.",
 };
 

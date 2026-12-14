@@ -23,9 +23,11 @@ const HOURS = Array.from({ length: (AXIS_END - AXIS_START) / 60 + 1 }, (_, i) =>
 export function BookingView({
   bubble,
   onChanged,
+  className,
 }: {
-  bubble: BookingBubble;
+  bubble: Pick<BookingBubble, "bookingId">;
   onChanged: (patch: { cancelled: boolean }) => void;
+  className?: string;
 }) {
   const { state, reload } = useViewModel<BookingViewModel>(
     `/api/gestionale?kind=booking&id=${encodeURIComponent(bubble.bookingId)}`,
@@ -68,7 +70,7 @@ export function BookingView({
   };
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+    <div className={cn("grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]", className)}>
       <div className="space-y-5">
         {/* Piantina */}
         <section aria-label={`Piantina, ${room.name}`}>

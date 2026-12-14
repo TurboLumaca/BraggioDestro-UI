@@ -96,7 +96,7 @@ export function Rimborsi({ tags }: SectionProps) {
                 key={label}
                 aria-current={i === step ? "step" : undefined}
                 className={cn(
-                  "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-medium",
+                  "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13.5px] font-medium",
                   i === step
                     ? "bg-[color-mix(in_oklab,var(--jv-cobalt)_12%,transparent)] text-[var(--jv-cobalt)]"
                     : i < step
@@ -111,14 +111,14 @@ export function Rimborsi({ tags }: SectionProps) {
           </ol>
 
           {step === 0 && (
-            <p className="mb-3 max-w-[60ch] text-[12.5px] leading-relaxed text-[var(--jv-text-dim)]">
+            <p className="mb-3 max-w-[60ch] text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">
               Pronta dal 01/12, scade il {NOTA_DUE} ({relDays(daysLeft)}). Dopo quella data le spese passano al rimborso
               di gennaio. Controlla le righe e approva.
             </p>
           )}
 
           <div className="overflow-x-auto rounded-md bg-[var(--jv-inset)] px-3 py-1">
-            <table className="w-full min-w-[18rem] text-left text-[12.5px]">
+            <table className="w-full min-w-[18rem] text-left text-[14.5px]">
               <caption className="sr-only">Spese della nota spese di novembre 2026</caption>
               <thead>
                 <tr className="jv-label text-left">
@@ -190,7 +190,7 @@ export function Rimborsi({ tags }: SectionProps) {
             return (
               <Row className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <RowText title={c.what} sub={`${c.who}, presentata il ${c.date}`} />
-                <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(c.amount)}</span>
+                <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(c.amount)}</span>
                 <Status tone={isPaid ? "done" : "info"}>{isPaid ? "Rimborsato" : "In attesa"}</Status>
                 {!isPaid && (
                   <Action
@@ -222,7 +222,7 @@ export function Rimborsi({ tags }: SectionProps) {
             render={(n) => (
               <Row className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <RowText title={`Nota spese di ${n.month}`} sub={`Liquidata il ${n.settled} con bonifico`} />
-                <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(n.total)}</span>
+                <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(n.total)}</span>
                 <Status tone="done">Liquidata</Status>
               </Row>
             )}

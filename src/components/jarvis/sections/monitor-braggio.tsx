@@ -24,7 +24,7 @@ import { Bar, Kpi, KpiGrid, Page, Panel, Row, RowText, Status, type SectionProps
 */
 
 const TABS_LIST = "h-auto w-full flex-wrap justify-start gap-1";
-const TAB = "flex-none px-3 py-1.5 text-[12.5px]";
+const TAB = "flex-none px-3 py-1.5 text-[14.5px]";
 
 const STEP: Record<Milestone["state"], { label: string; tone: "done" | "info" | "muted"; icon: typeof CheckCircle2 }> = {
   fatto: { label: "Fatto", tone: "done", icon: CheckCircle2 },
@@ -75,7 +75,7 @@ export function MonitorBraggio(_props: SectionProps) {
                       aria-label={s.ok ? "Funzionante" : "Da controllare"}
                     />
                     <RowText title={s.label} sub={s.detail} className="basis-auto" />
-                    <span className="jv-num shrink-0 text-right text-[12px] font-semibold text-[var(--jv-ink)]">{s.value}</span>
+                    <span className="jv-num shrink-0 text-right text-[14px] font-semibold text-[var(--jv-ink)]">{s.value}</span>
                   </Row>
                 </li>
               ))}
@@ -125,9 +125,9 @@ export function MonitorBraggio(_props: SectionProps) {
           <Panel title="Dove siamo" aside={<span>Responsabile {project.owner}</span>}>
             <div className="flex items-center gap-3">
               <Bar value={project.progress} label={`Monitor Braggio 2.0: avanzamento ${project.progress}%`} className="flex-1" />
-              <span className="jv-num w-10 shrink-0 text-right text-[13px] font-semibold text-[var(--jv-ink)]">{project.progress}%</span>
+              <span className="jv-num w-10 shrink-0 text-right text-[15px] font-semibold text-[var(--jv-ink)]">{project.progress}%</span>
             </div>
-            <p className="mt-2 max-w-[62ch] text-[12.5px] leading-relaxed text-[var(--jv-text-dim)]">
+            <p className="mt-2 max-w-[62ch] text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">
               Le API sono pronte. Il design della dashboard è in corso, la revisione è il 09/12 alle 11:00. L&apos;interfaccia parte dopo l&apos;approvazione.
             </p>
           </Panel>
@@ -150,7 +150,7 @@ export function MonitorBraggio(_props: SectionProps) {
                         )}
                       />
                       <RowText title={m.label} sub={m.state === "fatto" ? m.detail : `${m.detail} Scade ${relDays(d)}.`} />
-                      <span className="jv-num shrink-0 text-[12px] text-[var(--jv-text-dim)]">{m.date.slice(0, 5)}</span>
+                      <span className="jv-num shrink-0 text-[14px] text-[var(--jv-text-dim)]">{m.date.slice(0, 5)}</span>
                       <Status tone={st.tone}>{st.label}</Status>
                     </Row>
                   </li>
@@ -160,7 +160,7 @@ export function MonitorBraggio(_props: SectionProps) {
           </Panel>
 
           <Panel title="Cosa mostrerà la pagina di stato">
-            <ul className="list-disc space-y-1 pl-4 text-[12.5px] leading-relaxed text-[var(--jv-text-dim)] marker:text-[var(--jv-steel)]">
+            <ul className="list-disc space-y-1 pl-4 text-[14.5px] leading-relaxed text-[var(--jv-text-dim)] marker:text-[var(--jv-steel)]">
               <li>Servizi attivi e fermi, con l&apos;ora dell&apos;ultimo controllo.</li>
               <li>Spazio libero sul NAS e sui dischi, con l&apos;avviso sotto il 10%.</li>
               <li>Esito dell&apos;ultimo backup e coda dei video.</li>

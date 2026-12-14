@@ -47,7 +47,7 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
           {today.map((m) => (
             <li key={m.id}>
               <Row className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="jv-num w-11 shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{m.time}</span>
+                <span className="jv-num w-11 shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{m.time}</span>
                 <RowText title={m.title} sub={`con ${m.tutor}, ${m.place}, ${m.duration}`} />
                 <TagChip tags={m.tags} />
                 <Status tone={STATE[m.state].tone}>{STATE[m.state].label}</Status>

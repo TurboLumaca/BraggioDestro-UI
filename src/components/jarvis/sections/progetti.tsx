@@ -70,14 +70,14 @@ export function Progetti({ tags, onNavigate }: SectionProps) {
               <Row className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
                   <div className="min-w-0 flex-1 basis-44">
-                    <h3 className="text-[13px] font-semibold leading-snug text-[var(--jv-ink)]">{p.name}</h3>
-                    <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--jv-text-dim)]">{p.summary}</p>
+                    <h3 className="text-[15px] font-semibold leading-snug text-[var(--jv-ink)]">{p.name}</h3>
+                    <p className="mt-0.5 text-[14px] leading-relaxed text-[var(--jv-text-dim)]">{p.summary}</p>
                   </div>
                   <Status tone={h.tone}>{h.label}</Status>
                 </div>
                 <div className="flex items-center gap-3">
                   <Bar value={p.progress} label={`${p.name}: avanzamento ${p.progress}%`} className="flex-1" />
-                  <span className="jv-num w-9 shrink-0 text-right text-[12px] font-semibold text-[var(--jv-ink)]">{p.progress}%</span>
+                  <span className="jv-num w-9 shrink-0 text-right text-[14px] font-semibold text-[var(--jv-ink)]">{p.progress}%</span>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
                   <p className="jv-label">

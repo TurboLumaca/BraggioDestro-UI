@@ -537,6 +537,8 @@ export interface NavItem {
   label: string;
   badge?: string;
   badgeTone?: "critica" | "attenzione" | "neutro";
+  /** Voce non ancora disponibile: si vede, ma non si apre. */
+  comingSoon?: boolean;
 }
 
 export interface NavSection {
@@ -558,7 +560,14 @@ export const NAV_TREE: NavSection[] = [
       { id: "rimborsi", label: "Rimborsi" },
     ],
   },
-  { id: "ufficio", label: "Ufficio e collaboratori", subs: [] },
+  {
+    id: "ufficio",
+    label: "Ufficio e collaboratori",
+    subs: [
+      { id: "postazioni", label: "Postazioni e aule" },
+      { id: "collaboratori", label: "Collaboratori e contatti" },
+    ],
+  },
   {
     id: "riunioni",
     label: "Riunioni",
@@ -571,7 +580,7 @@ export const NAV_TREE: NavSection[] = [
   {
     id: "progetti",
     label: "Progetti",
-    subs: [{ id: "monitor-braggio", label: "Monitor Braggio 2.0" }],
+    subs: [{ id: "monitor-braggio", label: "Monitor Braggio 2.0", badge: "Coming soon", badgeTone: "neutro", comingSoon: true }],
   },
 ];
 
@@ -582,3 +591,8 @@ export const NAV_PARENT_OF: Record<string, string> = Object.fromEntries(
     ...s.subs.map((sub) => [sub.id, s.id]),
   ]),
 ) as Record<string, string>;
+
+/* Voci «Coming soon»: non si aprono da nessuna parte (ruota, barra, palette). */
+export function isComingSoon(id: string): boolean {
+  return NAV_TREE.some((s) => s.subs.some((sub) => sub.id === id && sub.comingSoon));
+}

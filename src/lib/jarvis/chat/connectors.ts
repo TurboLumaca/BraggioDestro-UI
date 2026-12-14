@@ -1,5 +1,7 @@
 import type {
   Booking,
+  BookingListItem,
+  MeetingListItem,
   BookingViewModel,
   CalendarMeeting,
   GestionaleOp,
@@ -273,6 +275,29 @@ export function getNoteView(meetingId: string, highlightNoteId: string | null): 
     notes: s.notes.filter((n) => n.meetingId === meetingId),
     highlightNoteId,
   };
+}
+
+/* ── Elenchi per le schermate della mappa ──────────────────────────── */
+
+export function listBookings(): BookingListItem[] {
+  const from = isoDate(0);
+  return store()
+    .bookings.filter((b) => b.date >= from)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start)
+    .map((b) => {
+      const room = ROOMS.find((r) => r.id === b.roomId)!;
+      return { ...b, roomName: room.name, deskLabel: room.desks.find((d) => d.id === b.deskId)?.label ?? b.deskId };
+    });
+}
+
+/** Riunioni di oggi in poi, più quelle passate che hanno già una nota. */
+export function listMeetings(): MeetingListItem[] {
+  const s = store();
+  const today = isoDate(0);
+  return s.meetings
+    .map((mt) => ({ ...mt, noteCount: s.notes.filter((n) => n.meetingId === mt.id).length }))
+    .filter((mt) => mt.date >= today || mt.noteCount > 0)
+    .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
 }
 
 /* ── Operazioni dirette dalle viste ────────────────────────────────── */

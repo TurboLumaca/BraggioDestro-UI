@@ -40,8 +40,8 @@ export const SectionWindowBody = memo(function SectionWindowBody({
   const meta = SECTION_META[id];
   const entry = SECTIONS[id];
   return (
-    <div className="@container flex flex-col gap-3 p-4">
-      {meta?.desc && <p className="max-w-[62ch] text-[12.5px] leading-relaxed text-[var(--jv-text-dim)]">{meta.desc}</p>}
+    <div data-subscreen className="@container flex flex-col gap-3 p-4">
+      {meta?.desc && <p className="max-w-[62ch] text-[14.5px] leading-relaxed text-[var(--jv-text-dim)]">{meta.desc}</p>}
       {entry?.tagFilter && <TagFilterBar active={tags} onChange={setTags} />}
       {entry ? <entry.Component tags={tags} onNavigate={onNavigate} /> : null}
     </div>

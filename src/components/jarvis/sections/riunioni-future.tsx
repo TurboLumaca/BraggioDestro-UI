@@ -21,6 +21,7 @@ import {
   type SectionProps,
   type StatusTone,
 } from "./ui";
+import { MeetingNotes } from "./gestionale-panels";
 
 /*
   Riunioni future: l'agenda di oggi con gli stati espliciti e i conflitti
@@ -107,7 +108,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
           <div className="relative mx-5 h-9" role="img" aria-label={`Agenda di oggi: ${today.map((m) => `${m.time} ${m.title}`).join(", ")}`}>
             {[9, 12, 15, 18].map((h) => (
               <div key={h} className="absolute inset-y-0" style={{ left: `${((h * 60 - DAY_START) / (DAY_END - DAY_START)) * 100}%` }} aria-hidden>
-                <span className="jv-num absolute -top-4 left-0 -translate-x-1/2 text-[10px] text-[var(--jv-text-faint)]">{String(h).padStart(2, "0")}:00</span>
+                <span className="jv-num absolute -top-4 left-0 -translate-x-1/2 text-[12px] text-[var(--jv-text-faint)]">{String(h).padStart(2, "0")}:00</span>
                 <span className="block h-full w-px bg-[color-mix(in_oklab,var(--jv-steel)_30%,transparent)]" />
               </div>
             ))}
@@ -141,7 +142,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
             const meta = STATE[st];
             return (
               <Row className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                <span className="jv-num w-11 shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{moved[m.id] ? "—" : m.time}</span>
+                <span className="jv-num w-11 shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{moved[m.id] ? "—" : m.time}</span>
                 <RowText
                   title={m.title}
                   sub={moved[m.id] ? `Spostata: ${moved[m.id]}` : `con ${m.tutor}, ${m.place}, ${m.duration}`}
@@ -165,7 +166,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
         <div className="flex flex-col gap-4">
           {days.map((d) => (
             <div key={d}>
-              <h3 className="mb-1.5 flex items-baseline gap-2 text-[12.5px] font-semibold text-[var(--jv-ink)]">
+              <h3 className="mb-1.5 flex items-baseline gap-2 text-[14.5px] font-semibold text-[var(--jv-ink)]">
                 <span className="first-letter:uppercase">{longDay(d)}</span>
                 <span className="jv-label font-normal">{relDays(daysUntil(d))}</span>
               </h3>
@@ -180,7 +181,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
                   return (
                     <Row className="flex flex-col gap-1.5">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                        <span className="jv-num w-11 shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{m.time}</span>
+                        <span className="jv-num w-11 shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{m.time}</span>
                         <RowText
                           title={m.title}
                           sub={done ? `Spostata: ${done}` : `con ${m.with}, ${m.place}, ${m.durationMin} min`}
@@ -193,7 +194,7 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
                         <TagChip tags={m.tags} />
                         <Status tone={st.tone}>{st.label}</Status>
                       </div>
-                      <p className="pl-14 text-[12px] leading-relaxed text-[var(--jv-text-dim)]">{m.agenda}</p>
+                      <p className="pl-14 text-[14px] leading-relaxed text-[var(--jv-text-dim)]">{m.agenda}</p>
                       <div className="flex flex-wrap items-center gap-2 pl-14">
                         {m.link && (
                           <Action onClick={() => onNavigate(m.link!.id)}>
@@ -215,6 +216,8 @@ export function RiunioniFuture({ tags, onNavigate }: SectionProps) {
           ))}
         </div>
       </Panel>
+
+      <MeetingNotes />
     </Page>
   );
 }

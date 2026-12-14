@@ -4,6 +4,7 @@ import { ArrowRight, Banknote, Landmark, Receipt, Repeat, Scale, Undo2 } from "l
 import { DEADLINES, financeFrameForTags } from "@/lib/jarvis/data";
 import { fmtEUR } from "@/lib/jarvis/format";
 import { fixedCostsMonthly, openF24, reimbursementsPending } from "@/lib/jarvis/sections/soldi";
+import { useF24Store } from "@/lib/jarvis/sections/fisco-store";
 import { daysUntil, relDays } from "@/lib/jarvis/sections/scenario";
 import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps } from "./ui";
 
@@ -14,7 +15,8 @@ import { Kpi, KpiGrid, NavCard, Page, Panel, Status, TagChip, type SectionProps 
 
 export function Soldi({ tags, onNavigate }: SectionProps) {
   const fin = financeFrameForTags(tags);
-  const f24 = openF24(tags);
+  const paidF24 = useF24Store((s) => s.paid);
+  const f24 = openF24(tags, paidF24);
   const fixed = fixedCostsMonthly(tags);
   const reimb = reimbursementsPending(tags);
   const dl = (id: string) => DEADLINES.find((d) => d.id === id);
@@ -58,11 +60,11 @@ export function Soldi({ tags, onNavigate }: SectionProps) {
                 className="group flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-[var(--jv-inset)] px-3 py-2.5 text-left outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--jv-cobalt)_7%,var(--jv-inset))] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt)]/70"
               >
                 <span className="block min-w-0 flex-1 basis-44 leading-snug">
-                  <span className="block text-[12.5px] font-medium text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">{t.title}</span>
+                  <span className="block text-[14.5px] font-medium text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">{t.title}</span>
                   <span className="jv-label mt-0.5 block">{relDays(t.days)}</span>
                 </span>
                 <TagChip tags={[t.tag]} />
-                <span className="jv-num shrink-0 text-[13px] font-semibold text-[var(--jv-ink)]">{fmtEUR(t.amount)}</span>
+                <span className="jv-num shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtEUR(t.amount)}</span>
                 {t.critical && <Status tone="warn">Critica</Status>}
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--jv-text-faint)] group-hover:text-[var(--jv-cobalt)]" aria-hidden />
               </button>

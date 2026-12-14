@@ -38,11 +38,11 @@ export function Dock({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 16 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="neu-raised pointer-events-auto absolute bottom-2.5 left-1/2 z-[100000] flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
+      className="neu-raised pointer-events-auto absolute inset-y-0 right-3 my-auto h-fit max-h-[calc(100%-1.5rem)] z-[100000] flex w-44 flex-col items-stretch gap-1 overflow-y-auto rounded-xl border border-[var(--jv-border)] bg-[color-mix(in_oklab,var(--jv-surface)_92%,transparent)] p-1 shadow-[0_10px_30px_rgba(15,23,42,0.18)] backdrop-blur-md"
       role="toolbar"
       aria-label="Finestre aperte"
     >
@@ -58,7 +58,7 @@ export function Dock({
             onClick={() => (isTop ? api.minimize(w.id) : api.focus(w.id))}
             aria-pressed={isTop}
             className={cn(
-              "relative flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
+              "relative flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
               isTop
                 ? "bg-[var(--jv-cobalt)] text-white"
                 : w.minimized
@@ -75,7 +75,7 @@ export function Dock({
         );
       })}
 
-      <span className="mx-0.5 h-5 w-px shrink-0 bg-[var(--jv-border)]" aria-hidden />
+      <span className="my-0.5 h-px w-full shrink-0 bg-[var(--jv-border)]" aria-hidden />
 
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -83,13 +83,13 @@ export function Dock({
             type="button"
             aria-label="Disposizioni delle finestre"
             title="Disposizioni delle finestre"
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+            className="flex h-8 w-full shrink-0 items-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--jv-text-dim)] outline-none transition-colors hover:bg-[var(--jv-inset)] hover:text-[var(--jv-cobalt)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
           >
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
             <span className="hidden sm:inline">Disposizioni</span>
           </button>
         </PopoverTrigger>
-        <PopoverContent side="top" align="end" className="w-72 p-3">
+        <PopoverContent side="left" align="end" className="w-72 p-3">
           <div className="flex gap-2">
             <Button
               type="button"

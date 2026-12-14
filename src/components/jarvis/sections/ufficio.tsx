@@ -31,6 +31,7 @@ import {
   useNotify,
   type SectionProps,
 } from "./ui";
+import { DeskBookings } from "./gestionale-panels";
 
 /*
   Ufficio e collaboratori: gli spazi di oggi (postazioni e aule), i
@@ -38,7 +39,7 @@ import {
 */
 
 const TABS_LIST = "h-auto w-full flex-wrap justify-start gap-1";
-const TAB = "flex-none px-3 py-1.5 text-[12.5px]";
+const TAB = "flex-none px-3 py-1.5 text-[14.5px]";
 
 const NOW = 11 * 60 + 20;
 const SPAN = DAY_RANGE.to - DAY_RANGE.from;
@@ -62,14 +63,19 @@ function Avatar({ name }: { name: string }) {
   return (
     <span
       aria-hidden
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--jv-cobalt)_13%,transparent)] font-display text-[11px] font-bold text-[var(--jv-ink)]"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--jv-cobalt)_13%,transparent)] font-display text-[13px] font-bold text-[var(--jv-ink)]"
     >
       {initials(name)}
     </span>
   );
 }
 
-export function Ufficio({ tags }: SectionProps) {
+export const Postazioni = (props: SectionProps) => <Ufficio {...props} view="spazi" />;
+export const Collaboratori = (props: SectionProps) => <Ufficio {...props} view="persone" />;
+
+export function Ufficio({ tags, view }: SectionProps & { view?: "spazi" | "persone" }) {
+  const spaces = view !== "persone";
+  const people = view !== "spazi";
   const notify = useNotify();
   /* Prenotazioni fatte da questa schermata: spazio → fascia. */
   const [booked, setBooked] = useState<Record<string, DaySlot>>({});
@@ -92,6 +98,8 @@ export function Ufficio({ tags }: SectionProps) {
   return (
     <Page>
       <KpiGrid>
+        {spaces && (
+          <>
         <Kpi
           icon={Gauge}
           label="Spazi in uso o prenotati"
@@ -99,15 +107,22 @@ export function Ufficio({ tags }: SectionProps) {
           sub={`${count("occupata")} occupati, ${count("prenotata")} prenotati, ${count("libera")} liberi`}
         />
         <Kpi icon={CalendarDays} label="Occupazione settimana" value={`${OPERATIONS.occupancySettimana}%`} sub="Ore prenotate su ore disponibili" />
+          </>
+        )}
+        {people && (
+          <>
         <Kpi icon={GraduationCap} label="Tutor attivi" value={`${TUTORS.filter((t) => t.status === "attivo").length} su ${TUTORS.length}`} sub="2 in pausa fino al 12/01" />
         <Kpi icon={Video} label="Riunioni oggi" value={MEETINGS_TODAY.length} sub="1 in corso, 1 da spostare" />
+          </>
+        )}
       </KpiGrid>
 
-      <Tabs defaultValue="spazi">
+      <Tabs defaultValue={spaces ? "spazi" : "collaboratori"}>
         <TabsList className={TABS_LIST} aria-label="Sezioni di Ufficio e collaboratori">
-          <TabsTrigger className={TAB} value="spazi">Spazi di oggi</TabsTrigger>
-          <TabsTrigger className={TAB} value="collaboratori">Collaboratori ({tutors.length + staff.length})</TabsTrigger>
-          <TabsTrigger className={TAB} value="contatti">Contatti ({contacts.length})</TabsTrigger>
+          {spaces && <TabsTrigger className={TAB} value="spazi">Spazi di oggi</TabsTrigger>}
+          {spaces && <TabsTrigger className={TAB} value="postazioni">Prenotazioni</TabsTrigger>}
+          {people && <TabsTrigger className={TAB} value="collaboratori">Collaboratori ({tutors.length + staff.length})</TabsTrigger>}
+          {people && <TabsTrigger className={TAB} value="contatti">Contatti ({contacts.length})</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="spazi" className="mt-4 flex flex-col gap-6">
@@ -134,10 +149,10 @@ export function Ufficio({ tags }: SectionProps) {
                 return (
                   <Row className="flex h-full flex-col gap-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                      <span className="text-[12.5px] font-semibold text-[var(--jv-ink)]">{s.label}</span>
+                      <span className="text-[14.5px] font-semibold text-[var(--jv-ink)]">{s.label}</span>
                       <Status tone={meta.tone}>{meta.label}</Status>
                     </div>
-                    <p className="text-[12px] leading-snug text-[var(--jv-text-dim)]">
+                    <p className="text-[14px] leading-snug text-[var(--jv-text-dim)]">
                       {booked[s.id] ? "Prenotata da Luca, 15:00–16:00" : s.detail}
                     </p>
                     <div
@@ -200,6 +215,10 @@ export function Ufficio({ tags }: SectionProps) {
           </Panel>
         </TabsContent>
 
+        <TabsContent value="postazioni" className="mt-4">
+          <DeskBookings />
+        </TabsContent>
+
         <TabsContent value="collaboratori" className="mt-4 flex flex-col gap-6">
           <Panel title="Tutor" aside={<span>eventi nel mese, prossima lezione</span>}>
             <FilteredList
@@ -213,7 +232,7 @@ export function Ufficio({ tags }: SectionProps) {
                   <RowText title={t.name} sub={`${t.subject}. ${t.next}`} />
                   {t.status === "attivo" ? (
                     <span className="flex w-24 shrink-0 flex-col gap-1">
-                      <span className="jv-num text-right text-[12px] text-[var(--jv-ink)]">{t.events} eventi</span>
+                      <span className="jv-num text-right text-[14px] text-[var(--jv-ink)]">{t.events} eventi</span>
                       <Bar value={t.events} max={32} tone="bright" label={`${t.name}: ${t.events} eventi nel mese`} />
                     </span>
                   ) : (
