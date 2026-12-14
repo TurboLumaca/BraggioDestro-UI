@@ -46,7 +46,10 @@ function JarvisMap() {
   const mainRef = useRef<HTMLElement>(null);
   const bounds = useElementSize(mainRef);
   const { wins, topId, layouts, api } = useWindowManager(bounds);
-  const openIds = useMemo(() => wins.map((w) => w.id), [wins]);
+  /* Stesso array finché cambiano solo posizioni e misure: trascinare una
+     finestra non deve ridisegnare ruota e barra laterale a ogni movimento. */
+  const openKey = wins.map((w) => w.id).join("|");
+  const openIds = useMemo(() => (openKey ? openKey.split("|") : []), [openKey]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   /* Ruota in primo piano finché è premuto Option/Alt.
@@ -113,6 +116,8 @@ function JarvisMap() {
     [api],
   );
 
+  const renderBody = useCallback((id: string) => <SectionWindowBody id={id} onNavigate={navigate} />, [navigate]);
+
   return (
     /* reducedMotion="user": con prefers-reduced-motion Motion tiene solo
        opacità e colore e salta spostamenti, scale e rotazioni ovunque. */
@@ -152,7 +157,7 @@ function JarvisMap() {
               layouts={layouts}
               api={api}
               getMeta={windowMeta}
-              renderBody={(id) => <SectionWindowBody id={id} onNavigate={navigate} />}
+              renderBody={renderBody}
             />
           </div>
 

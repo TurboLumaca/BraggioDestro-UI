@@ -9,7 +9,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   FolderKanban,
   Users,
@@ -386,7 +386,7 @@ export interface OrbitalNavProps {
   front?: boolean;
 }
 
-export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, front = false }: OrbitalNavProps) {
+function OrbitalNavBase({ active, openIds = NO_OPEN_IDS, onNavigate, today, front = false }: OrbitalNavProps) {
   const reduce = useReducedMotion();
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState<string | null>(null);
@@ -671,3 +671,6 @@ export function OrbitalNav({ active, openIds = NO_OPEN_IDS, onNavigate, today, f
     </div>
   );
 }
+
+/* memo: la mappa si ridisegna mentre si spostano le finestre, la ruota no. */
+export const OrbitalNav = memo(OrbitalNavBase);
