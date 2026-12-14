@@ -42,6 +42,7 @@ import {
   downloadWhatsAppTranscriptFile,
   ingestNewVideo,
   loadBackendArchiveVideos,
+  loadBackendVideoDetailCached,
   searchBackendTranscripts,
 } from "@/lib/jarvis/controllers/video-controller";
 import type { BackendVideoSearchHit, VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
@@ -883,7 +884,9 @@ function WatchView({
         <TabsContent value="trascrizione" className="pt-3">
           {video.transcript.length === 0 ? (
             <p className="rounded-md bg-[var(--jv-inset)] px-3 py-4 text-[13px] text-[var(--jv-text-dim)]">
-              La trascrizione non è ancora disponibile: il video è in coda sulla pipeline del NAS.
+              {video.stage === "pronto"
+                ? "Caricamento trascrizione…"
+                : "La trascrizione non è ancora disponibile: il video è in coda sulla pipeline del NAS."}
             </p>
           ) : (
             <>
@@ -1591,6 +1594,19 @@ export function VideoArchive() {
       alive = false;
     };
   }, []);
+
+  /* Lazy hydration: scarica trascrizione e capitoli solo quando l'utente apre un video. */
+  useEffect(() => {
+    if (!currentId || !backendOnline) return;
+    let alive = true;
+    void loadBackendVideoDetailCached(currentId).then((hydrated) => {
+      if (!alive || !hydrated) return;
+      setRawArchive((prev) => prev.map((v) => (v.id === hydrated.id ? hydrated : v)));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [currentId, backendOnline]);
 
   const archive = useMemo(() => [...rawArchive].sort(byDateDesc), [rawArchive]);
   const social = useMemo(() => [...SOCIAL_VIDEOS].sort(byDateDesc), []);

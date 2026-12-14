@@ -142,30 +142,45 @@ export function adaptBackendVideo(
   };
 }
 
+const backendItemsCache = new Map<string, BackendVideoItem>();
+const backendDetailsCache = new Map<string, BackendVideoDetail>();
+
 export async function loadBackendArchiveVideos(): Promise<{
   videos: ArchiveVideo[];
   backendOnline: boolean;
   workerPaused: boolean;
 }> {
   try {
+    /* Lazy loading: 1 sola richiesta leggera all'apertura (invece di 86 chiamate parallele). */
     const { items, worker_paused } = await videoGateway.listVideos();
-    const detailed = await Promise.all(
-      items.map(async (item) => {
-        try {
-          const detail = await videoGateway.getVideoDetail(item.id);
-          return adaptBackendVideo(item, detail);
-        } catch {
-          return adaptBackendVideo(item, null);
-        }
-      }),
-    );
+    backendItemsCache.clear();
+    const lightweight = items.map((item) => {
+      backendItemsCache.set(item.id, item);
+      const cachedDetail = backendDetailsCache.get(item.id) ?? null;
+      return adaptBackendVideo(item, cachedDetail);
+    });
 
     /* Uniamo i video reali del backend (in testa) con la clip di prova locale di Nikita. */
-    const seen = new Set(detailed.map((v) => v.id));
-    const merged = [...detailed, ...ARCHIVE_VIDEOS.filter((v) => !seen.has(v.id))];
+    const seen = new Set(lightweight.map((v) => v.id));
+    const merged = [...lightweight, ...ARCHIVE_VIDEOS.filter((v) => !seen.has(v.id))];
     return { videos: merged, backendOnline: true, workerPaused: worker_paused };
   } catch {
     return { videos: ARCHIVE_VIDEOS, backendOnline: false, workerPaused: false };
+  }
+}
+
+export async function loadBackendVideoDetailCached(videoId: string): Promise<ArchiveVideo | null> {
+  if (!backendItemsCache.has(videoId)) return null;
+  const cached = backendDetailsCache.get(videoId);
+  if (cached) {
+    return adaptBackendVideo(backendItemsCache.get(videoId)!, cached);
+  }
+  try {
+    const detail = await videoGateway.getVideoDetail(videoId);
+    backendDetailsCache.set(videoId, detail);
+    return adaptBackendVideo(backendItemsCache.get(videoId) ?? detail, detail);
+  } catch {
+    return null;
   }
 }
 
