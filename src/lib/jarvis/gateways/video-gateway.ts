@@ -86,6 +86,24 @@ export interface VideoAskResponse {
   fallback_reason?: string | null;
 }
 
+export interface VideoOverviewCitation {
+  video_id: string;
+  video_title: string;
+  start_sec: number;
+  timecode: string;
+  quote: string;
+}
+
+export interface VideoOverviewResponse {
+  query: string;
+  mode: "live" | "fallback";
+  summary: string;
+  key_points: string[];
+  citations: VideoOverviewCitation[];
+  total_hits: number;
+  total_videos: number;
+}
+
 const DEMO_EMAIL = process.env.NEXT_PUBLIC_JARVIS_DEMO_EMAIL ?? "owner@jarvis.local";
 const DEMO_PASSWORD = process.env.NEXT_PUBLIC_JARVIS_DEMO_PASSWORD ?? "JarvisOwner2026!";
 
@@ -165,6 +183,14 @@ export class HttpVideoGateway {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
+    });
+  }
+
+  async getSearchOverview(query: string, limit = 40): Promise<VideoOverviewResponse> {
+    return this.request<VideoOverviewResponse>("/api/v1/videos/overview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, limit }),
     });
   }
 

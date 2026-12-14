@@ -4,15 +4,12 @@ import {
   centerSnippetAroundMatch,
   groupHitsByVideo,
 } from "../video-search-grouping.ts";
-import type { BackendVideoSearchHit } from "../gateways/video-gateway.ts";
-import type { ArchiveVideo } from "../video-archive-data.ts";
 
-function makeVideo(overrides: Partial<ArchiveVideo> & { id: string; title: string; date: string }): ArchiveVideo {
+function makeVideo(overrides) {
   return {
     duration: 3600,
-    date: overrides.date,
     source: "Colab",
-    tag: "GENIO",
+    tags: ["GENIO"],
     stage: "pronto",
     progress: 100,
     speakers: ["luca"],
@@ -53,9 +50,8 @@ describe("groupHitsByVideo", () => {
   const v2 = makeVideo({ id: "v2", title: "2025-12-09 — Ambassador Academy", date: "09/12/2025" });
   const v3 = makeVideo({ id: "v3", title: "2026-07-30 — Corso Fiducia e Leadership", date: "30/07/2026" });
 
-  const hits: BackendVideoSearchHit[] = [
+  const hits = [
     { video_id: "v1", title: v1.title, start_sec: 120, end_sec: 125, timecode: "02:00", text: "Parliamo di fiducia nel team." },
-    // Near-duplicate 2s later -> should be deduplicated
     { video_id: "v1", title: v1.title, start_sec: 122, end_sec: 127, timecode: "02:02", text: "Parliamo di fiducia nel team ancora." },
     { video_id: "v1", title: v1.title, start_sec: 600, end_sec: 610, timecode: "10:00", text: "Senza fiducia il gruppo si ferma." },
     { video_id: "v2", title: v2.title, start_sec: 300, end_sec: 308, timecode: "05:00", text: "Questa è fiducia reciproca." },
