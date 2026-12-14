@@ -1,3 +1,5 @@
+import type { TagId } from "@/lib/jarvis/data";
+
 /*
   Tipi condivisi tra client (chat, bolle, viste) e server (API simulate,
   connettori finti del gestionale). Nessuna dipendenza da React o da Node.
@@ -42,9 +44,11 @@ export interface Booking {
   start: number;
   end: number;
   who: string;
+  /** Per cosa serve, se non è chiaro dal nome (es. «Consultazione LBC»). */
+  purpose?: string;
   status: "confermata" | "annullata";
-  /** Chi l'ha creata: la chat o la vista. */
-  source: "chat" | "seed";
+  /** Chi l'ha creata: la chat, la mappa o i dati di partenza. */
+  source: "chat" | "mappa" | "seed";
 }
 
 export interface MeetingNote {
@@ -63,6 +67,29 @@ export interface CalendarMeeting {
   title: string;
   attendees: string[];
   place: string;
+  /* Campi letti dalle schermate Riunioni della mappa. */
+  /** Stato dell'invito; senza, la riunione è confermata. */
+  state?: MeetingState;
+  /** Registrata su Zoom e poi trascritta nell'archivio video. */
+  record?: boolean;
+  tags?: TagId[];
+  agenda?: string;
+  /** Collegamento a una sezione della mappa. */
+  link?: { id: string; label: string };
+  /** Orari liberi proposti, per le riunioni da spostare. */
+  proposals?: MoveSlot[];
+  /** Orario di prima, se la riunione è stata spostata. */
+  movedFrom?: { date: string; start: number };
+}
+
+export type MeetingState = "confermata" | "in-attesa" | "da-spostare";
+
+export interface MoveSlot {
+  /** Data locale AAAA-MM-GG. */
+  date: string;
+  start: number;
+  place: string;
+  note: string;
 }
 
 /* ── Bolle: riferimenti + anteprima per la card nel thread ─────────── */
@@ -183,10 +210,21 @@ export interface NoteViewModel {
 export type GestionaleOp =
   | { op: "cancel-booking"; bookingId: string }
   | { op: "add-note"; meetingId: string; text: string }
-  | { op: "delete-note"; noteId: string };
+  | { op: "delete-note"; noteId: string }
+  | { op: "book-desk"; roomId: string; deskId: string; date: string; start: number; end: number }
+  | { op: "move-meeting"; meetingId: string; date: string; start: number; place?: string };
 
 /* ── Elenchi per le schermate della mappa ──────────────────────────── */
 
 export type BookingListItem = Booking & { roomName: string; deskLabel: string };
 
 export type MeetingListItem = CalendarMeeting & { noteCount: number };
+
+/** Giornata dell'ufficio per la mappa: stanze, prenotazioni di oggi, riunioni da oggi in poi. */
+export interface Agenda {
+  /** Oggi, AAAA-MM-GG, secondo il gestionale. */
+  today: string;
+  rooms: Room[];
+  bookings: BookingListItem[];
+  meetings: MeetingListItem[];
+}

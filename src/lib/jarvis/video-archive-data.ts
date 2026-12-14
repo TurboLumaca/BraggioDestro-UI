@@ -295,7 +295,7 @@ ARCHIVE_VIDEOS.push(
   archiveClip("VID-FISICA-1", "Fisica applicata, ripetizione", at("25/11/2026"), 3300, "Zoom A", ["GENIO"], ["maria", "piero"],
     [{ t: 0, title: "Cinematica" }, { t: 1500, title: "Dinamica" }],
     [seg(0, "maria", "Oggi rivediamo il moto uniformemente accelerato."), seg(1500, "piero", "Passiamo ai tre principi della dinamica con un esempio reale.")]),
-  archiveClip("VID-METODO", "Metodo di studio, ciclo base", at("24/11/2026"), 2700, "Postazione 3", ["GENIO"], ["piero"],
+  archiveClip("VID-METODO", "Metodo di studio, ciclo base", at("24/11/2026"), 2700, "Sala rossa, R3", ["GENIO"], ["piero"],
     [{ t: 0, title: "Pianificare la settimana" }, { t: 1300, title: "Pause e ripasso" }],
     [seg(0, "piero", "Il metodo parte da un piano: poche attività, chiare, a orari fissi."), seg(1300, "piero", "Il ripasso funziona se distanziato, non se compresso la sera prima.")]),
   archiveClip("VID-LBC-OKR", "LBC · obiettivi del trimestre", at("20/11/2026"), 1980, "Studio", ["LBC"], ["luca", "antonio"],

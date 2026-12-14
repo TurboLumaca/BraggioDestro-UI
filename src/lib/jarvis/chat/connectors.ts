@@ -1,4 +1,5 @@
 import type {
+  Agenda,
   Booking,
   BookingListItem,
   MeetingListItem,
@@ -9,6 +10,7 @@ import type {
   NoteViewModel,
   Room,
 } from "./types";
+import { ADMIN_NAME, seedWorld } from "./seed-world";
 import { isoDate, overlaps } from "./time";
 
 /*
@@ -17,10 +19,13 @@ import { isoDate, overlaps } from "./time";
   un'API reale (prenotazione postazioni, calendario, note). Per ora lo stato
   vive in memoria nel processo del server, con dati di partenza relativi a
   oggi, così le prenotazioni fatte in chat sono visibili anche dopo un
-  ricaricamento della pagina (finché il server non si riavvia).
+  ricaricamento della pagina (finché il server non si riavvia). Gli stessi
+  dati li leggono le schermate Ufficio e Riunioni della mappa: un solo mondo
+  demo (dati di partenza in seed-world.ts).
 */
 
-export const ADMIN_NAME = "Luca Braggion";
+export { ADMIN_NAME };
+
 
 export const ROOMS: Room[] = [
   {
@@ -62,60 +67,8 @@ interface Store {
   seededOn: string;
 }
 
-const m = (h: number, min = 0) => h * 60 + min;
-
 function seedStore(): Store {
-  const yesterday = isoDate(-1);
-  const today = isoDate(0);
-  const tomorrow = isoDate(1);
-
-  const bookings: Booking[] = [
-    { id: "bk-seed-1", roomId: "sala-rossa", deskId: "R1", date: yesterday, start: m(9), end: m(12, 30), who: ADMIN_NAME, status: "confermata", source: "seed" },
-    { id: "bk-seed-2", roomId: "sala-rossa", deskId: "R1", date: today, start: m(9), end: m(10, 30), who: "Elena Ferrari", status: "confermata", source: "seed" },
-    { id: "bk-seed-3", roomId: "sala-rossa", deskId: "R3", date: today, start: m(10), end: m(13), who: "Piero Conti", status: "confermata", source: "seed" },
-    { id: "bk-seed-4", roomId: "stanzetta-grigia", deskId: "G1", date: today, start: m(11), end: m(12, 30), who: "Maria Ricci", status: "confermata", source: "seed" },
-    { id: "bk-seed-5", roomId: "sala-rossa", deskId: "R2", date: today, start: m(14), end: m(16), who: "Elena Bartoloni", status: "confermata", source: "seed" },
-    { id: "bk-seed-6", roomId: "sala-rossa", deskId: "R4", date: tomorrow, start: m(9), end: m(13), who: "Antonio Colucci", status: "confermata", source: "seed" },
-    { id: "bk-seed-7", roomId: "sala-rossa", deskId: "R2", date: yesterday, start: m(11), end: m(12, 30), who: ADMIN_NAME, status: "confermata", source: "seed" },
-    { id: "bk-seed-8", roomId: "stanzetta-grigia", deskId: "G1", date: yesterday, start: m(9), end: m(10, 30), who: ADMIN_NAME, status: "confermata", source: "seed" },
-  ];
-
-  /* Calendario di Luca: stessi appuntamenti ogni giorno, per semplicità. */
-  const meetings: CalendarMeeting[] = [];
-  for (const date of [yesterday, today, tomorrow]) {
-    meetings.push(
-      { id: `mt-${date}-1`, date, start: m(10), end: m(11), title: "Aggiornamento con Antonio Colucci", attendees: ["Antonio Colucci"], place: "Sala rossa" },
-      { id: `mt-${date}-2`, date, start: m(14, 30), end: m(15, 15), title: "Riunione operativa Genio", attendees: ["Maria Ricci", "Piero Conti"], place: "Zoom A" },
-      { id: `mt-${date}-3`, date, start: m(16, 30), end: m(17, 30), title: "Revisione Monitor Braggio 2.0", attendees: ["Elena Bartoloni"], place: "Studio" },
-      { id: `mt-${date}-4`, date, start: m(11, 30), end: m(12, 30), title: "Riunione con lo Studio Russo", attendees: ["Studio Russo"], place: "Sala rossa" },
-    );
-  }
-
-  const notes: MeetingNote[] = [
-    {
-      id: "nt-seed-1",
-      meetingId: `mt-${yesterday}-3`,
-      text: "Chiudere la lista dei punti aperti sul monitor entro venerdì.",
-      author: ADMIN_NAME,
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: "nt-seed-2",
-      meetingId: `mt-${today}-2`,
-      text: "Portare i numeri dell'occupazione postazioni della settimana.",
-      author: ADMIN_NAME,
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: "nt-seed-3",
-      meetingId: `mt-${yesterday}-4`,
-      text: "Portare la fattura FT-2026-119 e il preventivo aggiornato.",
-      author: ADMIN_NAME,
-      createdAt: new Date().toISOString(),
-    },
-  ];
-
-  return { bookings, meetings, notes, seq: 0, seededOn: today };
+  return { ...seedWorld(), seq: 0, seededOn: isoDate(0) };
 }
 
 const g = globalThis as unknown as { __jarvisGestionale2?: Store };
@@ -300,6 +253,14 @@ export function listMeetings(): MeetingListItem[] {
     .sort((a, b) => a.date.localeCompare(b.date) || a.start - b.start);
 }
 
+/** Giornata dell'ufficio per la mappa: prenotazioni confermate di oggi e riunioni da oggi in poi. */
+export function listAgenda(): Agenda {
+  const today = isoDate(0);
+  const bookings = listBookings().filter((b) => b.date === today && b.status === "confermata");
+  const meetings = listMeetings().filter((mt) => mt.date >= today);
+  return { today, rooms: ROOMS, bookings, meetings };
+}
+
 /* ── Operazioni dirette dalle viste ────────────────────────────────── */
 
 export function applyOp(op: GestionaleOp): { ok: boolean; error?: string } {
@@ -320,6 +281,45 @@ export function applyOp(op: GestionaleOp): { ok: boolean; error?: string } {
       const i = s.notes.findIndex((n) => n.id === op.noteId);
       if (i < 0) return { ok: false, error: "Nota non trovata." };
       s.notes.splice(i, 1);
+      return { ok: true };
+    }
+    case "book-desk": {
+      const room = ROOMS.find((r) => r.id === op.roomId);
+      if (!room || !room.desks.some((d) => d.id === op.deskId)) return { ok: false, error: "Postazione non trovata." };
+      if (!(op.end > op.start)) return { ok: false, error: "Orario non valido." };
+      const taken = s.bookings.some(
+        (b) =>
+          b.status === "confermata" &&
+          b.roomId === op.roomId &&
+          b.deskId === op.deskId &&
+          b.date === op.date &&
+          overlaps(b.start, b.end, op.start, op.end),
+      );
+      if (taken) return { ok: false, error: "La postazione è già prenotata in quella fascia." };
+      s.bookings.push({
+        id: nextId("bk"),
+        roomId: op.roomId,
+        deskId: op.deskId,
+        date: op.date,
+        start: op.start,
+        end: op.end,
+        who: ADMIN_NAME,
+        status: "confermata",
+        source: "mappa",
+      });
+      return { ok: true };
+    }
+    case "move-meeting": {
+      const mt = s.meetings.find((x) => x.id === op.meetingId);
+      if (!mt) return { ok: false, error: "Riunione non trovata." };
+      const length = mt.end - mt.start;
+      mt.movedFrom = { date: mt.date, start: mt.start };
+      mt.date = op.date;
+      mt.start = op.start;
+      mt.end = op.start + length;
+      if (op.place) mt.place = op.place;
+      mt.state = "confermata";
+      mt.proposals = undefined;
       return { ok: true };
     }
   }

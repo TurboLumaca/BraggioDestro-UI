@@ -300,77 +300,6 @@ const DEADLINE_LIST: Omit<Deadline, "daysLeft">[] = [
 
 export const DEADLINES: Deadline[] = DEADLINE_LIST.map((d) => ({ ...d, daysLeft: daysUntil(d.due) }));
 
-/* ── Operatività: riunioni di oggi + postazioni ─────────────────────── */
-
-export interface Meeting {
-  id: string;
-  time: string;
-  title: string;
-  tutor: string;
-  place: string;
-  duration: string;
-  state: "in-corso" | "prossima" | "confermata" | "da-spostare";
-  tags: TagId[];
-}
-
-export const MEETINGS_TODAY: Meeting[] = [
-  {
-    id: "M-1",
-    time: "09:30",
-    title: "Fisica applicata, ripetizione",
-    tutor: "Maria Ricci",
-    place: "Zoom A",
-    duration: "60 min",
-    state: "confermata",
-    tags: ["GENIO"],
-  },
-  {
-    id: "M-2",
-    time: "11:00",
-    title: "Metodo di studio, ciclo base",
-    tutor: "Piero Conti",
-    place: "Postazione 3",
-    duration: "90 min",
-    state: "in-corso",
-    tags: ["GENIO"],
-  },
-  {
-    id: "M-3",
-    time: "14:30",
-    title: "Riunione operativa Genio",
-    tutor: "Team Genio",
-    place: "Studio",
-    duration: "45 min",
-    state: "prossima",
-    tags: ["GENIO", "PIVA"],
-  },
-  {
-    id: "M-4",
-    time: "16:15",
-    title: "Matematica, analisi 4ª",
-    tutor: "Luca Bianchi",
-    place: "Zoom B",
-    duration: "60 min",
-    state: "da-spostare",
-    tags: ["GENIO"],
-  },
-];
-
-export const OPERATIONS = {
-  postazioniAttive: 5,
-  postazioniTotali: 7,
-  occupancySettimana: 78,
-  tutorAttivi: 9,
-  tutorTotali: 11,
-  riunioniOggi: MEETINGS_TODAY.length,
-  eventiMese: 3,
-  ring: [
-    { label: "Postazioni occupate", value: 5, maxValue: 7, color: "#0B3B8C" },
-    { label: "Occupazione settimana", value: 78, maxValue: 100, color: "#1D5CD6" },
-    { label: "Tutor attivi", value: 9, maxValue: 11, color: "#94A3B8" },
-  ],
-};
-
 /* ── Pipeline video NAS (Faster-Whisper + catalogazione AI) ─────────── */
 
 export interface VideoJob {
@@ -446,26 +375,6 @@ export const COMMANDS: CommandEntry[] = [
 
 /* ── Postazioni (7 totale: 4 postazioni + 3 aule, SRS RF-3) ──────────── */
 
-export type StationState = "occupata" | "prenotata" | "libera";
-
-export interface Station {
-  id: string;
-  label: string;
-  kind: "postazione" | "aula";
-  state: StationState;
-  detail: string;
-  tags: TagId[];
-}
-
-export const STATIONS: Station[] = [
-  { id: "P1", label: "Postazione 1", kind: "postazione", state: "occupata", detail: "Elena Ferrari, consultazione LBC, fino 12:00", tags: ["GENIO", "LBC"] },
-  { id: "P2", label: "Postazione 2", kind: "postazione", state: "occupata", detail: "Preparazione materiale didattico", tags: ["GENIO"] },
-  { id: "P3", label: "Postazione 3", kind: "postazione", state: "occupata", detail: "Metodo di studio, Piero Conti, in corso fino 12:30", tags: ["GENIO"] },
-  { id: "P4", label: "Postazione 4", kind: "postazione", state: "prenotata", detail: "Riunione operativa Genio, 14:30", tags: ["GENIO"] },
-  { id: "A1", label: "Aula 1", kind: "aula", state: "prenotata", detail: "Piero Conti, proiettore, 16:45–18:30", tags: ["GENIO"] },
-  { id: "A2", label: "Aula 2", kind: "aula", state: "libera", detail: "Disponibile per prenotazioni", tags: ["GENIO"] },
-  { id: "A3", label: "Aula 3", kind: "aula", state: "libera", detail: "Disponibile per prenotazioni", tags: ["GENIO"] },
-];
 
 /* ── Fatture SDI recenti (mockup coerente) ───────────────────────────── */
 

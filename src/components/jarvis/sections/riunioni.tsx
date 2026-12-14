@@ -1,10 +1,13 @@
 "use client";
 
-import { TODAY_IT, shortDay } from "@/lib/jarvis/sections/scenario";
+import { TODAY_IT } from "@/lib/jarvis/sections/scenario";
 import { CalendarClock, Clock, Film, ListChecks, NotebookText } from "lucide-react";
-import { MEETINGS_TODAY, VIDEO_PIPELINE } from "@/lib/jarvis/data";
+import { VIDEO_PIPELINE } from "@/lib/jarvis/data";
+import { fmtDateHuman, fmtMinutes } from "@/lib/jarvis/chat/time";
+import type { MeetingListItem } from "@/lib/jarvis/chat/types";
+import { todayStates, useAgenda, useNowMinutes, withWhom, type TodayState } from "./use-agenda";
 import { fmtNum } from "@/lib/jarvis/format";
-import { FUTURE_MEETINGS, MEETING_NOTES } from "@/lib/jarvis/sections/riunioni";
+import { MEETING_NOTES } from "@/lib/jarvis/sections/riunioni";
 import { Kpi, KpiGrid, NavCard, Page, Panel, Row, RowText, Status, TagChip, hasActiveTag, type SectionProps } from "./ui";
 
 /*
@@ -12,31 +15,39 @@ import { Kpi, KpiGrid, NavCard, Page, Panel, Row, RowText, Status, TagChip, hasA
   registrazioni. Le tre sottosezioni portano il numero che le riguarda.
 */
 
-const STATE = {
+const STATE: Record<TodayState, { label: string; tone: "live" | "info" | "muted" | "warn" }> = {
   "in-corso": { label: "In corso", tone: "live" },
   prossima: { label: "Prossima", tone: "info" },
   confermata: { label: "Confermata", tone: "muted" },
+  conclusa: { label: "Conclusa", tone: "muted" },
+  "in-attesa": { label: "In attesa", tone: "info" },
   "da-spostare": { label: "Da spostare", tone: "warn" },
-} as const;
+};
+
+const tagsOf = (m: MeetingListItem) => m.tags ?? ["GENIO"];
 
 export function Riunioni({ tags, onNavigate }: SectionProps) {
-  const today = MEETINGS_TODAY.filter((m) => hasActiveTag(m.tags, tags));
-  const future = FUTURE_MEETINGS.filter((m) => hasActiveTag(m.tags, tags));
+  const { agenda, status } = useAgenda();
+  const now = useNowMinutes();
+  const all = (agenda?.meetings ?? []).filter((m) => hasActiveTag(tagsOf(m), tags));
+  const today = all.filter((m) => m.date === agenda?.today);
+  const future = all.filter((m) => m.date !== agenda?.today);
+  const states = todayStates(today, now);
   const notes = MEETING_NOTES.filter((n) => hasActiveTag(n.tags, tags));
   const ready = notes.filter((n) => n.status === "pronta");
   const openActions = ready.flatMap((n) => n.actions ?? []).filter((a) => !a.done).length;
-  const toMove = today.filter((m) => m.state === "da-spostare").length + future.filter((m) => m.state === "da-spostare").length;
-  const next = today.find((m) => m.state === "prossima");
+  const toMove = all.filter((m) => m.state === "da-spostare").length;
+  const next = today.find((m) => states.get(m.id) === "prossima");
   const vp = VIDEO_PIPELINE;
 
   return (
     <Page>
       <KpiGrid>
-        <Kpi icon={CalendarClock} label="Oggi" value={`${today.length} riunioni`} sub={`${today.filter((m) => m.state === "in-corso").length} in corso`} />
+        <Kpi icon={CalendarClock} label="Oggi" value={`${today.length} riunioni`} sub={`${today.filter((m) => states.get(m.id) === "in-corso").length} in corso`} />
         <Kpi
           icon={Clock}
           label="Prossima"
-          value={next?.time ?? "Nessuna"}
+          value={next ? fmtMinutes(next.start) : "Nessuna"}
           sub={next ? next.title : "Per oggi non c'è altro"}
         />
         <Kpi tone={toMove ? "warn" : "default"} icon={ListChecks} label="Da spostare" value={toMove} sub={toMove ? "Scegli un orario libero" : "Nessun conflitto"} />
@@ -48,16 +59,16 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
           {today.map((m) => (
             <li key={m.id}>
               <Row className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="jv-num w-11 shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{m.time}</span>
-                <RowText title={m.title} sub={`con ${m.tutor}, ${m.place}, ${m.duration}`} />
-                <TagChip tags={m.tags} />
-                <Status tone={STATE[m.state].tone}>{STATE[m.state].label}</Status>
+                <span className="jv-num w-11 shrink-0 text-[15px] font-semibold text-[var(--jv-ink)]">{fmtMinutes(m.start)}</span>
+                <RowText title={m.title} sub={`con ${withWhom(m)}, ${m.place}, ${m.end - m.start} min`} />
+                <TagChip tags={tagsOf(m)} />
+                <Status tone={STATE[states.get(m.id) ?? "confermata"].tone}>{STATE[states.get(m.id) ?? "confermata"].label}</Status>
               </Row>
             </li>
           ))}
           {today.length === 0 && (
             <li className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-4 text-center">
-              <span className="jv-label">Nessuna riunione per i perimetri selezionati</span>
+              <span className="jv-label">{!agenda ? (status === "loading" ? "Carico le riunioni…" : "Il gestionale non risponde.") : "Nessuna riunione per i perimetri selezionati"}</span>
             </li>
           )}
         </ul>
@@ -70,7 +81,7 @@ export function Riunioni({ tags, onNavigate }: SectionProps) {
               icon={CalendarClock}
               title="Riunioni future"
               value={`${future.length} in arrivo`}
-              sub={future.length ? `Prossima ${shortDay(future[0].date)}, fino al ${shortDay(future[future.length - 1].date)}` : "Nessuna in programma"}
+              sub={future.length ? `Prossima ${fmtDateHuman(future[0].date)}, ultima ${fmtDateHuman(future[future.length - 1].date)}` : "Nessuna in programma"}
               onClick={() => onNavigate("riunioni-future")}
             />
           </li>
