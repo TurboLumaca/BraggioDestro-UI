@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { extractSelectedWord, splitHighlightMatches } from "@/lib/highlight-text";
+import { formatCompactDatePill, groupVideosByMonthYear } from "@/lib/video-grouping";
 import {
   Dialog,
   DialogContent,
@@ -1244,21 +1245,33 @@ function VideoThumb({ v, large = false }: { v: ArchiveVideo; large?: boolean }) 
   );
 }
 
-function VideoCard({ v, comments, onOpen }: { v: ArchiveVideo; comments: number; onOpen: () => void }) {
+function VideoRow({ v, comments, onOpen }: { v: ArchiveVideo; comments: number; onOpen: () => void }) {
   const social = v.social;
+  const pill = formatCompactDatePill(v.date);
   return (
     <li>
       <button
         type="button"
         onClick={onOpen}
-        className="group flex w-full flex-col gap-2 rounded-xl p-1.5 text-left outline-none transition-colors hover:bg-[var(--jv-inset)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
+        className="group flex w-full items-center gap-3 rounded-lg border border-transparent px-2.5 py-2 text-left outline-none transition-colors hover:border-[var(--jv-border)] hover:bg-[var(--jv-inset)] focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60"
       >
-        <VideoThumb v={v} />
-        <span className="flex min-w-0 flex-col gap-1 px-0.5">
-          <span className="line-clamp-2 text-[13.5px] font-medium leading-snug text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
+        <span
+          className="flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-md border border-[var(--jv-border)] bg-[var(--jv-surface)] leading-none transition-colors group-hover:border-[var(--jv-cobalt)]/40 group-hover:bg-[var(--jv-ice-soft)]"
+          aria-hidden
+        >
+          <span className="jv-num text-[13px] font-semibold text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
+            {pill.day}
+          </span>
+          <span className="mt-0.5 text-[9.5px] font-semibold tracking-wider text-[var(--jv-text-faint)]">
+            {pill.monthShort}
+          </span>
+        </span>
+
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="line-clamp-2 text-[13px] font-medium leading-snug text-[var(--jv-ink)] group-hover:text-[var(--jv-cobalt)]">
             {v.title}
           </span>
-          <span className="jv-label flex flex-wrap items-center gap-x-1.5">
+          <span className="jv-label flex flex-wrap items-center gap-x-1.5 text-[11.5px]">
             <span>{v.source}</span>
             <span aria-hidden>·</span>
             <span>{v.date}</span>
@@ -1268,26 +1281,34 @@ function VideoCard({ v, comments, onOpen }: { v: ArchiveVideo; comments: number;
                 <span>{comments} commenti</span>
               </>
             )}
+            {social && (
+              <>
+                <span aria-hidden>·</span>
+                <Badge variant={social.status === "pubblicato" ? "neutral" : "outline"} className="text-[10px]">
+                  {SOCIAL_STATUS_LABEL[social.status]}
+                </Badge>
+                {social.views !== undefined ? (
+                  <span className="jv-num inline-flex items-center gap-1 text-[11px] text-[var(--jv-text-dim)]">
+                    <Eye className="h-3 w-3" aria-hidden />
+                    {social.views.toLocaleString("it-IT")}
+                  </span>
+                ) : (
+                  <span className="text-[11px] text-[var(--jv-text-dim)]">
+                    Uscita {social.planned === "da definire" ? "da definire" : `prevista il ${social.planned}`}
+                  </span>
+                )}
+              </>
+            )}
           </span>
-          {social && (
-            <span className="flex flex-wrap items-center gap-1.5">
-              <Badge variant={social.status === "pubblicato" ? "neutral" : "outline"}>
-                {SOCIAL_STATUS_LABEL[social.status]}
-              </Badge>
-              {social.views !== undefined ? (
-                <span className="jv-num inline-flex items-center gap-1 text-[11.5px] text-[var(--jv-text-dim)]">
-                  <Eye className="h-3.5 w-3.5" aria-hidden />
-                  {social.views.toLocaleString("it-IT")}
-                </span>
-              ) : (
-                <span className="text-[11.5px] text-[var(--jv-text-dim)]">
-                  Uscita {social.planned === "da definire" ? "da definire" : `prevista il ${social.planned}`}
-                </span>
-              )}
-            </span>
-          )}
+        </span>
+
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          <span className="jv-num inline-flex items-center gap-1 rounded bg-[var(--jv-inset)] px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--jv-text-dim)] group-hover:bg-[var(--jv-surface)] group-hover:text-[var(--jv-cobalt)]">
+            <Play className="h-2.5 w-2.5" aria-hidden />
+            {fmtClock(v.duration)}
+          </span>
           {!social && v.stage !== "pronto" && (
-            <span className="text-[11.5px] font-medium text-[var(--jv-amber-ink)]">
+            <span className="text-[10.5px] font-medium text-[var(--jv-amber-ink)]">
               {STAGE_LABEL[v.stage]}
               {v.stage !== "coda" ? ` ${v.progress}%` : ""}
             </span>
@@ -1413,7 +1434,18 @@ function Browse({
                 >
                   <span className="jv-num shrink-0 font-medium text-[var(--jv-cobalt)]">{hit.timecode}</span>
                   <span className="shrink-0 font-medium text-[var(--jv-ink)]">{hit.title}</span>
-                  <span className="truncate text-[var(--jv-text-dim)]">— {hit.text}</span>
+                  <span className="truncate text-[var(--jv-text-dim)]">
+                    —{" "}
+                    {splitHighlightMatches(hit.text, query).map((part, pIdx) =>
+                      part.match ? (
+                        <mark key={pIdx} className="rounded bg-amber-200/90 px-0.5 font-semibold text-amber-950">
+                          {part.text}
+                        </mark>
+                      ) : (
+                        <Fragment key={pIdx}>{part.text}</Fragment>
+                      ),
+                    )}
+                  </span>
                 </button>
               </li>
             ))}
@@ -1426,11 +1458,26 @@ function Browse({
           Nessun video corrisponde alla ricerca.
         </p>
       ) : (
-        <ul aria-label={label} className="grid grid-cols-1 gap-x-3 gap-y-4 @[520px]:grid-cols-2 @[860px]:grid-cols-3">
-          {shown.map((v) => (
-            <VideoCard key={v.id} v={v} comments={commentCount(v.id)} onOpen={() => onOpen(v.id)} />
+        <div aria-label={label} className="flex flex-col gap-4">
+          {groupVideosByMonthYear(shown).map((grp) => (
+            <div key={grp.key} className="flex flex-col gap-1">
+              <div className="flex items-center gap-2 px-2 pb-1">
+                <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--jv-text-dim)]">
+                  {grp.label}
+                </h3>
+                <span className="jv-num rounded-full bg-[var(--jv-inset)] px-1.5 py-px text-[10.5px] text-[var(--jv-text-faint)]">
+                  {grp.items.length}
+                </span>
+                <span className="h-px flex-1 bg-[var(--jv-border)]/70" aria-hidden />
+              </div>
+              <ul className="flex flex-col divide-y divide-[var(--jv-border)]/45">
+                {grp.items.map((v) => (
+                  <VideoRow key={v.id} v={v} comments={commentCount(v.id)} onOpen={() => onOpen(v.id)} />
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
