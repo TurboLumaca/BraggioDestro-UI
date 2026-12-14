@@ -25,6 +25,7 @@ import { useLiveNavBadge } from "@/lib/jarvis/hooks/use-video-count";
 import { staggerContainer, staggerItem } from "./motion-primitives";
 import { ThemeMenu } from "./chat/theme-menu";
 import { SECTION_ICONS, SUB_ICONS } from "./nav-icons";
+import { BrandMark, BrandWordmark } from "./brand";
 
 export interface SidebarProps {
   active: string;
@@ -203,23 +204,15 @@ function SidebarBase({ active, onSelect }: SidebarProps) {
           collapsed ? "justify-center px-2" : "px-5",
         )}
       >
-        <motion.img
-          src="/core-mark.svg"
-          alt=""
-          width={38}
-          height={38}
-          className="shrink-0 rounded-lg"
-          animate={false}
-        />
+        <BrandMark className="h-[38px] w-[38px]" />
         {!collapsed && (
           <motion.div
             initial={{ opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.25, delay: 0.08 }}
-            className="min-w-0 leading-tight"
+            className="min-w-0"
           >
-            <p className="font-display text-[15px] font-bold tracking-[0.22em] text-[var(--jv-ink)]">JARVIS</p>
-            <p className="jv-label mt-0.5 whitespace-nowrap">Piattaforma di controllo</p>
+            <BrandWordmark />
           </motion.div>
         )}
         {!collapsed && (
@@ -349,9 +342,9 @@ export function MobileSidebar({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="left" className="w-[280px] border-[var(--jv-border)] bg-[var(--sidebar)] p-0">
         <SheetHeader className="flex flex-row items-center gap-3 border-b border-[var(--jv-border)] px-5 pb-4 pt-5">
-          <img src="/core-mark.svg" alt="" width={34} height={34} className="rounded-lg" />
-          <SheetTitle className="font-display text-[15px] font-bold tracking-[0.22em] text-[var(--jv-ink)]">
-            JARVIS
+          <BrandMark className="h-[34px] w-[34px]" />
+          <SheetTitle>
+            <BrandWordmark />
           </SheetTitle>
           <SheetDescription className="sr-only">Navigazione principale</SheetDescription>
         </SheetHeader>

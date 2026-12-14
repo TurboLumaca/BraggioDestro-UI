@@ -25,7 +25,7 @@ import {
   Rimborsi: la nota spese mensile Genio verso il Titolare (solo spese
   anticipate dal Titolare e confermate, RF-1.1.2) e i rimborsi ai collaboratori.
   Nota spese: Da approvare, Da liquidare, Liquidata. Il bonifico lo registra
-  l'Owner: JARVIS non muove denaro (RF-1.11.4).
+  l'Owner: Braggio Destro non muove denaro (RF-1.11.4).
 */
 
 const NOTA_MONTH = NOTA_PERIOD.split(" ")[0];

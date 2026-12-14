@@ -263,7 +263,7 @@ function fmtSec(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
 }
 
-/** Chiede al backend JARVIS una risposta basata sul video; se il video è solo mock locale, fa Q&A locale sui segmenti. */
+/** Chiede al backend Braggio Destro una risposta basata sul video; se il video è solo mock locale, fa Q&A locale sui segmenti. */
 export async function askVideoQuestion(video: ArchiveVideo, question: string): Promise<VideoAskResponse> {
   const q = question.trim();
   try {
@@ -329,7 +329,7 @@ export function buildWhatsAppExportText(video: ArchiveVideo): string {
     }
   }
 
-  lines.push("", "— Generato automaticamente da JARVIS · Comunità d'Aziende");
+  lines.push("", "— Generato automaticamente da Braggio Destro · Comunità d'Aziende");
   return lines.join("\n");
 }
 

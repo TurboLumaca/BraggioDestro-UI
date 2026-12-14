@@ -116,7 +116,7 @@ export function CommandPalette({
         if (!v) setSearch("");
       }}
       filter={matchEntries}
-      title="Ricerca globale JARVIS"
+      title="Ricerca globale Braggio Destro"
       description="Cerca tra sezioni, trascrizioni delle 83 serate, contatti e fatture"
       className="top-[12%] max-w-[660px] translate-y-0 border-[var(--jv-border)] bg-[var(--popover)] shadow-[0_30px_80px_-30px_rgba(11,59,140,0.45)]"
     >

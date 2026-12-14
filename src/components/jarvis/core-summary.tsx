@@ -58,7 +58,7 @@ export function CoreSummary({ onNavigate, onOpenPalette, onQuickPair }: CoreSumm
     <div
       className="neu-raised pointer-events-auto flex w-[min(90vw,490px)] flex-col gap-2.5 rounded-2xl border border-[var(--jv-border)] bg-[var(--jv-surface)] p-3.5"
       role="group"
-      aria-label="Command Center Jarvis"
+      aria-label="Command Center Braggio Destro"
     >
       <div className="flex items-stretch gap-2.5">
         <button type="button" onClick={() => onNavigate("liquidita")} className={kpiCls}>

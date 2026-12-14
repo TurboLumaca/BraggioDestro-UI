@@ -16,7 +16,7 @@ import { NAV_PARENT_OF, NAV_TREE, isComingSoon } from "@/lib/jarvis/data";
 import { setPendingVideoTarget } from "@/lib/jarvis/controllers/video-controller";
 
 /*
-  ── JARVIS · Home "Nucleo orbitale" (mockup interattivo, ALPHA) ─────────
+  ── Braggio Destro · Home "Nucleo orbitale" (mockup interattivo, ALPHA) ─────────
   L'ellisse 16:9 È la navigazione e resta SEMPRE l'interfaccia piena:
   anello esterno = 4 macro aree (sempre visibili e cliccabili), anello
   interno = sottocategorie dell'area in evidenza, nucleo = posizione

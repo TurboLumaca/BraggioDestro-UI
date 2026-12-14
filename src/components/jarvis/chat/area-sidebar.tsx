@@ -32,7 +32,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AREAS, type Area } from "@/lib/jarvis/chat/types";
 import { cn } from "@/lib/utils";
-import { JarvisMark } from "./thread";
+import { BrandMark, BrandWordmark } from "../brand";
 
 const ICONS: Record<Area, LucideIcon> = {
   soldi: Wallet,
@@ -65,7 +65,7 @@ function Tip({ label, show, children }: { label: string; show: boolean; children
   Barra laterale: a riposo mostra solo le icone, si apre scorrendo al
   passaggio del mouse (o con la tastiera) e si richiude all'uscita. La
   puntina la tiene aperta e sposta il contenuto. La scelta dell'area non
-  cambia pagina: dice a Jarvis di che cosa si parla nel prossimo messaggio.
+  cambia pagina: dice a Braggio Destro di che cosa si parla nel prossimo messaggio.
 */
 export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProps) {
   const [pinned, setPinned] = useState(false);
@@ -111,9 +111,16 @@ export function AreaSidebar({ area, onSelect, counts, onReset }: AreaSidebarProp
       >
         <div className="flex h-[60px] shrink-0 items-center gap-2 border-b border-[var(--jv-border)] px-3">
           <span className="flex size-10 shrink-0 items-center justify-center">
-            <JarvisMark className="mt-0 size-8" />
+            <BrandMark className="size-8" />
           </span>
-          {label("Jarvis", "font-display text-[15px] font-semibold tracking-tight text-[var(--jv-ink)]")}
+          <span
+            className={cn(
+              "min-w-0 flex-1 transition-opacity duration-150",
+              expanded ? "opacity-100 delay-100" : "opacity-0",
+            )}
+          >
+            <BrandWordmark />
+          </span>
           {expanded && (
             <Tooltip>
               <TooltipTrigger asChild>

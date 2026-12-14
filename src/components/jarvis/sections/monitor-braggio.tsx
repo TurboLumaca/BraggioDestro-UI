@@ -23,7 +23,7 @@ import { Bar, Kpi, KpiGrid, Page, Panel, Row, RowText, Status, type SectionProps
   Monitor Braggio 2.0: scheda del progetto in due viste. Lo stato di sistema
   è ciò che le API già pronte restituiscono (RNF-O1: servizi, NAS, backup,
   coda video, UPS). L'avanzamento dice cosa manca per avere la pagina di
-  stato dentro JARVIS.
+  stato dentro Braggio Destro.
 */
 
 const TABS_LIST = "h-auto w-full flex-wrap justify-start gap-1";
@@ -150,7 +150,7 @@ export function MonitorBraggio(_props: SectionProps) {
           </Panel>
 
           <p className="jv-label max-w-[62ch] leading-relaxed">
-            Anteprima: i dati vengono dalle API già pronte. La pagina di stato dentro JARVIS arriva con l&apos;interfaccia del {shortDay(MONITOR_MILESTONES.find((m) => m.id === "MS-4")!.date)}.
+            Anteprima: i dati vengono dalle API già pronte. La pagina di stato dentro Braggio Destro arriva con l&apos;interfaccia del {shortDay(MONITOR_MILESTONES.find((m) => m.id === "MS-4")!.date)}.
           </p>
         </TabsContent>
 

@@ -1,6 +1,6 @@
 # Tema Soft (neumorphic)
 
-Descrizione completa del tema «Soft» dell'interfaccia Jarvis, così che un'altra UI possa usarlo per ogni elemento grafico. Fonte: `src/app/globals.css`, blocco `.neu` (righe 617 e seguenti), e `src/components/jarvis/chat/theme.tsx`.
+Descrizione completa del tema «Soft» dell'interfaccia Braggio Destro, così che un'altra UI possa usarlo per ogni elemento grafico. Fonte: `src/app/globals.css`, blocco `.neu` (righe 617 e seguenti), e `src/components/jarvis/chat/theme.tsx`.
 
 ## 1. Idea
 

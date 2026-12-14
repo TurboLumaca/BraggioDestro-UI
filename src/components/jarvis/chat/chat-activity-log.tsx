@@ -9,7 +9,7 @@ import {
 import { useTheme } from "./theme";
 
 const AGENTS: ActivityAgent[] = [
-  { id: "jarvis", name: "Jarvis", color: "#0190FE" },
+  { id: "jarvis", name: "Braggio Destro", color: "#0190FE" },
   { id: "postazioni", name: "Agente Postazioni", color: "#A855F7" },
   { id: "riunioni", name: "Agente Riunioni", color: "#EC4899" },
 ];

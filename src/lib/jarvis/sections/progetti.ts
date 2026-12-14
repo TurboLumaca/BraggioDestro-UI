@@ -83,7 +83,7 @@ export const MONITOR_MILESTONES: Milestone[] = [
   { id: "MS-1", label: "Kickoff", date: at("21/11/2026"), state: "fatto", detail: "Obiettivi e perimetro approvati dall'Owner." },
   { id: "MS-2", label: "API di monitoraggio", date: at("28/11/2026"), state: "fatto", detail: "Servizi, NAS, backup, coda video e UPS esposti in sola lettura." },
   { id: "MS-3", label: "Design della dashboard", date: at("12/12/2026"), state: "in-corso", detail: `Bozza della pagina di stato, revisione il ${shortDay(MONITOR_REVIEW)} alle 11:00.` },
-  { id: "MS-4", label: "Interfaccia per l'Owner", date: at("19/12/2026"), state: "pianificato", detail: "Pagina di stato dentro JARVIS, riservata all'Owner." },
+  { id: "MS-4", label: "Interfaccia per l'Owner", date: at("19/12/2026"), state: "pianificato", detail: "Pagina di stato dentro Braggio Destro, riservata all'Owner." },
   { id: "MS-5", label: "Avvisi Telegram", date: at("09/01/2027"), state: "pianificato", detail: "Servizio fermo o spazio libero sotto il 10%." },
   { id: "MS-6", label: "Collaudo", date: at("23/01/2027"), state: "pianificato", detail: "Prova con interruzione simulata di un servizio." },
 ];

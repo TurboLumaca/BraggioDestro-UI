@@ -231,7 +231,7 @@ export function Composer({
           }}
           placeholder={placeholder ?? "Ask me anything"}
           enterKeyHint="send"
-          aria-label="Messaggio per Jarvis"
+          aria-label="Messaggio per Braggio Destro"
           className="block max-h-[160px] min-w-0 flex-1 resize-none bg-transparent px-2 py-2 text-[16px] leading-7 text-[var(--jv-ink)] outline-none placeholder:text-[var(--jv-text-faint)]"
         />
 

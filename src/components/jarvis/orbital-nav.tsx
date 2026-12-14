@@ -539,7 +539,7 @@ function OrbitalNavBase({
     <div
       ref={wrapRef}
       role="group"
-      aria-label="Navigazione orbitale JARVIS: ellisse tridimensionale. Sezioni sull'anello esterno, sottocategorie su quello interno. Tab per passare ai settori, rotella per la profondità, click per entrare."
+      aria-label="Navigazione orbitale Braggio Destro: ellisse tridimensionale. Sezioni sull'anello esterno, sottocategorie su quello interno. Tab per passare ai settori, rotella per la profondità, click per entrare."
       className="absolute inset-0 overflow-hidden"
       onPointerMove={onPointerMove}
       onPointerDown={onPointerDown}

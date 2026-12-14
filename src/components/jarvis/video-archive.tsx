@@ -863,7 +863,7 @@ function WatchView({
               } catch {
                 toast({
                   title: "Generazione PDF non riuscita",
-                  description: "Verifica che il backend JARVIS sia attivo e riprova.",
+                  description: "Verifica che il backend Braggio Destro sia attivo e riprova.",
                 });
               } finally {
                 setPdfBusy(false);
@@ -1582,7 +1582,7 @@ function IngestVideoDialog({
     } catch {
       toast({
         title: "Errore catalogazione",
-        description: "Verifica che il backend JARVIS (porta 8000) sia attivo.",
+        description: "Verifica che il backend Braggio Destro (porta 8000) sia attivo.",
       });
     } finally {
       setBusy(false);
@@ -1601,7 +1601,7 @@ function IngestVideoDialog({
         <DialogHeader>
           <DialogTitle>Cataloga registrazione video</DialogTitle>
           <DialogDescription>
-            Archivia e trascrive il video nel backend JARVIS (Zoom o file locale).
+            Archivia e trascrive il video nel backend Braggio Destro (Zoom o file locale).
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-3">

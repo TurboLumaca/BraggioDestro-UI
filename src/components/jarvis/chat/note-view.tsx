@@ -226,7 +226,7 @@ export function NoteView({
             onChange={(e) => setDraft(e.target.value)}
             rows={3}
             maxLength={2000}
-            placeholder="Scrivi la nota, oppure chiedila a Jarvis dalla barra in basso"
+            placeholder="Scrivi la nota, oppure chiedila a Braggio Destro dalla barra in basso"
             className="block w-full resize-none rounded-xl border border-[var(--jv-border)] bg-[var(--jv-surface)] px-3.5 py-2.5 text-[13.5px] leading-[1.5] text-[var(--jv-ink)] outline-none placeholder:text-[var(--jv-text-faint)] focus:border-[var(--jv-cobalt)]/55"
           />
           <div className="mt-2 flex items-center gap-3">

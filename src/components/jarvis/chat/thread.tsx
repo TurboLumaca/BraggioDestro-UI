@@ -1,10 +1,10 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Check, File as FileIcon, Film, LayoutPanelLeft, X } from "lucide-react";
-import { animate, stagger, svg } from "animejs";
+import { BrandMark } from "../brand";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "./theme";
 import { fmtDateHuman, isoDate, pad2 } from "@/lib/jarvis/chat/time";
@@ -136,7 +136,7 @@ function AssistantRow({
       {...emerge}
       className="flex gap-3.5"
     >
-      <JarvisMark />
+      <BrandMark className="neu-raised mt-0.5" />
       <div className="min-w-0 flex-1 space-y-4">
         {m.steps.length > 0 && (
           <ul className="space-y-2 rounded-xl bg-[var(--jv-inset)] px-4 py-3" aria-label="Azioni eseguite">
@@ -223,52 +223,10 @@ function AssistantRow({
   );
 }
 
-/* Marchio del tema Soft: una U con il sorriso sotto, tracciata da Anime.js. */
-function SoftMark({ className }: { className?: string }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root || reduce) return;
-    const anim = animate(svg.createDrawable(root.querySelectorAll("path")), {
-      draw: ["0 0", "0 1"],
-      ease: "inOutQuad",
-      duration: 900,
-      delay: stagger(260, { start: 150 }),
-    });
-    return () => {
-      anim.revert();
-    };
-  }, [reduce]);
-  return (
-    <svg ref={ref} viewBox="0 0 32 32" aria-hidden className={cn("neu-raised mt-0.5 h-7 w-7 shrink-0 rounded-full p-1.5", className)}>
-      <path d="M9 6 V15 a7 7 0 0 0 14 0 V6" fill="none" stroke="var(--jv-text-dim)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M10 26.5 q6 3 12 0" fill="none" stroke="var(--jv-signal)" strokeWidth="2.4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function JarvisMark({ className }: { className?: string }) {
-  const { theme } = useTheme();
-  if (theme === "neu" || theme === "vampire") return <SoftMark className={className} />;
-  /* Tre anelli concentrici, come l'ellisse della mappa. */
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden
-      className={cn("mt-0.5 h-7 w-7 shrink-0 rounded-full border border-[var(--jv-border)] bg-[var(--jv-surface)] p-1", className)}
-    >
-      <circle cx="16" cy="16" r="13" fill="none" stroke="var(--luce-metal, var(--jv-midnight))" strokeWidth="2" />
-      <circle cx="16" cy="16" r="8.5" fill="none" stroke="var(--jv-cobalt-bright)" strokeWidth="2" />
-      <circle cx="16" cy="16" r="3.5" fill="var(--jv-signal)" />
-    </svg>
-  );
-}
-
 export function PendingRow() {
   return (
     <div className="flex items-center gap-3" role="status" aria-live="polite">
-      <JarvisMark className="mt-0" />
+      <BrandMark className="neu-raised" />
       <div className="flex items-center gap-2 text-[13px] text-[var(--jv-text-dim)]">
         {/* Lancetta che gira su un anello: l'attesa si legge come un quadrante. */}
         <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" aria-hidden>
@@ -350,7 +308,7 @@ export function Thread({ messages, pending, hydrated, activeBubbleId, onOpenBubb
       })}
       {hydrated && messages.length === 0 && !pending && (
         <div className="neu-inset mx-auto my-12 flex max-w-md flex-col items-center gap-2 rounded-2xl bg-[var(--jv-inset)] px-6 py-8 text-center">
-          <JarvisMark className="mt-0 size-9" />
+          <BrandMark className="neu-raised size-9" />
           <p className="font-display text-[15px] font-semibold text-[var(--jv-ink)]">Nessun messaggio in quest&apos;area</p>
           <p className="text-[12.5px] leading-relaxed text-[var(--jv-text-faint)]">
             Scrivi una richiesta qui sotto o scegli uno dei suggerimenti rapidi per iniziare.

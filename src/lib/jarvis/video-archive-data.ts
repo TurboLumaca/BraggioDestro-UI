@@ -26,7 +26,7 @@ export const TEAM: TeamMember[] = [
   { id: "piero", name: "Piero Conti", role: "Tutor, Metodo di studio", color: "#475569" },
 ];
 
-/* Vista OWNER: chi usa JARVIS in questo scenario. */
+/* Vista OWNER: chi usa Braggio Destro in questo scenario. */
 export const CURRENT_USER_ID = "luca";
 
 export const memberById = (id: string): TeamMember => TEAM.find((m) => m.id === id) ?? TEAM[0];

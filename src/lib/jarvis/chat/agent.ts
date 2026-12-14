@@ -155,7 +155,7 @@ function runClause(text: string): ClauseResult {
 /*
   ── Richieste con più compiti ───────────────────────────────────────────
   Una frase può contenere più azioni («prenota …; poi aggiungi una nota …»)
-  oppure un'azione composta che il gestionale chiama «routine»: Jarvis la
+  oppure un'azione composta che il gestionale chiama «routine»: Braggio Destro la
   scompone in compiti, li esegue uno dopo l'altro e ogni compito produce
   una sua bolla, così si possono aprire più finestre insieme.
 */

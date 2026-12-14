@@ -36,7 +36,7 @@ import {
 /*
   Fisco: registro F24 con gli stati della SRS 6.3 (scaduto, in scadenza entro
   7 giorni, da pagare, pagato) e le ritenute d'acconto dei collaboratori.
-  JARVIS registra e avvisa: non compila né paga gli F24 (RF-1.7.4).
+  Braggio Destro registra e avvisa: non compila né paga gli F24 (RF-1.7.4).
 */
 
 const STATE_META = {
@@ -88,7 +88,7 @@ export function Fisco({ tags }: SectionProps) {
 
   const markPaid = (id: string, title: string) => {
     pay(id, TODAY_IT);
-    notify(`${title} segnato come pagato`, "JARVIS lo registra soltanto: il versamento resta a tuo carico.");
+    notify(`${title} segnato come pagato`, "Braggio Destro lo registra soltanto: il versamento resta a tuo carico.");
   };
 
   return (
@@ -269,7 +269,7 @@ export function Fisco({ tags }: SectionProps) {
                 <Download className="h-3.5 w-3.5" aria-hidden /> Esporta riepilogo CSV
               </Action>
               <p className="jv-label max-w-[46ch] leading-relaxed">
-                Il totale coincide con il F24 «Ritenute collaboratori»{WITHHOLDING_F24 ? ` del ${shortDay(WITHHOLDING_F24.due)}` : ""}. JARVIS non produce il file telematico della CU.
+                Il totale coincide con il F24 «Ritenute collaboratori»{WITHHOLDING_F24 ? ` del ${shortDay(WITHHOLDING_F24.due)}` : ""}. Braggio Destro non produce il file telematico della CU.
               </p>
             </div>
           </>

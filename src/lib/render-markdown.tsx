@@ -2,7 +2,7 @@ import React from "react";
 
 /*
   Renderer Markdown leggero e sicuro (zero dangerouslySetInnerHTML) per le
-  risposte della chat di JARVIS: gestisce paragrafi, titoli brevi, elenchi
+  risposte della chat di Braggio Destro: gestisce paragrafi, titoli brevi, elenchi
   puntati/numerati, **grassetto**, *corsivo* e `codice/timecode`.
 */
 

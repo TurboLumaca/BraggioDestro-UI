@@ -1,4 +1,4 @@
-# Strumenti per l'interfaccia di Jarvis
+# Strumenti per l'interfaccia di Braggio Destro
 
 Documento autosufficiente: descrive ogni libreria e ogni regola usate per migliorare la UI, con versione, scopo, come si usa e che cosa fa. Va letto prima di scrivere componenti. Interfaccia e testi in italiano.
 
@@ -158,7 +158,7 @@ Skill installata in `~/.claude/skills/no-ai-slop/SKILL.md`. Se la skill non è a
 - Trattini lunghi usati come ritmo (in testi brevi, nessuno).
 - Emoji nei titoli, grassetto sparso a metà frase, elenchi puntati dove bastava una frase.
 
-### Regole specifiche per l'interfaccia (dal lavoro su Jarvis)
+### Regole specifiche per l'interfaccia (dal lavoro su Braggio Destro)
 - **Niente gergo da sviluppatore:** "cablata", "guida P1", "Azione registrata" non compaiono nell'interfaccia.
 - **Pulsanti e messaggi dicono cosa succede:** "Salva modifiche", non "Invia".
 - **Errori e stati vuoti spiegano come procedere**, non solo che qualcosa manca.
@@ -167,7 +167,7 @@ Skill installata in `~/.claude/skills/no-ai-slop/SKILL.md`. Se la skill non è a
 - **Etichette in minuscolo normale** (Inter), non in maiuscolo spaziato. Il maiuscolo si riserva ai termini tecnici brevi.
 - **Meta separati da virgole** o in elementi distinti, non con puntini centrali ("A · B · C").
 
-### Anti-slop visivo (dal lavoro su Jarvis)
+### Anti-slop visivo (dal lavoro su Braggio Destro)
 - Niente eyebrow (piccola etichetta sopra ogni titolo).
 - Niente numerazioni se il contenuto non è una sequenza.
 - Niente tacche d'angolo, niente icone decorative accanto ai titoli, niente schede dentro schede.

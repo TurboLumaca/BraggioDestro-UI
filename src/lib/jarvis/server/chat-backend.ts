@@ -99,8 +99,8 @@ async function callFastApiAssistant(baseUrl: string, request: ChatRequest): Prom
         meta.tools_used && meta.tools_used.length > 0
           ? `Strumenti consultati: ${meta.tools_used.join(", ")}`
           : isLive
-            ? "Risposta elaborata dal backend JARVIS con accesso ai dati reali e alle 83 serate."
-            : "Risposta generata in modalità locale sul database JARVIS.",
+            ? "Risposta elaborata dal backend Braggio Destro con accesso ai dati reali e alle 83 serate."
+            : "Risposta generata in modalità locale sul database Braggio Destro.",
     },
   ];
 

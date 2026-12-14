@@ -2,7 +2,7 @@ import { ChatApp } from "@/components/jarvis/chat/chat-app";
 import { ThemeProvider } from "@/components/jarvis/chat/theme";
 
 /*
-  ── JARVIS · Chat dell'amministratore (branch mainBot) ──────────────────
+  ── Braggio Destro · Chat dell'amministratore (branch mainBot) ──────────────────
   Una sola chat con tutte le conversazioni, quattro aree nella barra
   laterale (Soldi, Collaboratori, Riunioni, Progetti) e le azioni eseguite
   come bolle che si ingrandiscono. L'accesso non è ancora implementato:

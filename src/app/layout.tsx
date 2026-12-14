@@ -32,11 +32,17 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "JARVIS · Piattaforma di controllo",
+  title: "Braggio Destro · Piattaforma di controllo",
   description:
     "Cabina di controllo economica e operativa: liquidità, fisco, costi fissi, riunioni, postazioni e archivio video in un unico punto. Mockup interfaccia v1.",
   icons: {
-    icon: "/core-mark.svg",
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/brand/logo-mark.svg", type: "image/svg+xml" },
+      { url: "/brand/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/icon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/brand/icon-180.png",
   },
 };
 

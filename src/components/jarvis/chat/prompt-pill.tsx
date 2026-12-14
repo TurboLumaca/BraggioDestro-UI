@@ -7,7 +7,7 @@ import { useTheme } from "./theme";
 /*
   Pillola della barra di scrittura con la luce a LED intorno al bordo. Sta
   sempre accesa, in ogni tema e in ogni schermata (chat e mappa); mentre
-  Jarvis lavora gira più veloce e più forte. Sui temi chiari la luce ha più
+  Braggio Destro lavora gira più veloce e più forte. Sui temi chiari la luce ha più
   intensità, perché sul fondo bianco si perderebbe.
 */
 const LED: [string, string, string, string] = ["#5eead4", "#46baec", "#e633a4", "#f59e0b"];

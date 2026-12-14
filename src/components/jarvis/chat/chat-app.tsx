@@ -152,7 +152,7 @@ export function ChatApp() {
             </header>
 
             <div className="flex min-h-0 flex-1">
-              <main className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`Chat con Jarvis, area ${AREA_LABEL[area]}`}>
+              <main className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={`Chat con Braggio Destro, area ${AREA_LABEL[area]}`}>
                 <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite" aria-relevant="additions">
                   <Thread
                     messages={messages}
@@ -189,7 +189,7 @@ export function ChatApp() {
                         onChange={setDraft}
                         onSend={sendMain}
                         disabled={pending || !hydrated}
-                        placeholder={`Scrivi a Jarvis su ${AREA_LABEL[area]}`}
+                        placeholder={`Scrivi a Braggio Destro su ${AREA_LABEL[area]}`}
                       />
                     </PromptPill>
                   </div>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="465 73 764 764" width="512" height="512">
+  <defs>
+    <linearGradient id="ring" x1="0.3" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#eeeef1"/>
+      <stop offset="0.55" stop-color="#d3d4d9"/>
+      <stop offset="1" stop-color="#b1b3bc"/>
+    </linearGradient>
+    <linearGradient id="wine" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#99314a"/>
+      <stop offset="0.45" stop-color="#76102a"/>
+      <stop offset="1" stop-color="#4c0312"/>
+    </linearGradient>
+  </defs>
+  <!-- anello perla -->
+  <circle cx="847" cy="455" r="323" fill="none" stroke="url(#ring)" stroke-width="110"/>
+  <!-- filetto che stacca l'anello dagli sfondi chiari -->
+  <circle cx="847" cy="455" r="377" fill="none" stroke="#999ba7" stroke-width="10"/>
+  <circle cx="847" cy="455" r="269" fill="none" stroke="#a9abb6" stroke-width="7"/>
+  <!-- arco luminoso -->
+  <path d="M 544.7 351.3 A 319.6 319.6 0 0 1 843 135.4" fill="none" stroke="#ffffff" stroke-width="102" stroke-linecap="round"/>
+  <!-- segmento bordeaux -->
+  <path d="M 1159 242 A 378 378 0 0 1 1159 668 Z" fill="url(#wine)"/>
+</svg>
