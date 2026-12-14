@@ -47,11 +47,19 @@ import {
   ingestNewVideo,
   loadBackendArchiveVideos,
   loadBackendVideoDetailCached,
+  loadVideoSearchOverview,
   notifyVideoArchiveCount,
   searchBackendTranscripts,
   subscribePendingVideoTarget,
 } from "@/lib/jarvis/controllers/video-controller";
-import { videoGateway, type BackendVideoSearchHit, type VideoAskResponse } from "@/lib/jarvis/gateways/video-gateway";
+import {
+  videoGateway,
+  type BackendVideoSearchHit,
+  type VideoAskResponse,
+  type VideoOverviewResponse,
+} from "@/lib/jarvis/gateways/video-gateway";
+import { groupHitsByVideo, type VideoSearchSort } from "@/lib/jarvis/video-search-grouping";
+import { VideoSearchOverviewCard, VideoSearchResultsList } from "./video-search-overview";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -533,6 +541,7 @@ function WatchView({
   onNext,
   hasPrev,
   hasNext,
+  initialTime,
 }: {
   video: ArchiveVideo;
   comments: ArchiveComment[];
@@ -541,13 +550,15 @@ function WatchView({
   onNext: () => void;
   hasPrev: boolean;
   hasNext: boolean;
+  initialTime?: number | null;
 }) {
   const { toast } = useToast();
   const hasSrc = !!video.src;
   /* Con un file vero la durata la dice il file, non i metadati. */
   const [realDuration, setRealDuration] = useState<number | null>(null);
   const duration = realDuration ?? video.duration;
-  const [time, setTime] = useState(0);
+  const startAt = initialTime != null && initialTime > 0 ? Math.min(initialTime, Math.max(duration, initialTime)) : 0;
+  const [time, setTime] = useState(startAt);
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState<number>(1);
   const [cc, setCc] = useState(true);
@@ -558,7 +569,7 @@ function WatchView({
   const [search, setSearch] = useState("");
   const [follow, setFollow] = useState(true);
 
-  const timeRef = useRef(0);
+  const timeRef = useRef(startAt);
   const mediaRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -572,6 +583,12 @@ function WatchView({
     },
     [duration],
   );
+
+  useEffect(() => {
+    if (initialTime != null && initialTime > 0) {
+      seek(initialTime);
+    }
+  }, [initialTime, seek]);
 
   /* La velocità vale anche per il file vero. */
   useEffect(() => {
@@ -720,7 +737,17 @@ function WatchView({
               timeRef.current = t;
               setTime(t);
             }}
-            onMeta={(d) => Number.isFinite(d) && d > 0 && setRealDuration(d)}
+            onMeta={(d) => {
+              if (Number.isFinite(d) && d > 0) {
+                setRealDuration(d);
+                if (initialTime && initialTime > 0 && mediaRef.current && mediaRef.current.currentTime < 1) {
+                  const target = Math.min(initialTime, d);
+                  mediaRef.current.currentTime = target;
+                  timeRef.current = target;
+                  setTime(target);
+                }
+              }
+            }}
             onPlayState={setPlaying}
           />
         ) : (
@@ -1406,18 +1433,23 @@ function Browse({
   videos: ArchiveVideo[];
   filters: Filter[];
   commentCount: (id: string) => number;
-  onOpen: (id: string) => void;
+  onOpen: (id: string, startSec?: number) => void;
   label: string;
   backendOnline?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [filterId, setFilterId] = useState("tutti");
+  const [sortBy, setSortBy] = useState<VideoSearchSort>("relevance");
   const [hitsFor, setHitsFor] = useState<{ q: string; hits: BackendVideoSearchHit[] }>({ q: "", hits: [] });
+  const [overviewFor, setOverviewFor] = useState<{ q: string; data: VideoOverviewResponse } | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState(false);
   const filter = filters.find((f) => f.id === filterId) ?? filters[0];
   const q = query.trim().toLowerCase();
-  const searchTranscripts = !!backendOnline && q.length >= 2;
+  const isSearching = q.length >= 2;
+  const searchTranscripts = !!backendOnline && isSearching;
   // Risultati validi solo per la ricerca corrente: niente reset dentro l'effetto.
   const transcriptHits = searchTranscripts && hitsFor.q === q ? hitsFor.hits : NO_HITS;
+  const activeOverview = isSearching && overviewFor?.q === q ? overviewFor.data : null;
 
   useEffect(() => {
     if (!searchTranscripts) return;
@@ -1433,15 +1465,31 @@ function Browse({
     };
   }, [searchTranscripts, q]);
 
-  const hitVideoIds = useMemo(() => new Set(transcriptHits.map((h) => h.video_id)), [transcriptHits]);
+  const filteredByTab = useMemo(() => videos.filter((v) => filter.test(v)), [videos, filter]);
 
-  const shown = videos.filter(
-    (v) =>
-      filter.test(v) &&
-      (!q ||
-        `${v.title} ${v.source} ${v.social?.platform ?? ""}`.toLowerCase().includes(q) ||
-        hitVideoIds.has(v.id)),
+  const searchGroups = useMemo(
+    () => (isSearching ? groupHitsByVideo(transcriptHits, filteredByTab, query, sortBy) : []),
+    [isSearching, transcriptHits, filteredByTab, query, sortBy],
   );
+
+  const totalGroupedHits = useMemo(
+    () => searchGroups.reduce((acc, g) => acc + g.hitCount, 0),
+    [searchGroups],
+  );
+
+  const handleSynthesize = useCallback(() => {
+    const clean = query.trim();
+    const key = clean.toLowerCase();
+    if (clean.length < 2 || overviewLoading) return;
+    setOverviewLoading(true);
+    void loadVideoSearchOverview(clean, transcriptHits)
+      .then((data) => {
+        setOverviewFor({ q: key, data });
+      })
+      .finally(() => {
+        setOverviewLoading(false);
+      });
+  }, [query, transcriptHits, overviewLoading]);
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -1451,10 +1499,30 @@ function Browse({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={backendOnline ? "Cerca titolo, fonte o trascrizione" : "Cerca per titolo o fonte"}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && isSearching) {
+                e.preventDefault();
+                handleSynthesize();
+              }
+            }}
+            placeholder={
+              backendOnline
+                ? "Cerca argomento o parola nelle trascrizioni (Invio per sintesi AI)"
+                : "Cerca per titolo o fonte"
+            }
             aria-label={`Cerca tra ${label}`}
-            className="h-9 pl-8 text-[15px]"
+            className="h-9 pl-8 pr-8 text-[15px]"
           />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Pulisci ricerca"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--jv-text-faint)] hover:text-[var(--jv-ink)]"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          )}
         </div>
         {filters.length > 1 && (
         <div role="group" aria-label="Filtra per stato" className="flex flex-wrap gap-1.5">
@@ -1482,47 +1550,34 @@ function Browse({
         )}
       </div>
 
-      {transcriptHits.length > 0 && (
-        <div className="rounded-lg border border-[var(--jv-border)] bg-[var(--jv-inset)] p-2.5">
-          <p className="mb-1.5 text-[13.5px] font-medium text-[var(--jv-text-dim)]">
-            Trovato nelle trascrizioni ({transcriptHits.length})
-          </p>
-          <ul className="flex flex-col gap-1">
-            {transcriptHits.slice(0, 4).map((hit, idx) => (
-              <li key={`${hit.video_id}-${hit.start_sec}-${idx}`}>
-                <button
-                  type="button"
-                  onClick={() => onOpen(hit.video_id)}
-                  className="flex w-full items-baseline gap-2 rounded-md px-2 py-1 text-left text-[14px] hover:bg-[var(--jv-surface)]"
-                >
-                  <span className="jv-num shrink-0 font-medium text-[var(--jv-cobalt)]">{hit.timecode}</span>
-                  <span className="shrink-0 font-medium text-[var(--jv-ink)]">{hit.title}</span>
-                  <span className="truncate text-[var(--jv-text-dim)]">
-                    —{" "}
-                    {splitHighlightMatches(hit.text, query).map((part, pIdx) =>
-                      part.match ? (
-                        <mark key={pIdx} className="rounded bg-amber-200/90 px-0.5 font-semibold text-amber-950">
-                          {part.text}
-                        </mark>
-                      ) : (
-                        <Fragment key={pIdx}>{part.text}</Fragment>
-                      ),
-                    )}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+      {isSearching ? (
+        <div className="flex flex-col gap-4">
+          {searchGroups.length > 0 && (
+            <VideoSearchOverviewCard
+              query={query.trim()}
+              totalHits={totalGroupedHits}
+              totalVideos={searchGroups.length}
+              overview={activeOverview}
+              loading={overviewLoading}
+              onSynthesize={handleSynthesize}
+              onOpenAt={onOpen}
+            />
+          )}
+          <VideoSearchResultsList
+            groups={searchGroups}
+            query={query.trim()}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            onOpenAt={onOpen}
+          />
         </div>
-      )}
-
-      {shown.length === 0 ? (
+      ) : filteredByTab.length === 0 ? (
         <p className="rounded-lg border border-dashed border-[var(--jv-border-strong)] bg-[var(--jv-inset)] px-3 py-6 text-center text-[15px] text-[var(--jv-text-dim)]">
           Nessun video corrisponde alla ricerca.
         </p>
       ) : (
         <div aria-label={label} className="flex flex-col gap-4">
-          {groupVideosByMonthYear(shown).map((grp) => (
+          {groupVideosByMonthYear(filteredByTab).map((grp) => (
             <div key={grp.key} className="flex flex-col gap-1">
               <div className="flex items-center gap-2 px-2 pb-1">
                 <h3 className="text-[11.5px] font-semibold uppercase tracking-wider text-[var(--jv-text-dim)]">
@@ -1693,6 +1748,12 @@ export function VideoArchive() {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [rawArchive, setRawArchive] = useState<ArchiveVideo[]>(ARCHIVE_VIDEOS);
   const [backendOnline, setBackendOnline] = useState(false);
+  const [targetTime, setTargetTime] = useState<number | null>(null);
+
+  const openVideo = useCallback((id: string | null, startSec?: number) => {
+    setCurrentId(id);
+    setTargetTime(startSec != null && startSec > 0 ? startSec : null);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -1703,19 +1764,19 @@ export function VideoArchive() {
       const pending = consumePendingVideoTarget();
       if (pending?.videoId && videos.some((v) => v.id === pending.videoId)) {
         setView("video");
-        setCurrentId(pending.videoId);
+        openVideo(pending.videoId, pending.startSec);
       }
     });
     const unsub = subscribePendingVideoTarget((target) => {
       if (!alive || !target?.videoId) return;
       setView("video");
-      setCurrentId(target.videoId);
+      openVideo(target.videoId, target.startSec);
     });
     return () => {
       alive = false;
       unsub();
     };
-  }, []);
+  }, [openVideo]);
 
   /* Lazy hydration: scarica trascrizione e capitoli solo quando l'utente apre un video. */
   useEffect(() => {
@@ -1787,14 +1848,14 @@ export function VideoArchive() {
                 videos={list}
                 filters={tab === "social" ? SOCIAL_FILTERS : VIDEO_FILTERS}
                 commentCount={commentCount}
-                onOpen={setCurrentId}
+                onOpen={openVideo}
                 label={tab === "social" ? "Video social" : "Video dell'archivio"}
                 backendOnline={tab === "video" && backendOnline}
               />
             ) : (
               <div className="flex flex-col gap-3">
                 <div>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setCurrentId(null)} className="-ml-2">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => openVideo(null)} className="-ml-2">
                     <ArrowLeft aria-hidden />
                     {collectionLabel}
                   </Button>
@@ -1803,10 +1864,11 @@ export function VideoArchive() {
                   <WatchView
                     key={video.id}
                     video={video}
+                    initialTime={targetTime}
                     comments={commentsById[video.id] ?? []}
                     onComments={(next) => setCommentsById((prev) => ({ ...prev, [video.id]: next }))}
-                    onPrev={() => setCurrentId(list[index - 1].id)}
-                    onNext={() => setCurrentId(list[index + 1].id)}
+                    onPrev={() => openVideo(list[index - 1].id)}
+                    onNext={() => openVideo(list[index + 1].id)}
                     hasPrev={index > 0}
                     hasNext={index < list.length - 1}
                   />
@@ -1825,7 +1887,7 @@ export function VideoArchive() {
                           <li key={v.id}>
                             <button
                               type="button"
-                              onClick={() => setCurrentId(v.id)}
+                              onClick={() => openVideo(v.id)}
                               aria-current={current ? "true" : undefined}
                               className={cn(
                                 "flex w-full gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--jv-cobalt-bright)]/60",
