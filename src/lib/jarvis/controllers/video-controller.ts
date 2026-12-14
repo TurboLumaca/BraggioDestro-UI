@@ -13,8 +13,11 @@ import {
   type BackendVideoItem,
   type BackendVideoSearchHit,
   type VideoAskResponse,
+  type VideoOverviewCitation,
+  type VideoOverviewResponse,
   type ZoomIngestPayload,
 } from "@/lib/jarvis/gateways/video-gateway";
+import { centerSnippetAroundMatch } from "@/lib/jarvis/video-search-grouping";
 import { TODAY_IT, fmtIt } from "@/lib/jarvis/sections/scenario";
 
 /*
@@ -248,6 +251,84 @@ export async function searchBackendTranscripts(query: string): Promise<BackendVi
     return await videoGateway.searchTranscripts(q);
   } catch {
     return [];
+  }
+}
+
+const overviewSessionCache = new Map<string, VideoOverviewResponse>();
+
+function buildLocalFallbackOverview(
+  query: string,
+  fallbackHits: BackendVideoSearchHit[],
+): VideoOverviewResponse {
+  const uniqueVideoIds = new Set(fallbackHits.map((h) => h.video_id));
+  const totalHits = fallbackHits.length;
+  const totalVideos = uniqueVideoIds.size;
+
+  if (totalHits === 0) {
+    return {
+      query,
+      mode: "fallback",
+      summary: `Nessun passaggio trovato nelle trascrizioni per "${query}".`,
+      key_points: [],
+      citations: [],
+      total_hits: 0,
+      total_videos: 0,
+    };
+  }
+
+  /* Seleziona fino a 6 citazioni distribuite su video diversi. */
+  const seen = new Map<string, number>();
+  const citations: VideoOverviewCitation[] = [];
+  for (const h of fallbackHits) {
+    const count = seen.get(h.video_id) ?? 0;
+    if (count >= 2) continue;
+    seen.set(h.video_id, count + 1);
+    citations.push({
+      video_id: h.video_id,
+      video_title: h.title,
+      start_sec: Math.max(0, Math.round(h.start_sec)),
+      timecode: h.timecode,
+      quote: centerSnippetAroundMatch(h.text, query, 150),
+    });
+    if (citations.length >= 6) break;
+  }
+
+  const videoLabel = totalVideos === 1 ? "1 video" : `${totalVideos} video`;
+  const hitLabel = totalHits === 1 ? "1 passaggio" : `${totalHits} passaggi`;
+  return {
+    query,
+    mode: "fallback",
+    summary: `Hai parlato di "${query}" in ${videoLabel} (${hitLabel} trovati). Ecco gli estratti principali con il minuto esatto.`,
+    key_points: citations.slice(0, 4).map((c) => `${c.video_title} (${c.timecode}): "${c.quote}"`),
+    citations,
+    total_hits: totalHits,
+    total_videos: totalVideos,
+  };
+}
+
+/** Genera (o recupera dalla cache di sessione) la Panoramica Jarvis cross-video per una query. */
+export async function loadVideoSearchOverview(
+  query: string,
+  fallbackHits: BackendVideoSearchHit[],
+): Promise<VideoOverviewResponse> {
+  const clean = query.trim();
+  const key = clean.toLowerCase();
+  if (clean.length < 2) {
+    return buildLocalFallbackOverview(clean, []);
+  }
+  const cached = overviewSessionCache.get(key);
+  if (cached) return cached;
+
+  try {
+    const data = await videoGateway.getSearchOverview(clean);
+    overviewSessionCache.set(key, data);
+    return data;
+  } catch {
+    const local = buildLocalFallbackOverview(clean, fallbackHits);
+    if (fallbackHits.length > 0) {
+      overviewSessionCache.set(key, local);
+    }
+    return local;
   }
 }
 
