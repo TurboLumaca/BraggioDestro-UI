@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
   },
   reactStrictMode: false,
   allowedDevOrigins: [
-    "preview-chat-97967360-1967-4ade-ab9a-f6640803b4eb.space-z.ai",
     "192.168.1.170",
     "100.104.232.54",
   ],

@@ -15,11 +15,10 @@ Documento autosufficiente: descrive ogni libreria e ogni regola usate per miglio
 | Motion | `motion` 14.x (import da `motion/react`) | Animazioni legate allo stato React |
 | Anime.js | `animejs` 5.x | Animazioni imperative su SVG e coreografie |
 | Lucide | `lucide-react` 0.525 | Icone |
-| Recharts / Bklit | recharts 2.15 + registry Bklit | Grafici. Bklit è copiato nel progetto in `src/components/charts/`. |
-| Sonner, Vaul, Embla, react-resizable-panels | nelle dipendenze | Notifiche, cassetti, carosello, pannelli ridimensionabili |
+| Bklit | registry Bklit | Grafici, copiati nel progetto in `src/components/charts/`. |
 | Font | Inter (corpo), Space Grotesk (titoli di tema), JetBrains Mono, Montserrat (tema Soft) | via `next/font/google` in `src/app/layout.tsx` |
 
-Le dipendenze di terze parti installate ma non usate da questa UI (dnd-kit, next-auth, prisma, recharts, react-markdown ecc.) non vanno introdotte per abbellire: usa solo ciò che serve.
+Le dipendenze sono ridotte a quelle che il codice importa davvero: prima di aggiungerne una, controlla che non basti ciò che c'è già.
 
 ---
 
