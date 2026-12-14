@@ -633,7 +633,7 @@ html.mustang-dark body {
    .neu sulla chat e su <html>.
    ══════════════════════════════════════════════════════════════════════ */
 .neu {
-  color-scheme: light;
+  color-scheme: only light;
 
   --neu-base: #ecedf1;
   --neu-light: #ffffff;
@@ -693,60 +693,138 @@ html.mustang-dark body {
   font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+   Tema Vampire (neumorphic scuro)
+   La stessa geometria a rilievo del tema Soft su superficie antracite
+   profonda (#1b1d21), ombre nere morbide e accento cremisi/bordeaux.
+   Si attiva con .vampire sulla chat, sulla mappa e su <html>.
+   ══════════════════════════════════════════════════════════════════════ */
+.vampire {
+  color-scheme: dark;
+
+  --neu-base: #1b1d21;
+  --neu-light: #272b33;
+  --neu-dark: #0d0f12;
+  --neu-ink: #eceef2;
+  --neu-accent: #c94050;
+  --neu-accent-soft: color-mix(in oklab, #c94050 16%, transparent);
+
+  --neu-raise: 8px 8px 18px var(--neu-dark), -8px -8px 18px var(--neu-light);
+  --neu-raise-sm: 4px 4px 10px var(--neu-dark), -4px -4px 10px var(--neu-light);
+  --neu-sink: inset 5px 5px 11px var(--neu-dark), inset -5px -5px 11px var(--neu-light);
+  --neu-sink-sm: inset 2px 2px 5px var(--neu-dark), inset -2px -2px 5px var(--neu-light);
+
+  --jv-bg: var(--neu-base);
+  --jv-surface: var(--neu-base);
+  --jv-slate: #242830;
+  --jv-steel: #686e7a;
+  --jv-chrome: #343944;
+  --jv-ink: var(--neu-ink);
+  --jv-graphite: #c7cbd4;
+  --jv-text-dim: #a3a7b3;
+  --jv-text-faint: #787d8a;
+
+  /* Accento cremisi/bordeaux su scuro */
+  --jv-cobalt: var(--neu-accent);
+  --jv-cobalt-bright: #e55365;
+  --jv-midnight: #4a121a;
+  --jv-signal: var(--neu-accent);
+  --jv-on-accent: #ffffff;
+  --jv-amber: #f08c4b;
+  --jv-amber-ink: #fb923c;
+  --jv-amber-light: color-mix(in oklab, #f08c4b 22%, var(--neu-base));
+
+  --jv-panel: var(--neu-base);
+  --jv-panel-2: #21242a;
+  --jv-inset: #15171b;
+  --jv-border: transparent;
+  --jv-border-strong: #393f4b;
+  --jv-ice-soft: var(--neu-accent-soft);
+  --jv-orange-soft: color-mix(in oklab, var(--jv-amber) 18%, transparent);
+
+  --background: var(--jv-bg);
+  --foreground: var(--jv-ink);
+  --card: var(--neu-base);
+  --card-foreground: var(--jv-ink);
+  --popover: #202329;
+  --popover-foreground: var(--jv-ink);
+  --primary: var(--neu-accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--jv-slate);
+  --secondary-foreground: var(--jv-ink);
+  --accent: var(--neu-accent-soft);
+  --accent-foreground: var(--jv-cobalt-bright);
+  --input: var(--jv-border-strong);
+  --ring: color-mix(in oklab, var(--neu-accent) 60%, transparent);
+  --sidebar: var(--neu-base);
+  --sidebar-foreground: var(--jv-ink);
+  --sidebar-accent: var(--neu-accent-soft);
+  --sidebar-accent-foreground: var(--jv-cobalt-bright);
+
+  --chart-marker-badge-foreground: #ffffff;
+  font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
+}
+
+html.neu {
+  color-scheme: only light;
+}
 html.neu,
-html.neu body {
+html.neu body,
+html.vampire,
+html.vampire body {
   background: var(--neu-base);
 }
-html.neu body {
+html.neu body,
+html.vampire body {
   font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
   letter-spacing: 0;
 }
-.neu .jv-num,
-.neu .font-display {
+:is(.neu, .vampire) .jv-num,
+:is(.neu, .vampire) .font-display {
   font-family: var(--font-montserrat), var(--font-inter), system-ui, sans-serif;
   letter-spacing: 0;
 }
-.neu ::selection {
-  background: color-mix(in oklab, var(--neu-accent) 22%, transparent);
+:is(.neu, .vampire) ::selection {
+  background: color-mix(in oklab, var(--neu-accent) 26%, transparent);
   color: var(--jv-ink);
 }
-.neu * {
-  scrollbar-color: var(--neu-dark) transparent;
+:is(.neu, .vampire) * {
+  scrollbar-color: var(--jv-border-strong) transparent;
 }
-.neu ::-webkit-scrollbar-thumb {
-  background: var(--neu-dark);
+:is(.neu, .vampire) ::-webkit-scrollbar-thumb {
+  background: var(--jv-border-strong);
 }
 
 /* Rilievi di base */
-.neu .neu-raised {
+:is(.neu, .vampire) .neu-raised {
   background: var(--neu-base);
   border-color: transparent;
   box-shadow: var(--neu-raise-sm);
 }
-.neu .neu-inset {
+:is(.neu, .vampire) .neu-inset {
   background: var(--neu-base);
   border-color: transparent;
   box-shadow: var(--neu-sink);
 }
-.neu .jv-panel {
+:is(.neu, .vampire) .jv-panel {
   background: var(--neu-base);
   border-color: transparent;
   box-shadow: var(--neu-raise);
 }
 
 /* Niente linee: la separazione la fa il rilievo. */
-.neu header,
-.neu aside,
-.neu .border-b,
-.neu .border-t,
-.neu .border-r {
+:is(.neu, .vampire) header,
+:is(.neu, .vampire) aside,
+:is(.neu, .vampire) .border-b,
+:is(.neu, .vampire) .border-t,
+:is(.neu, .vampire) .border-r {
   border-color: transparent;
 }
-.neu .jv-stripe {
+:is(.neu, .vampire) .jv-stripe {
   background: linear-gradient(180deg, var(--neu-light) 0 calc(var(--u) * 2), var(--neu-dark) calc(var(--u) * 2) calc(var(--u) * 4));
   opacity: 0.9;
 }
-.neu .jv-stripe-v {
+:is(.neu, .vampire) .jv-stripe-v {
   background: var(--neu-accent);
   border-radius: 99px;
   width: 3px;
@@ -754,74 +832,74 @@ html.neu body {
 }
 
 /* Barra laterale: pannello leggermente sopra lo sfondo */
-.neu .neu-side {
+:is(.neu, .vampire) .neu-side {
   background: var(--neu-base);
   box-shadow: 8px 0 18px -6px var(--neu-dark) !important;
 }
 
 /* Pulsanti: rialzati, si incassano quando si premono */
-.neu [data-slot="button"] {
+:is(.neu, .vampire) [data-slot="button"] {
   background: var(--neu-base);
   color: var(--jv-text-dim);
   border: 0;
   box-shadow: var(--neu-raise-sm);
   transition: box-shadow 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
-.neu [data-slot="button"]:hover:not(:disabled) {
+:is(.neu, .vampire) [data-slot="button"]:hover:not(:disabled) {
   color: var(--neu-accent);
 }
-.neu [data-slot="button"]:active:not(:disabled),
-.neu [data-slot="button"][aria-pressed="true"] {
+:is(.neu, .vampire) [data-slot="button"]:active:not(:disabled),
+:is(.neu, .vampire) [data-slot="button"][aria-pressed="true"] {
   box-shadow: var(--neu-sink-sm);
   color: var(--neu-accent);
   transform: scale(0.98);
 }
-.neu [data-slot="button"]:disabled {
+:is(.neu, .vampire) [data-slot="button"]:disabled {
   opacity: 0.45;
   box-shadow: none;
 }
-.neu .jv-btn-primary {
+:is(.neu, .vampire) .jv-btn-primary {
   color: var(--neu-accent);
   background: var(--neu-base);
   font-weight: 600;
   box-shadow: var(--neu-raise-sm);
 }
-.neu .jv-btn-primary:hover:not(:disabled) {
+:is(.neu, .vampire) .jv-btn-primary:hover:not(:disabled) {
   background: var(--neu-base);
   color: var(--jv-cobalt-bright);
 }
 
 /* Composer e campi: incassati. Sul composer l'interno resta trasparente. */
-.neu .neu-inset.bg-transparent {
+:is(.neu, .vampire) .neu-inset.bg-transparent {
   background: transparent;
 }
-.neu textarea,
-.neu input:not([type="file"]) {
+:is(.neu, .vampire) textarea,
+:is(.neu, .vampire) input:not([type="file"]) {
   color: var(--jv-ink);
 }
-.neu textarea::placeholder,
-.neu input::placeholder {
+:is(.neu, .vampire) textarea::placeholder,
+:is(.neu, .vampire) input::placeholder {
   color: var(--jv-text-faint);
 }
 
 /* Schede e interruttori */
-.neu [data-slot="tabs-list"] {
+:is(.neu, .vampire) [data-slot="tabs-list"] {
   background: var(--neu-base);
   box-shadow: var(--neu-sink-sm);
 }
-.neu [data-slot="tabs-trigger"] {
+:is(.neu, .vampire) [data-slot="tabs-trigger"] {
   border-color: transparent !important;
   background: var(--neu-base) !important;
   box-shadow: var(--neu-raise-sm);
   color: var(--jv-text-dim) !important;
 }
-.neu [data-slot="tabs-trigger"][data-state="active"] {
+:is(.neu, .vampire) [data-slot="tabs-trigger"][data-state="active"] {
   box-shadow: var(--neu-sink-sm);
   color: var(--neu-accent) !important;
 }
 
 /* Etichette di stato */
-.neu [data-slot="badge"] {
+:is(.neu, .vampire) [data-slot="badge"] {
   background: var(--neu-base);
   border-color: transparent;
   box-shadow: var(--neu-sink-sm);
@@ -829,70 +907,70 @@ html.neu body {
 }
 
 /* Finestre aperte dalle sfere: carte rialzate, la attiva più alta */
-.neu .neu-window {
+:is(.neu, .vampire) .neu-window {
   background: var(--neu-base);
   border-color: transparent;
   box-shadow: 12px 12px 28px var(--neu-dark), -10px -10px 24px var(--neu-light);
 }
-.neu .neu-window > header {
+:is(.neu, .vampire) .neu-window > header {
   background: var(--neu-base);
   box-shadow: 0 6px 10px -8px var(--neu-dark);
 }
 
 /* Pannelli portati fuori dall'albero da Radix: menu, tooltip, dialoghi, ricerca */
-.neu [data-slot="dropdown-menu-content"],
-.neu [data-slot="dropdown-menu-sub-content"],
-.neu [data-slot="popover-content"],
-.neu [data-slot="dialog-content"],
-.neu [data-slot="alert-dialog-content"],
-.neu [cmdk-root] {
+:is(.neu, .vampire) [data-slot="dropdown-menu-content"],
+:is(.neu, .vampire) [data-slot="dropdown-menu-sub-content"],
+:is(.neu, .vampire) [data-slot="popover-content"],
+:is(.neu, .vampire) [data-slot="dialog-content"],
+:is(.neu, .vampire) [data-slot="alert-dialog-content"],
+:is(.neu, .vampire) [cmdk-root] {
   background: var(--neu-base);
   color: var(--jv-ink);
   border-color: transparent;
   box-shadow: 10px 10px 24px var(--neu-dark), -8px -8px 20px var(--neu-light);
 }
-.neu [data-slot="tooltip-content"] {
+:is(.neu, .vampire) [data-slot="tooltip-content"] {
   background: var(--neu-base);
   color: var(--jv-ink);
   box-shadow: var(--neu-raise-sm);
 }
-.neu [data-slot="tooltip-content"] svg {
+:is(.neu, .vampire) [data-slot="tooltip-content"] svg {
   display: none;
 }
-.neu [data-slot="dropdown-menu-item"]:focus,
-.neu [cmdk-item][data-selected="true"] {
+:is(.neu, .vampire) [data-slot="dropdown-menu-item"]:focus,
+:is(.neu, .vampire) [cmdk-item][data-selected="true"] {
   background: var(--neu-base);
   box-shadow: var(--neu-sink-sm);
   color: var(--neu-accent);
 }
 
 /* Barra di avanzamento */
-.neu [data-slot="progress"] {
+:is(.neu, .vampire) [data-slot="progress"] {
   background: var(--neu-base);
   box-shadow: var(--neu-sink-sm);
 }
 
-/* Focus da tastiera sempre visibile, in bordeaux */
-.neu :focus-visible {
+/* Focus da tastiera sempre visibile */
+:is(.neu, .vampire) :focus-visible {
   outline: 2px solid color-mix(in oklab, var(--neu-accent) 60%, transparent);
   outline-offset: 2px;
 }
 
 /* Domande e risposte: carte che escono dalla superficie verso chi legge.
-   La domanda è più alta e ha un filo bordeaux; la risposta è rialzata. */
-.neu .neu-msg {
+   La domanda è più alta e ha un filo d'accento; la risposta è rialzata. */
+:is(.neu, .vampire) .neu-msg {
   background: var(--neu-base);
   border-radius: 1.1rem;
   padding: 0.85rem 1.15rem;
   color: var(--jv-ink);
   box-shadow: 10px 10px 22px var(--neu-dark), -10px -10px 22px var(--neu-light);
 }
-.neu .neu-msg-user {
+:is(.neu, .vampire) .neu-msg-user {
   border: 0;
   border-right: 3px solid var(--neu-accent);
   font-weight: 600;
   box-shadow: 12px 12px 26px var(--neu-dark), -10px -10px 24px var(--neu-light);
 }
-.neu .jv-label {
+:is(.neu, .vampire) .jv-label {
   font-weight: 600;
 }

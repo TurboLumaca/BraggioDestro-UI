@@ -115,7 +115,7 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
   const reduce = useReducedMotion();
   /* Mustang chiaro: sfera di vetro senza cornice. Gli altri temi: lente con anello e tacche. */
   const themeId = useTheme().theme;
-  const soft = themeId === "neu";
+  const soft = themeId === "neu" || themeId === "vampire";
   const glass = themeId === "mustang" || soft;
   const hostRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(hostRef, { margin: "120px" });

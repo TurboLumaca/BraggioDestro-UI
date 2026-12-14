@@ -45,7 +45,8 @@ function Separator({ children }: { children: React.ReactNode }) {
 
 /* Tema Soft: domande e risposte emergono dalla superficie, con una molla, verso chi legge. */
 function useEmerge() {
-  const soft = useTheme().theme === "neu";
+  const { theme } = useTheme();
+  const soft = theme === "neu" || theme === "vampire";
   return soft
     ? {
         initial: { opacity: 0, y: 22, scale: 0.9 },
@@ -249,7 +250,7 @@ function SoftMark({ className }: { className?: string }) {
 
 export function JarvisMark({ className }: { className?: string }) {
   const { theme } = useTheme();
-  if (theme === "neu") return <SoftMark className={className} />;
+  if (theme === "neu" || theme === "vampire") return <SoftMark className={className} />;
   /* Tre anelli concentrici, come l'ellisse della mappa. */
   return (
     <svg

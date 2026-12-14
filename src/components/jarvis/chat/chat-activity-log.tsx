@@ -158,7 +158,7 @@ const ENTRIES: ActivityEntry[] = [
 
 export function ChatActivityLog() {
   const { theme } = useTheme();
-  const isDark = theme === "mustang-dark" || theme === "luce";
+  const isDark = theme === "mustang-dark" || theme === "luce" || theme === "vampire";
   const [entries, setEntries] = useState<ActivityEntry[]>(() =>
     ENTRIES.slice(0, 4)
   );

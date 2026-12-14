@@ -5,17 +5,19 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExte
 /*
   Temi della chat. Mustang è il blu e bianco di base, Mustang scuro lo
   inverte (fondo blu notte, azzurro come accento), Luce è il nero con
-  alluminio ispirato alla Ferrari, Soft è il neumorphic: tutto è rilievo
-  della stessa superficie grigio perla. La scelta resta nel browser.
+  alluminio ispirato alla Ferrari, Soft è il neumorphic chiaro (grigio
+  perla e bordeaux), Vampire è la sua variante neumorphic scura (antracite
+  e cremisi). La scelta resta nel browser.
   Vale per la chat e per la mappa.
 */
-export type ThemeId = "mustang" | "mustang-dark" | "luce" | "neu";
+export type ThemeId = "mustang" | "mustang-dark" | "luce" | "neu" | "vampire";
 
 export const THEMES: { id: ThemeId; label: string; hint: string; swatch: [string, string, string] }[] = [
   { id: "mustang", label: "Mustang", hint: "Bianco artico e cobalto", swatch: ["#f8fafc", "#0b3b8c", "#1d5cd6"] },
   { id: "mustang-dark", label: "Mustang scuro", hint: "Blu notte e azzurro", swatch: ["#07142e", "#4d8dff", "#9bbcff"] },
   { id: "luce", label: "Ferrari Luce", hint: "Nero, alluminio, giallo di scrittura", swatch: ["#0c0d10", "#c6cacf", "#e9b824"] },
   { id: "neu", label: "Soft", hint: "Neumorphic, grigio perla e bordeaux", swatch: ["#ecedf1", "#ffffff", "#7a0f1a"] },
+  { id: "vampire", label: "Vampire", hint: "Neumorphic scuro, antracite e cremisi", swatch: ["#1b1d21", "#2c3038", "#c94050"] },
 ];
 
 /* Classe messa sull'elemento html e sulla pagina. Mustang chiaro è il tema di base, senza classe. */
@@ -24,6 +26,7 @@ export const THEME_CLASS: Record<ThemeId, string> = {
   "mustang-dark": "mustang-dark",
   luce: "luce",
   neu: "neu",
+  vampire: "vampire",
 };
 
 const KEY = "jarvis-theme";
