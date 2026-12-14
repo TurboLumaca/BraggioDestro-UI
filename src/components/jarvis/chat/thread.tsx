@@ -122,7 +122,7 @@ function AssistantRow({
   onOpenAll,
 }: {
   m: AssistantMessage;
-  onOpenBubble: (b: Bubble, origin: DOMRect) => void;
+  onOpenBubble: (b: Bubble) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }) {
   const emerge = useEmerge();
@@ -238,7 +238,7 @@ export interface ThreadProps {
   messages: ChatMessage[];
   pending: boolean;
   hydrated: boolean;
-  onOpenBubble: (b: Bubble, origin: DOMRect) => void;
+  onOpenBubble: (b: Bubble) => void;
   onOpenAll: (bubbles: Bubble[]) => void;
 }
 

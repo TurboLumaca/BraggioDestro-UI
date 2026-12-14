@@ -45,7 +45,7 @@ export function bubbleIsDead(b: Bubble): boolean {
 
 export interface BubbleOrbProps {
   bubble: Bubble;
-  onOpen: (bubble: Bubble, origin: DOMRect) => void;
+  onOpen: (bubble: Bubble) => void;
   /** Sfasa il movimento rispetto alle altre sfere. */
   seed?: number;
   size?: "md" | "sm";
@@ -108,7 +108,7 @@ const RIM: React.CSSProperties = {
   Bolla: una lente di vetro in una cornice di alluminio, con l'icona
   dell'azione e una corona di tacche come sul bordo di un quadrante. La lente
   respira piano, la sfera galleggia; con il mouse sopra si gonfia un poco. Non si apre da sola: un click la espande in una finestra
-  (vedi chat-windows.tsx). Titolo e orario sono nel tooltip.
+  (vedi windows/). Titolo e orario sono nel tooltip.
   Con prefers-reduced-motion resta ferma.
 */
 export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbProps) {
@@ -160,8 +160,7 @@ export function BubbleOrb({ bubble, onOpen, seed = 0, size = "md" }: BubbleOrbPr
         <TooltipTrigger asChild>
           <motion.button
             type="button"
-            data-orb-id={bubble.id}
-            onClick={(e) => onOpen(bubble, e.currentTarget.getBoundingClientRect())}
+            onClick={() => onOpen(bubble)}
             aria-label={`Apri ${h.kind.toLowerCase()}: ${h.title}, ${h.meta}`}
             whileHover={reduce ? undefined : { scale: 1.1 }}
             whileTap={reduce ? undefined : { scale: 0.94 }}

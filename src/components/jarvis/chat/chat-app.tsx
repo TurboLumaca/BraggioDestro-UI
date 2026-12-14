@@ -1,13 +1,15 @@
 "use client";
 
-import { LayoutPanelLeft } from "lucide-react";
+import { Armchair, LayoutPanelLeft, NotebookPen } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AREA_LABEL, type Area, type Bubble, type LocalAttachment } from "@/lib/jarvis/chat/types";
 import { AreaSidebar, AreaTabs } from "./area-sidebar";
-import { BubbleOrb } from "./bubble-card";
-import { ChatWindows, type WindowEntry } from "./chat-windows";
+import { WindowLayer, useElementSize, useWindowManager, type WindowMeta } from "@/components/jarvis/windows";
+import { BookingView } from "./booking-view";
+import { BubbleOrb, bubbleHeading } from "./bubble-card";
+import { NoteView } from "./note-view";
 import { Composer } from "./composer";
 import { PromptPill } from "./prompt-pill";
 import { SUGGESTIONS } from "./suggestions";
@@ -37,11 +39,9 @@ export function ChatApp() {
   const pending = pendingByArea[area];
   const messages = useMemo(() => messagesByArea[area] ?? [], [messagesByArea, area]);
   const [draft, setDraft] = useState("");
-  const [windows, setWindows] = useState<WindowEntry[]>([]);
   /* Messaggi di ogni area quando si è aperta la prima finestra: la risposta nuova
      si legge sopra la barra, anche se nel frattempo si cambia area. */
   const [baseCounts, setBaseCounts] = useState<Partial<Record<Area, number>>>({});
-  const slotRef = useRef(0);
   const { theme } = useTheme();
 
   /* Domanda lasciata dalla barra della mappa: parte appena la cronologia è pronta. */
@@ -62,69 +62,69 @@ export function ChatApp() {
   const counts = useMemo(() => countUserMessages(messagesByArea), [messagesByArea]);
   const allBubbles = useMemo(() => collectBubbles(messagesByArea), [messagesByArea]);
 
-  const openBubble = useCallback(
-    (bubble: Bubble, origin: DOMRect | null) => {
-      if (windows.length === 0) setBaseCounts(snapshotCounts(messagesByArea));
-      setWindows((ws) => {
-        const existing = ws.find((w) => w.bubble.id === bubble.id);
-        /* Già aperta: la porto davanti invece di duplicarla. */
-        if (existing) return [...ws.filter((w) => w !== existing), existing];
-        return [...ws, { bubble, origin, slot: slotRef.current++ }];
-      });
-    },
-    [messagesByArea, windows.length],
+  /* Bolle aperte almeno una volta: una finestra resta leggibile anche se la
+     sua bolla sparisce dalla cronologia (es. demo azzerata). */
+  const seen = useRef(new Map<string, Bubble>());
+  const bubbleOf = useCallback(
+    (id: string) => allBubbles.find((b) => b.id === id) ?? seen.current.get(id),
+    [allBubbles],
   );
-  /* «Apri tutte»: le bolle di una stessa risposta si aprono una accanto all'altra. */
+
+  /* Le finestre delle bolle usano lo stesso sistema delle finestre della mappa. */
+  const layerRef = useRef<HTMLDivElement>(null);
+  const bounds = useElementSize(layerRef);
+  const accepts = useCallback((id: string) => allBubbles.some((b) => b.id === id), [allBubbles]);
+  const { wins, topId, layouts, api } = useWindowManager(bounds, { layoutsKey: "jarvis.chat-window-layouts.v1", accepts });
+
+  const openBubble = useCallback(
+    (bubble: Bubble) => {
+      if (wins.length === 0) setBaseCounts(snapshotCounts(messagesByArea));
+      seen.current.set(bubble.id, bubble);
+      api.open(bubble.id);
+    },
+    [api, messagesByArea, wins.length],
+  );
+  /* «Apri tutte»: le bolle di una stessa risposta si aprono affiancate. */
   const openMany = useCallback(
     (bubbles: Bubble[]) => {
-      if (windows.length === 0) setBaseCounts(snapshotCounts(messagesByArea));
-      setWindows((ws) => {
-        const fresh = bubbles.filter((b) => !ws.some((w) => w.bubble.id === b.id));
-        const opened = fresh.map((bubble, index) => ({
-          bubble,
-          origin: document
-            .querySelector<HTMLElement>(`[data-orb-id="${CSS.escape(bubble.id)}"]`)
-            ?.getBoundingClientRect() ?? null,
-          slot: slotRef.current++,
-          tile: { index, count: fresh.length },
-        }));
-        /* Quelle già aperte tornano davanti insieme alle nuove. */
-        const keep = ws.filter((w) => !bubbles.some((b) => b.id === w.bubble.id));
-        const already = ws.filter((w) => bubbles.some((b) => b.id === w.bubble.id));
-        return [...keep, ...already, ...opened];
-      });
+      bubbles.forEach(openBubble);
+      if (bubbles.length > 1) api.tile();
     },
-    [messagesByArea, windows.length],
+    [api, openBubble],
   );
-  const focusWindow = useCallback(
-    (id: string) =>
-      setWindows((ws) => {
-        const w = ws.find((x) => x.bubble.id === id);
-        return w ? [...ws.filter((x) => x !== w), w] : ws;
-      }),
-    [],
+
+  const getMeta = useCallback(
+    (id: string): WindowMeta => {
+      const b = bubbleOf(id);
+      if (!b) return { title: "Elemento non più disponibile", icon: NotebookPen };
+      return { title: bubbleHeading(b).title, group: AREA_LABEL[b.area], icon: b.kind === "booking" ? Armchair : NotebookPen };
+    },
+    [bubbleOf],
   );
-  const closedWindow = useCallback(
-    (id: string) => setWindows((ws) => ws.filter((w) => w.bubble.id !== id)),
-    [],
+  const renderBody = useCallback(
+    (id: string) => {
+      const b = bubbleOf(id);
+      if (!b) return <p className="jv-label p-4">Questo elemento non è più nella cronologia.</p>;
+      const onChanged = (patch: Partial<Bubble["preview"]>) => patchBubble(b.id, patch);
+      return (
+        <div className="mx-auto max-w-[1000px] px-4 py-4 md:px-6">
+          {b.kind === "booking" ? <BookingView bubble={b} onChanged={onChanged} /> : <NoteView bubble={b} onChanged={onChanged} />}
+        </div>
+      );
+    },
+    [bubbleOf, patchBubble],
   );
 
   const sendMain = (text: string, files: LocalAttachment[]) => {
     void send(text, area, files);
   };
 
-  /* Le finestre mostrano la bolla aggiornata (annullata, nota eliminata) senza richiudersi. */
-  const resolveBubble = useCallback(
-    (b: Bubble) => allBubbles.find((x) => x.id === b.id) ?? b,
-    [allBubbles],
-  );
-
   /* Con delle finestre aperte la cronologia è coperta: l'ultima risposta si legge qui. */
   const reply = useMemo(() => {
-    if (windows.length === 0) return null;
+    if (wins.length === 0) return null;
     const last = messages.slice(baseCounts[area] ?? 0).reverse().find((m) => m.role === "assistant");
     return last && last.role === "assistant" ? last : null;
-  }, [messages, windows.length, baseCounts, area]);
+  }, [messages, wins.length, baseCounts, area]);
 
   const suggestions = SUGGESTIONS[area];
 
@@ -148,16 +148,18 @@ export function ChatApp() {
 
             <main className="flex min-h-0 flex-1 flex-col" aria-label="Chat con Jarvis">
               <h1 className="sr-only">Chat con Jarvis, area {AREA_LABEL[area]}</h1>
-              <div className="relative min-h-0 flex-1">
+              <div ref={layerRef} className="relative min-h-0 flex-1">
                 <div className="h-full overflow-y-auto" aria-live="polite" aria-relevant="additions">
                   <Thread messages={messages} pending={pending} hydrated={hydrated} onOpenBubble={openBubble} onOpenAll={openMany} />
                 </div>
-                <ChatWindows
-                  windows={windows}
-                  resolve={resolveBubble}
-                  onClosed={closedWindow}
-                  onFocus={focusWindow}
-                  onPatch={patchBubble}
+                <WindowLayer
+                  wins={wins}
+                  topId={topId}
+                  bounds={bounds}
+                  layouts={layouts}
+                  api={api}
+                  getMeta={getMeta}
+                  renderBody={renderBody}
                 />
               </div>
 
