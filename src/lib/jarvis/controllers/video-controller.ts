@@ -188,11 +188,9 @@ export async function loadBackendArchiveVideos(): Promise<{
         return adaptBackendVideo(item, cachedDetail);
       });
 
-      /* Uniamo i video reali del backend (in testa) con la clip di prova locale di Nikita. */
-      const seen = new Set(lightweight.map((v) => v.id));
-      const merged = [...lightweight, ...ARCHIVE_VIDEOS.filter((v) => !seen.has(v.id))];
-      notifyVideoArchiveCount(merged.length);
-      return { videos: merged, backendOnline: true, workerPaused: worker_paused };
+      /* Quando il backend è online mostriamo solo le serate reali (niente mockup locali). */
+      notifyVideoArchiveCount(lightweight.length);
+      return { videos: lightweight, backendOnline: true, workerPaused: worker_paused };
     } catch {
       notifyVideoArchiveCount(ARCHIVE_VIDEOS.length);
       return { videos: ARCHIVE_VIDEOS, backendOnline: false, workerPaused: false };
