@@ -77,7 +77,13 @@ export interface VideoAskResponse {
   question: string;
   mode: "live" | "fallback";
   answer: string;
+  key_concepts?: string[];
+  practical_takeaway?: string | null;
   citations: VideoAskCitation[];
+  provider?: string | null;
+  model?: string | null;
+  context_strategy?: string | null;
+  fallback_reason?: string | null;
 }
 
 const DEMO_EMAIL = process.env.NEXT_PUBLIC_JARVIS_DEMO_EMAIL ?? "owner@jarvis.local";

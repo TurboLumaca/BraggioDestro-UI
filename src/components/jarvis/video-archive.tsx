@@ -1152,14 +1152,42 @@ function VideoAskPanel({
               key={`${item.question}-${idx}`}
               className="rounded-lg border border-[var(--jv-border)] bg-[var(--jv-inset)] p-3"
             >
-              <p className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-[var(--jv-ink)]">
+              <p className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-[var(--jv-ink)]">
                 <Sparkles className="h-3.5 w-3.5 text-[var(--jv-cobalt)]" aria-hidden />
                 {item.question}
-                <Badge variant="outline" className="ml-auto text-[10px]">
-                  {item.mode === "live" ? "AI live" : "Estratto trascrizione"}
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    "ml-auto text-[10px]",
+                    item.mode === "live"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300",
+                  )}
+                >
+                  {item.mode === "live"
+                    ? `AI live${item.model ? ` · ${item.model.split("/").pop()?.replace(":free", "")}` : ""}`
+                    : "Ricerca locale (AI offline)"}
                 </Badge>
               </p>
+              {item.mode === "fallback" && item.fallback_reason && (
+                <p className="mb-2 rounded border border-amber-500/30 bg-amber-500/5 px-2 py-1 text-[11px] text-amber-800 dark:text-amber-200">
+                  {item.fallback_reason}
+                </p>
+              )}
               <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-[var(--jv-ink)]">{item.answer}</p>
+              {item.key_concepts && item.key_concepts.length > 0 && (
+                <ul className="mt-2 space-y-1 border-l-2 border-[var(--jv-cobalt)]/40 pl-3 text-[12.5px] leading-relaxed text-[var(--jv-ink)]">
+                  {item.key_concepts.map((concept, ki) => (
+                    <li key={ki}>• {concept}</li>
+                  ))}
+                </ul>
+              )}
+              {item.practical_takeaway && (
+                <p className="mt-2 rounded-md bg-[var(--jv-surface)] px-2.5 py-1.5 text-[12px] text-[var(--jv-ink)]">
+                  <span className="font-semibold text-[var(--jv-cobalt)]">Spunto pratico: </span>
+                  {item.practical_takeaway}
+                </p>
+              )}
               {item.citations.length > 0 && (
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {item.citations.map((c, ci) => (
