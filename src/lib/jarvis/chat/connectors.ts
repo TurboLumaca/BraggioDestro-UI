@@ -32,10 +32,10 @@ export const ROOMS: Room[] = [
     id: "sala-rossa",
     name: "Sala rossa",
     desks: [
-      { id: "R1", label: "R1", x: 22, y: 30 },
-      { id: "R2", label: "R2", x: 50, y: 30 },
-      { id: "R3", label: "R3", x: 78, y: 30 },
-      { id: "R4", label: "R4", x: 50, y: 72 },
+      { id: "R1", label: "P1", x: 22, y: 30 },
+      { id: "R2", label: "P2", x: 50, y: 30 },
+      { id: "R3", label: "P3", x: 78, y: 30 },
+      { id: "R4", label: "P4", x: 50, y: 72 },
     ],
   },
   {
