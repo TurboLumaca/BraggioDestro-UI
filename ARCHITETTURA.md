@@ -15,14 +15,14 @@ src/lib/jarvis/
     pending-prompt.ts        passaggio di una domanda dalla mappa alla chat
   server/
     chat-request.ts          validazione del corpo di POST /api/chat
-    chat-backend.ts          CONTROLLER server: backend vero (JARVIS_BACKEND_URL) o motore simulato
+    chat-backend.ts          CONTROLLER server: backend vero (JARVIS_CHAT_URL) o motore simulato
 src/components/jarvis/      VIEW  componenti React; use-chat.ts è solo il collegamento
 src/app/api/*/route.ts      routes sottili: validano e delegano
 ```
 
 ## Collegare il backend vero
 
-1. Server: imposta `JARVIS_BACKEND_URL` (e `JARVIS_BACKEND_TOKEN`). `/api/chat` inoltra `ChatRequest` a `POST {url}/chat` e restituisce la `ChatResponse`. Il token resta sul server.
+1. Server: imposta `JARVIS_CHAT_URL` (e `JARVIS_CHAT_TOKEN`). Non usare `JARVIS_BACKEND_URL` / `JARVIS_VIDEO_API_URL`: servono al proxy `/api/v1` del backend dei video. `/api/chat` inoltra `ChatRequest` a `POST {url}/chat` e restituisce la `ChatResponse`. Il token resta sul server.
 2. Gestionale: scrivi una nuova classe che implementa `GestionaleGateway` e sostituisci `gestionaleGateway` in `gateways/gestionale-gateway.ts`.
 3. Cronologia sul server: implementa `ChatStorage` (oggi `LocalChatStorage`) e passala a `new ChatController(...)` in `getChatController()`.
 

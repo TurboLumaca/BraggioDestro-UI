@@ -25,8 +25,10 @@ import { cn } from "@/lib/utils";
   finestre, mentre la barra per scrivere resta sempre disponibile.
 */
 export function ChatApp() {
-  const { messagesByArea, hydrated, pending, send, patchBubble, resetDemo } = useChat();
+  const { messagesByArea, hydrated, pendingByArea, send, patchBubble, resetDemo } = useChat();
   const [area, setArea] = useState<Area>("soldi");
+  /* Attesa della sola area visibile: le altre chat restano libere. */
+  const pending = pendingByArea[area];
   const messages = useMemo(() => messagesByArea[area] ?? [], [messagesByArea, area]);
   const [draft, setDraft] = useState("");
   const [windows, setWindows] = useState<WindowEntry[]>([]);

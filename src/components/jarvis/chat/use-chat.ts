@@ -26,5 +26,5 @@ export function useChat() {
     [controller],
   );
 
-  return { messagesByArea: state.chats, hydrated: state.hydrated, pending: state.pending, ...actions };
+  return { messagesByArea: state.chats, hydrated: state.hydrated, pendingByArea: state.pending, ...actions };
 }

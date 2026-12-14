@@ -55,7 +55,7 @@ export class ChatController {
   }
 
   async send(text: string, area: Area, attachments: LocalAttachment[]) {
-    this.commit(withPending(withMessage(this.state, buildUserMessage(text, area, attachments)), true));
+    this.commit(withPending(withMessage(this.state, buildUserMessage(text, area, attachments)), area, true));
     let reply;
     try {
       const response = await this.chatGateway.send({
@@ -70,7 +70,7 @@ export class ChatController {
         e instanceof ChatGatewayError ? e.message : "Qualcosa non ha funzionato. Riprova tra un attimo.",
       );
     }
-    this.commit(withPending(withMessage(this.state, reply), false));
+    this.commit(withPending(withMessage(this.state, reply), area, false));
     return reply;
   }
 
